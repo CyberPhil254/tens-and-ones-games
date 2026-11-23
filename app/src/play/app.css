@@ -637,3 +637,6 @@ body.plain { background-image: none; }
 .heap.infives { display: grid; }
 .bowl .ic:nth-child(5n + 6) { margin-bottom: 7px; }
 .array .arow:nth-child(5n + 6) { margin-top: 9px; }
+/* Halves and quarters: a set of counters lies in fives, loose and in its groups */
+.setshare.infives { display: grid; gap: 5px; max-width: none; }
+.setshare.shared .sgroup { max-width: 158px; }

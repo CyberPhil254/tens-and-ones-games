@@ -12,7 +12,7 @@ Before and after pictures are in `docs/fixes-65/` and in the pull request.
 
 ### 1. Ten or more things stand in fives
 
-A new test opens every level of every game, before and after an answer, at phone and laptop width, and measures every row or column of ten or more like things for a clear gap after each fifth. What it found, and what was changed:
+A new test opens every level of every game, before and after an answer, at phone and laptop width, and measures every row or column of ten or more like things for a clear gap after each fifth. The questions are drawn at random, so one run sees one question per level; I ran it many times, and it runs again with every check. What it found, and what was changed:
 
 | Where | Before | Now |
 |---|---|---|
@@ -21,6 +21,7 @@ A new test opens every level of every game, before and after an answer, at phone
 | Equal groups, arrays with ten rows | ten rows evenly spaced | a gap after the fifth row |
 | Fair shares, "How many groups?" before grouping | bones in one wrapped line | rows of ten, each in two fives |
 | Fair shares, the bones still to share, and a bowl with more than five | wrapped line; an even column | rows of ten in two fives; a gap after the fifth bone |
+| Halves and quarters, half or a quarter of a set | counters in one wrapped line | rows of ten in two fives; once shared, each group in rows of five |
 
 Already in fives, checked by the same test: the rods, the loose blue ones, ten frames, the two rows for doubles, the dots of an array row, the fingers, the dots for "take away 9". Left as they are: the marks of a number line and the bar on Oreo's number line (lengths to scale, not things to count).
 
