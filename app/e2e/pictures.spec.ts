@@ -203,3 +203,34 @@ test('taking away on ten frames keeps every counter that went, crossed out in it
   await expect(f.locator('.dot')).toHaveCount(Number(m[1]));
   await expect(f.locator('.dot.gone')).toHaveCount(Number(m[2]));
 });
+
+test('See how many: the ten frame fills along the top row at steps 1 and 2, and in pairs at step 3', async ({ page }) => {
+  test.setTimeout(120_000);
+  /** Which of the ten places hold a counter: the top row, then the bottom row, left to right. */
+  const filled = () => page.locator('.fiverow .frame .cell').evaluateAll((cells) => cells.map((c) => !!c.querySelector('.dot')));
+  for (const level of [1, 2]) {
+    await open(page, `five.${level}`);
+    const frame = page.locator('.fiverow .frame');
+    await expect(frame).toHaveAttribute('data-fill', 'rows');
+    const n = Number(await frame.getAttribute('data-n'));
+    expect(await filled()).toEqual(Array.from({ length: 10 }, (_, i) => i < n)); // the top row first: five is seen
+  }
+  // Step 3, an even number and an odd one.
+  for (const odd of [false, true]) {
+    await open(page, 'five.3', async (p) => (Number(await p.locator('.fiverow .frame').getAttribute('data-n')) % 2 === 1) === odd);
+    const frame = page.locator('.fiverow .frame');
+    await expect(frame).toHaveAttribute('data-fill', 'pairs');
+    const n = Number(await frame.getAttribute('data-n'));
+    await expect(frame).toHaveAttribute('aria-label', `ten frame with ${n} counters, in pairs`);
+    const f = await filled(), top = f.slice(0, 5), bottom = f.slice(5);
+    expect(f.filter(Boolean)).toHaveLength(n);
+    // The top and the bottom of each column, from the left; an odd number has one single at the end, on top.
+    expect(top).toEqual(Array.from({ length: 5 }, (_, c) => c < Math.ceil(n / 2)));
+    expect(bottom).toEqual(Array.from({ length: 5 }, (_, c) => c < Math.floor(n / 2)));
+    // A wrong answer: the hint points at the pairs and says what to do.
+    await page.locator('.choice').filter({ hasNotText: new RegExp(`^${n}$`) }).first().click();
+    await expect(page.getByTestId('feedback')).toHaveText('Count the pairs in twos. Then see if one is left over.');
+    await page.locator('.choice').filter({ hasText: new RegExp(`^${n}$`) }).click();
+    await expect(page.getByTestId('feedback')).toHaveText(`Woof! ${n}. You just saw it!`);
+  }
+});

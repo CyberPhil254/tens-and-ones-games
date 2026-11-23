@@ -55,6 +55,7 @@ export const FIXED = {
   'take-the-tens-away-first-then': "Take the tens away first, then the ones. Use the blocks if you like.",
   'ten-on-go-one-row-down': "Ten on: go one row down. The ones stay the same.",
   'the-top-row-is-5-how': "The top row is 5. How many more are there?",
+  'count-the-pairs-in-twos-then': "Count the pairs in twos. Then see if one is left over.",
   'the-dark-blue-ones-are-5': "The dark blue ones are 5. How many more are there?",
   'that-is-not-enough-yet': "That is not enough yet. Add some more.",
   'that-is-too-many-start-again': "That is too many. Tap Start again and build it once more.",

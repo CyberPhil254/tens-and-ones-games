@@ -330,6 +330,13 @@
    "pack": "games"
   },
   {
+   "id": "count-the-pairs-in-twos-then",
+   "text": "Count the pairs in twos. Then see if one is left over.",
+   "key": "Count the pairs in twos. Then see if one is left over.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
    "id": "the-dark-blue-ones-are-5",
    "text": "The dark blue ones are 5. How many more are there?",
    "key": "The dark blue ones are 5. How many more are there?",
