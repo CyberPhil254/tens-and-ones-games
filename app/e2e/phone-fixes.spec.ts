@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { day, fitsTheScreen, mastered, saved, seed, watch, collect } from './helpers';
+import { backHome, day, fitsTheScreen, mastered, openPath, openThings, saved, seed, watch, collect } from './helpers';
 
 /** A lesson the starting check marked as known, as an earlier version saved it. */
 const known = (more: Record<string, unknown> = {}) => ({
   step: 9, passedOn: [], mastered: day(-3), placed: true, reviews: 0, due: day(20), reviewMisses: 0, rating: 3, answers: 0, recent: [], slow: false, ...more,
 });
 const UNIT = ['s2-count', 's2-place', 's2-names', 's2-regroup'];
-/** Nothing is earned yet: every treasure, trick, badge and award among Oreo's things is still a grey shape. */
-const nothingEarned = (page: Page) => page.getByTestId('things').evaluate((el) => el.querySelectorAll('.thing:not(.not), button.trickbtn').length === 0 && el.querySelectorAll('.thing.not, .trickbtn.not').length === 6 + 6 + 14 + 3);
+/** Nothing is earned yet: Oreo's things show no treasure, trick, badge or award, only the next one of each as a shape. */
+const nothingEarned = (page: Page) => page.getByTestId('things').evaluate((el) => el.querySelectorAll('.thing:not(.not), button.trickbtn').length === 0 && el.querySelectorAll('.thing.not, .trickbtn.not').length === 4);
 const TRICKS = [
   ['high-five', 'High five', 'Oreo can give a high five!'], ['beg', 'Beg', 'Oreo can beg!'], ['spin', 'Spin', 'Oreo can spin!'],
   ['roll-over', 'Roll over', 'Oreo can roll over!'], ['play-bow', 'Play bow', 'Oreo can do a play bow!'], ['fetch', 'Fetch', 'Oreo can fetch!'],
@@ -25,14 +25,17 @@ test('a profile that got rewards from the starting check loses them, and is owed
   await page.goto('/');
   await expect(page.getByTestId('today-text')).toBeVisible();
   await expect(page.getByTestId('reward')).toHaveCount(0);
+  await openThings(page);
   await expect(nothingEarned(page)).resolves.toBe(true);
+  await backHome(page);
+  await openPath(page);
   const garden = page.getByTestId('garden');
   // She still knows the lessons: they are not taken away, only the rewards.
   for (const id of UNIT) await expect(garden.locator(`[data-lesson=${id}]`)).toHaveAttribute('data-status', 'known');
   await expect(garden.locator('[data-lesson=s2-count] .d')).toHaveText('Known, to be checked in a warm-up.');
   // And it is so every time the app is opened.
-  await page.reload();
-  await expect(page.getByTestId('things')).toBeVisible();
+  await page.goto('/');
+  await openThings(page);
   await expect(nothingEarned(page)).resolves.toBe(true);
   expect(errors).toEqual([]);
 });
@@ -49,11 +52,12 @@ test('a unit she finished by playing keeps its trick and treasure, next to one t
   // What is new since then for the same progress is the unit's badge: it is owed and comes first. Nothing else today, and no trick twice.
   expect(await collect(page)).toEqual(['badge']);
   await expect(page.getByTestId('reward')).toHaveCount(0);
+  await openThings(page);
   // Her trick is still "spin"; the trick the check gave is gone.
   const tricks = page.getByTestId('things-tricks');
   await expect(tricks.locator('button.trickbtn')).toHaveCount(1);
   await expect(tricks.locator('button.trickbtn')).toHaveAttribute('data-trick', 'spin');
-  await expect(tricks.locator('.trickbtn.not')).toHaveCount(5);
+  await expect(tricks.locator('.trickbtn.not')).toHaveCount(1); // the next one, as a shape
   const s = await saved(page);
   expect(s.rewards.tricks).toEqual({ k1: 'spin' });
   expect(s.rewards.treasures).toEqual({ welcome: 'bowl', t1: 'ball' }); // the treasure she had, in the first place treasures have now
@@ -68,6 +72,7 @@ test('a unit she finished by playing keeps its trick and treasure, next to one t
 test('every trick has its name under its picture, and the picture fits inside its frame', async ({ page }) => {
   await seed(page, { rewards: sixTricks });
   await page.goto('/');
+  await openThings(page);
   const shelf = page.getByTestId('things');
   await expect(shelf.locator('button.trickbtn')).toHaveCount(6);
   await expect.poll(() => shelf.locator('img').evaluateAll((all) => all.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
@@ -102,6 +107,7 @@ test('tapping a trick: Oreo says its name in a recorded sentence and does the tr
   const errors = watch(page);
   await seed(page, { rewards: sixTricks });
   await page.goto('/');
+  await openThings(page);
   const shelf = page.getByTestId('things');
   for (const [trick, name, says] of TRICKS) {
     await shelf.locator(`[data-trick=${trick}]`).click();
@@ -134,6 +140,7 @@ test('with reduced motion, a tapped trick is shown and named but does not move',
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await seed(page, { rewards: sixTricks });
   await page.goto('/');
+  await openThings(page);
   const shelf = page.getByTestId('things');
   for (const [trick, , says] of TRICKS) {
     await shelf.locator(`[data-trick=${trick}]`).click();
@@ -149,13 +156,11 @@ test('with reduced motion, a tapped trick is shown and named but does not move',
 test('the button for grown-ups on the home screen says where it leads', async ({ page }) => {
   await seed(page);
   await page.goto('/');
-  const btn = page.getByRole('button', { name: 'For grown-ups' }), note = page.getByTestId('grown-note');
-  await expect(note).toHaveText('Progress, settings, and why the app teaches this way.');
+  // A small corner control: the words on it are short, and its full name says the rest.
+  const btn = page.getByRole('button', { name: 'For grown-ups' });
   await expect(btn).toBeVisible();
-  // Both are measured in one go: on a slow connection the page is still settling, and two readings a moment apart do not belong together.
-  const gap = await note.evaluate((n) => n.getBoundingClientRect().top - n.parentElement!.querySelector('button')!.getBoundingClientRect().bottom);
-  expect(gap).toBeGreaterThanOrEqual(-0.5); // under the button
-  expect(gap).toBeLessThan(24); // and close to it
+  await expect(btn).toHaveAccessibleName('For grown-ups: progress, settings, and why the app teaches this way');
+  await expect(btn).toHaveText('For grown-ups');
   await fitsTheScreen(page);
 });
 
@@ -187,53 +192,31 @@ test('the parents’ lock says what to do and why, and does not look like a less
   await expect(page.getByTestId('today-text')).toBeVisible();
 });
 
-test('“why this works” under a lesson opens its note without the lock, with a way on to the approach page', async ({ page }) => {
+test('“why this works” is for grown-ups: the child’s screens have no such link, and every lesson’s note is behind the lock', async ({ page }) => {
   const errors = watch(page);
   await seed(page, { lessons: { 's1-see': mastered() } });
   await page.goto('/');
-  const before = await saved(page);
-  const garden = page.getByTestId('garden');
-  // Every lesson has the link; it is small and quiet next to the lesson itself.
-  await expect(garden.locator('.whylink')).toHaveCount(await garden.locator('.stone').count());
-  const link = garden.locator('[data-why=s1-teens]');
-  await expect(link).toHaveText('For parents: why this works');
-  const size = await link.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-  const title = await garden.locator('[data-lesson=s1-teens] strong').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-  expect(size).toBeLessThanOrEqual(13);
-  expect(size).toBeLessThan(title);
-  await fitsTheScreen(page);
-  // It opens for a lesson that is still closed too, and before today's games are done: it changes nothing.
-  await link.click();
-  await expect(page.getByTestId('gate')).toHaveCount(0);
-  const why = page.getByTestId('why');
-  await expect(why).toHaveAttribute('data-lesson', 's1-teens');
-  await expect(why.locator('h1')).toHaveText('Why this works: Ten and some more');
-  await expect(why.getByTestId('why-text')).toHaveText('Every teen number is built as one ten and some ones, because the English names hide that. Children who built numbers from exact tens and ones placed numbers more accurately afterwards, in a small study.');
-  await expect(why.getByTestId('why-source').locator('a')).toHaveText('Zhang & Okamoto 2017, building numbers from tens and ones');
-  await expect(why.getByTestId('why-strength')).toHaveText('Promising: small or few studies');
-  await expect(page.locator('.pup')).toHaveCount(0);
-  await fitsTheScreen(page);
-  // On to the approach page and back to the note, then back to the game. No lock anywhere.
-  await why.getByRole('button', { name: 'How this app teaches' }).click();
-  await expect(page.getByTestId('approach')).toBeVisible();
-  await page.getByRole('button', { name: '← Back' }).click();
-  await expect(why).toHaveAttribute('data-lesson', 's1-teens');
-  await why.getByRole('button', { name: 'Back to the game' }).click();
-  await expect(page.getByTestId('today-text')).toBeVisible();
-  expect(await saved(page)).toEqual(before); // nothing was changed
+  const none = async () => {
+    await expect(page.locator('.whylink, [data-why]')).toHaveCount(0);
+    await expect(page.getByText(/why this works/i)).toHaveCount(0);
+  };
+  await none();
+  await openThings(page);
+  await none();
+  await backHome(page);
+  await openPath(page);
+  await expect(page.getByTestId('garden').locator('.stone')).toHaveCount(41);
+  await none();
+  // The notes are where a parent looks for them: one for each lesson, in the grown-ups' area.
+  await page.goto('/');
+  await page.getByRole('button', { name: 'For grown-ups' }).click();
+  const q = await page.getByTestId('gate-question').innerText();
+  const m = /(\d+) × (\d+)/.exec(q)!;
+  await page.getByLabel('Your answer').fill(String(Number(m[1]) * Number(m[2])));
+  await page.getByRole('button', { name: 'Open' }).click();
+  const notes = page.getByTestId('parents').locator('.plesson .pnote');
+  await expect(notes).toHaveCount(41);
+  for (const t of await notes.allTextContents()) expect(t.length).toBeGreaterThan(40);
   expect(errors).toEqual([]);
 });
 
-test('every lesson’s note opens from the garden', async ({ page }) => {
-  await seed(page);
-  await page.goto('/');
-  const ids = await page.getByTestId('garden').locator('.whylink').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.why!));
-  expect(ids).toHaveLength(41);
-  for (const id of ids) {
-    await page.getByTestId('garden').locator(`[data-why=${id}]`).click();
-    await expect(page.getByTestId('why')).toHaveAttribute('data-lesson', id);
-    await expect(page.getByTestId('why-text')).not.toBeEmpty();
-    await expect(page.getByTestId('why-strength')).not.toBeEmpty();
-    await page.getByRole('button', { name: 'Back to the game' }).click();
-  }
-});

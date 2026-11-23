@@ -264,7 +264,7 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
   const Game = GAMES[asked.act.game] as React.ComponentType<GameProps<GameId>> | undefined;
 
   return (
-    <section>
+    <section className="play">
       <div className="gbar">
         <button className="back" type="button" onClick={() => { voice.stop(); onHome(); }}>← Home</button>
       </div>

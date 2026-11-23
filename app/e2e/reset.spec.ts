@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { answerRight, collect, day, fitsTheScreen, mastered, seed, watch } from './helpers';
+import { answerRight, backHome, collect, day, fitsTheScreen, mastered, openPath, openThings, seed, watch } from './helpers';
 
 async function openParents(page: Page) {
   await page.getByRole('button', { name: 'For grown-ups' }).click();
@@ -39,11 +39,13 @@ async function playADay(page: Page) {
 async function expectFresh(page: Page, name: string) {
   await expect(page.locator('.whoami')).toContainText(name);
   await expect(page.getByTestId('store')).toHaveAttribute('aria-label', '0 bones');
-  // Nothing among Oreo's things is hers yet: every one is a grey shape.
-  await expect(page.getByTestId('things').locator('.thing:not(.not), button.trickbtn')).toHaveCount(0);
   await expect(page.getByTestId('reward')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Play today’s games' })).toBeVisible(); // today's games are not done
-  await expect(page.getByTestId('free-note')).toBeVisible();
+  // Nothing among Oreo's things is hers yet: only the grey shapes of what comes next.
+  await openThings(page);
+  await expect(page.getByTestId('things').locator('.thing:not(.not), button.trickbtn')).toHaveCount(0);
+  await backHome(page);
+  await openPath(page);
   const garden = page.getByTestId('garden');
   await expect(garden.locator('.stone.mastered, .stone.resting')).toHaveCount(0);
   // A fresh path: the first two stones open at their first step, with no step done; everything else behind a padlock.
@@ -51,6 +53,7 @@ async function expectFresh(page: Page, name: string) {
   await expect(garden.locator('.stone.passed, .stone.known')).toHaveCount(0);
   await expect(garden.locator('.stone.locked')).toHaveCount(39);
   await expect(garden.locator('[data-lesson=s1-count]')).toHaveAttribute('data-status', 'open');
+  await backHome(page);
 }
 
 test('Start again: a child who did the starting check and part of today’s games is wholly new afterwards, without a reload', async ({ page }) => {
@@ -168,7 +171,9 @@ async function startAgain(page: Page) {
 test('Start again for a Stage 2 child far along, with today’s games done: everything is gone at once', async ({ page }) => {
   await seed(page, farAlong);
   await page.goto('/');
+  await openThings(page);
   await expect(page.getByTestId('things').locator('.thing:not(.not)').first()).toBeVisible(); // she has things to lose
+  await backHome(page);
   await expect(page.getByRole('button', { name: 'Play again anyway' })).toBeVisible();
   await startAgain(page);
   await page.getByTestId('startcheck').getByRole('button', { name: /skip/ }).click();

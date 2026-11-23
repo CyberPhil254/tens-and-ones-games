@@ -40,7 +40,7 @@ export interface Seed {
   /** False: the tricks she has earned have not been given yet. Everything else she has earned is in place. */
   tricks?: boolean;
   /** Exactly these rewards, instead of the ones worked out from the lessons. */
-  rewards?: { treasures?: Record<string, string>; tricks?: Record<string, string>; awards?: Record<string, string> };
+  rewards?: { treasures?: Record<string, string>; tricks?: Record<string, string>; awards?: Record<string, string>; lastOn?: string };
   /** False: the starting check has not been done yet. */
   checked?: boolean;
 }
@@ -217,4 +217,31 @@ export async function answerRight(page: Page): Promise<void> {
   } else throw new Error(`answerRight does not know this kind of question: ${JSON.stringify(q).slice(0, 200)}`);
   await expect(feedback(page)).toContainText('Woof!');
   await page.getByRole('button', { name: /^(Next|Finish)$/ }).click();
+}
+
+/**
+ * The child's other screens. Home shows one thing to do; the path, Oreo's things and playing together
+ * are screens of their own.
+ */
+/** Opens the path. `unfold` opens every part of it, so that a test can look at any stone. */
+export async function openPath(page: Page, unfold = true): Promise<void> {
+  const button = page.getByRole('button', { name: 'The path', exact: true });
+  // Home offers the path once today's games are done; before that the tests go by its address.
+  if (await button.count()) await button.click();
+  else await page.evaluate(() => { window.location.hash = '#path'; });
+  await expect(page.getByTestId('garden')).toBeVisible();
+  if (unfold) await page.getByTestId('garden').locator('details').evaluateAll((all) => all.forEach((d) => { (d as HTMLDetailsElement).open = true; }));
+}
+export async function openThings(page: Page): Promise<void> {
+  await page.getByTestId('home-goal').click();
+  await expect(page.getByTestId('things')).toBeVisible();
+}
+export async function openTogether(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Play together' }).click();
+  await expect(page.getByTestId('together')).toBeVisible();
+}
+/** Back to the home screen from the path, Oreo's things or playing together. */
+export async function backHome(page: Page): Promise<void> {
+  await page.getByRole('button', { name: '← Home' }).click();
+  await expect(page.getByTestId('home')).toBeVisible();
 }

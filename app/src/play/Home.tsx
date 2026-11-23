@@ -1,20 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { ProfileData, Settings } from '../data/profile';
 import { doneToday } from '../engine/apply';
-import { LESSON, type Lesson } from '../engine/curriculum';
+import { LESSON } from '../engine/curriculum';
+import { nextGoal } from '../engine/rewards';
 import { lessonState, type Day } from '../engine/state';
 import { planToday } from '../engine/today';
 import { chime } from '../speech/chime';
 import { Blocks } from '../ui/Blocks';
 import { FriendPicture } from '../ui/FriendPicture';
 import { Num } from '../ui/Num';
-import { Bone, Oreo, OreoAnim } from '../ui/Oreo';
-import { Garden } from './Garden';
-import { Things } from './Reward';
+import { Oreo, OreoAnim } from '../ui/Oreo';
+import { goalLine, PawRow } from './Reward';
 import { VoiceRetry } from './Play';
 import { speak, useVoiceSilent, voice } from './voice';
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Quick Paws is for speed, so it opens only once the two lessons its questions come from are mastered. */
 export const quickOpen = (d: ProfileData) => !!lessonState(d.child, 's1-ten').mastered && !!lessonState(d.child, 's2-calc').mastered;
@@ -27,12 +25,10 @@ export interface HomeProps {
   shared: boolean;
   onSettings: (s: Settings) => void;
   onToday: () => void;
-  /** Free play of a lesson, at the step she is on. */
-  onLesson: (lesson: Lesson) => void;
-  /** The note for parents about a lesson. */
-  onWhy: (lesson: Lesson) => void;
-  onRace: () => void;
-  onQuick: () => void;
+  /** The path, Oreo's things, and playing together: each its own screen. */
+  onPath: () => void;
+  onThings: () => void;
+  onTogether: () => void;
   onSwitch: () => void;
   /** The parents' area, behind its check. */
   onParents: () => void;
@@ -41,18 +37,30 @@ export interface HomeProps {
 /** Oreo has said hello since the app was opened. */
 let greeted = false;
 
-export function Home({ data, settings, today, shared, onSettings, onToday, onLesson, onWhy, onRace, onQuick, onSwitch, onParents }: HomeProps) {
+/** What today's games are, in words. Read out by a screen reader with the button; the screen itself shows only the button. */
+function todayText(data: ProfileData, today: Day, done: boolean): ReactNode {
+  if (done) return 'Today’s games are done. Well done! See you tomorrow.';
+  const plan = planToday(data.child, today);
+  const fresh = plan.find((p) => p.kind === 'new');
+  const title = fresh && 'slot' in fresh ? LESSON.get(fresh.slot.lesson)!.title : null;
+  return title ? <>{plan[0]!.kind === 'warm' ? 'A warm-up, then ' : 'Two rounds of '}<b>{title}</b>. About ten minutes.</> : 'A warm-up and a round to stay strong. About ten minutes.';
+}
+
+/**
+ * Home: one screen, no scrolling. The garden fills it, Oreo stands in the middle, and there is one
+ * thing to do: play today's games. Under the button, the paws towards the next reward; they open
+ * "Oreo's things". When today's games are done, the same screen offers the path and playing together.
+ * The child's picture and name, the sound and the grown-ups' door are small, in the corners.
+ */
+export function Home({ data, settings, today, shared, onSettings, onToday, onPath, onThings, onTogether, onSwitch, onParents }: HomeProps) {
   const done = doneToday(data, today);
   // Oreo says hello once, when the app is opened: coming back to this screen later, she is still.
   const [greet] = useState(() => !greeted);
   useEffect(() => {
     greeted = true;
   }, []);
-  const plan = planToday(data.child, today);
   const silent = useVoiceSilent();
-  const total = data.bones, crates = Math.floor(total / 100), boxes = Math.floor((total % 100) / 10), loose = total % 10;
-  const fresh = plan.find((p) => p.kind === 'new');
-  const freshTitle = fresh && 'slot' in fresh ? LESSON.get(fresh.slot.lesson)!.title : null;
+  const goal = nextGoal(data, today);
 
   const toggleSound = () => {
     const soundOff = !settings.soundOff;
@@ -65,73 +73,64 @@ export function Home({ data, settings, today, shared, onSettings, onToday, onLes
   };
 
   return (
-    <section>
-      <div className="top">
-        <h1 className="title">Pawstep</h1>
-        {done ? <Oreo pose="sleeping" className="toppup" /> : <OreoAnim name="wave-hello" className="toppup" still={!greet} />}
-      </div>
-      <button type="button" className="whoami" onClick={onSwitch} disabled={!shared} aria-label={shared ? `${data.profile.nickname}. Change who is playing` : data.profile.nickname}>
-        <FriendPicture friend={data.profile.picture} size={40} />
-        <strong>{data.profile.nickname}</strong>
-      </button>
-
-      <div className="today">
-        <div>
-          <h2>Today</h2>
-          <p data-testid="today-text">
-            {done ? 'Today’s games are done. Well done! See you tomorrow.'
-              : freshTitle ? <>{plan[0]!.kind === 'warm' ? 'A warm-up, then ' : 'Two rounds of '}<b>{freshTitle}</b>. About ten minutes.</>
-              : 'A warm-up and a round to stay strong. About ten minutes.'}
-          </p>
-          <div className="trow">
-            <button className={done ? 'next quiet' : 'next'} type="button" onClick={onToday}>
-              {done ? 'Play again anyway' : 'Play today’s games'}
-            </button>
-            <button className="soundbtn" type="button" aria-pressed={!settings.soundOff} onClick={toggleSound}>
-              {settings.soundOff ? 'Sound off' : 'Sound on'}
-            </button>
-          </div>
-          {silent && <VoiceRetry />}
+    <section className="home" data-testid="home" data-done={done || undefined}>
+      <h1 className="sr">Pawstep</h1>
+      <div className="hometop">
+        <button type="button" className="whoami" onClick={onSwitch} disabled={!shared} aria-label={shared ? `${data.profile.nickname}. Change who is playing` : data.profile.nickname}>
+          <FriendPicture friend={data.profile.picture} size={36} />
+          <strong>{data.profile.nickname}</strong>
+        </button>
+        <div className="corner">
+          <button className="soundbtn" type="button" aria-pressed={!settings.soundOff} onClick={toggleSound}>
+            {settings.soundOff ? 'Sound off' : 'Sound on'}
+          </button>
+          <button className="soundbtn" type="button" onClick={onParents} aria-label="For grown-ups: progress, settings, and why the app teaches this way">For grown-ups</button>
         </div>
-        <div className="store">
-          <div className="shelf" role="img" aria-label={`${total} bones`} data-testid="store">
-            {Array.from({ length: crates }, (_, i) => <div key={`c${i}`} className="crate">100</div>)}
-            {Array.from({ length: boxes }, (_, i) => (
-              <div key={`b${i}`} className="bbox">{Array.from({ length: 10 }, (_, j) => <Bone key={j} />)}</div>
-            ))}
-            <div className="btray">
-              {Array.from({ length: loose }, (_, j) => <Bone key={j} />)}
-              <span className="empty">{Array.from({ length: 10 - loose }, (_, j) => <Bone key={j} />)}</span>
+      </div>
+
+      <div className="homeoreo">
+        {done ? <Oreo pose="sleeping" className="bigpup" /> : <OreoAnim name="wave-hello" className="bigpup" still={!greet} />}
+      </div>
+
+      <div className="homeact">
+        {done ? (
+          <>
+            <div className="homepair">
+              <button className="next" type="button" onClick={onPath}>The path</button>
+              <button className="next" type="button" onClick={onTogether}>Play together</button>
             </div>
-          </div>
-          <p className="storecap">
-            {total ? (
-              <>
-                {crates ? `${plural(crates, 'crate', 'crates')} of a hundred, ` : ''}
-                <b className="tt">{plural(boxes, 'box', 'boxes')} of ten</b> and <b className="oo">{plural(loose, 'bone', 'bones')}</b>.
-                {' '}That is <Num n={total} /> bones!
-              </>
-            ) : 'Your bone store is empty. Win a bone every time you are right first go.'}
-          </p>
-        </div>
+            <button className="next quiet" type="button" onClick={onToday}>Play again anyway</button>
+          </>
+        ) : (
+          <button className="next big" type="button" onClick={onToday} aria-describedby="today-text">Play today’s games</button>
+        )}
+        <button className="goalchip" type="button" onClick={onThings} data-testid="home-goal" aria-label={`Oreo’s things. ${goal ? goalLine(goal) : ''}`}>
+          {goal?.kind === 'treasure' || goal?.kind === 'trick' ? <PawRow goal={goal} /> : null}
+          <span>{goal ? goalLine(goal) : 'Oreo’s things'}</span>
+        </button>
+        {silent && <VoiceRetry />}
       </div>
+      <p className="sr" id="today-text" data-testid="today-text">{todayText(data, today, done)}</p>
+      <p className="sr" role="img" aria-label={`${data.bones} bones`} data-testid="store" />
+    </section>
+  );
+}
 
-      <h2>The path</h2>
-      <p className="h2note" data-testid="free-note">{done ? 'Tap a stone you have passed to play it again.' : 'Free play opens when today’s games are done.'}</p>
-      <Garden data={data} today={today} open={done} soundOff={settings.soundOff} onLesson={onLesson} onWhy={onWhy} />
-
-      <Things data={data} soundOff={settings.soundOff} today={today} />
-
+/** Playing together, and the number machine: offered when today's games are done. */
+export function Together({ data, onRace, onQuick, onHome }: { data: ProfileData; onRace: () => void; onQuick: () => void; onHome: () => void }) {
+  return (
+    <section className="kidpage" data-testid="together">
+      <div className="gbar"><button className="back" type="button" onClick={onHome}>← Home</button></div>
       <h2>Play together</h2>
       <ol className="stations">
         <li>
-          <button className="station" type="button" disabled={!done} data-game="race" onClick={onRace}>
+          <button className="station" type="button" data-game="race" onClick={onRace}>
             <span className="no tag">2P</span>
             <span><strong>Race to 100</strong><span className="d">A board game for two players.</span></span>
           </button>
         </li>
         <li>
-          <button className="station" type="button" disabled={!done || !quickOpen(data)} data-game="quick" onClick={onQuick}>
+          <button className="station" type="button" disabled={!quickOpen(data)} data-game="quick" onClick={onQuick}>
             <span className="no tag">GO</span>
             <span>
               <strong>Quick Paws</strong>
@@ -141,19 +140,8 @@ export function Home({ data, settings, today, shared, onSettings, onToday, onLes
           </button>
         </li>
       </ol>
-
-      {done && (
-        <>
-          <h2>Number machine</h2>
-          <p className="h2note">Press the buttons and watch the tens and ones change.</p>
-          <Machine />
-        </>
-      )}
-
-      <div className="grown">
-        <button className="soundbtn" type="button" onClick={onParents}>For grown-ups</button>
-        <p className="grownnote" data-testid="grown-note">Progress, settings, and why the app teaches this way.</p>
-      </div>
+      <h2>Number machine</h2>
+      <Machine />
     </section>
   );
 }

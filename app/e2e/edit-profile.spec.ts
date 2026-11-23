@@ -98,7 +98,9 @@ test('change name or picture: only those two change; progress, bones, rewards an
   await expect(page.locator('.whoami')).toContainText('Zurib2b the lion');
   await expect(page.locator('.whoami img.friend')).toHaveAttribute('alt', 'owl');
   await expect(page.getByTestId('store')).toHaveAttribute('aria-label', `${n} bones`);
+  await page.getByTestId('home-goal').click();
   await expect(page.getByTestId('things-treasures').locator('.thing:not(.not)')).toHaveCount(1);
+  await page.getByRole('button', { name: '← Home' }).click();
   // ... and the profile chooser.
   await page.locator('.whoami').click();
   const mine = page.locator('.whobtn', { hasText: 'Zurib2b the lion' });
