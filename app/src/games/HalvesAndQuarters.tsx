@@ -2,6 +2,9 @@ import { useState } from 'react';
 import type { Cut } from '../maths/parts';
 import { NumberPad } from '../play/NumberPad';
 import { Choices, Prompt, Stage } from '../play/parts';
+import type { Piece } from '../speech/script';
+import { wording } from '../speech/catalogue';
+import { HalfPicture } from '../ui/HalfPicture';
 import { Box, Num } from '../ui/Num';
 import type { GameProps } from './registry';
 
@@ -44,10 +47,67 @@ function Bar({ yellow = 0, onTap, off, right, named }: { yellow?: number; onTap?
 }
 
 /**
- * Halves and quarters. Which shape is cut fairly; so much of a set, by sharing it out; the bar from 0 to 1.
- * A wrong answer lays the parts over each other, shares the set into groups, or names the cuts of the bar.
+ * Halves and quarters. Which shape is cut fairly; half of a number, in tens and ones; a quarter of a set,
+ * by sharing it out; the bar from 0 to 1. A wrong answer lays the parts over each other, parts the number
+ * into its two halves, shares the set into groups, or names the cuts of the bar.
  */
-export function HalvesAndQuarters({ q, round }: GameProps<'parts'>) {
+export function HalvesAndQuarters(props: GameProps<'parts'>) {
+  return props.q.steps ? <HalfSteps {...props} /> : <Parts {...props} />;
+}
+
+/**
+ * Half of 14, step by step, in tens and ones. 14 is a red ten, standing as two fives, and 4 blue ones.
+ *   0  she parts the ten: one five goes to each side
+ *   1  she shares the ones: half of them to each side
+ *   2  "half of 10?"   3  "half of 4?"   4  "half of 14?": each side is read as five and some more
+ * Nothing on the screen says an answer as a digit before she has given it.
+ */
+function HalfSteps({ q, round }: GameProps<'parts'>) {
+  const n = q.n!, o = n % 10, k = o / 2;
+  const [step, setStep] = useState<0 | 1 | 2 | 3 | 4>(0);
+  const [done, setDone] = useState(false);
+  const go = (to: 1 | 2 | 3 | 4, say: Piece[]) => { setStep(to); round.clear(); round.ask(say); };
+  const sub =
+    step === 0 ? wording('cut-the-ten-in-two-tap')
+    : step === 1 ? wording('now-share-the-ones-tap')
+    : step === 2 ? <>What is half of <Num n={10} />?</>
+    : step === 3 ? <>What is half of <Num n={o} />?</>
+    : <>Now put them together. What is half of <Num n={n} />?</>;
+  const partTen = () => go(1, ['now-share-the-ones-tap']);
+  const shareOnes = () => go(2, ['frag.half-of', 10, 'how-many-is-that']);
+  return (
+    <>
+      <Prompt round={round} say={[...q.say, 'cut-the-ten-in-two-tap']} sub={done ? undefined : <span data-testid="stepsub">{sub}</span>}>
+        Half of <Num n={n} /> = <Box found={done ? q.ans : undefined} />
+      </Prompt>
+      <Stage>
+        <div data-testid="halfsteps" data-step={step}>
+          <HalfPicture
+            n={n} tens={step >= 1} ones={step >= 2} lines={step <= 2 ? (step === 2 ? 1 : 0) : step === 3 ? 2 : 3} small={step <= 2 ? 0 : step === 3 ? 1 : 2} known={done}
+            onTapTens={step === 0 && !round.over ? partTen : undefined} onTapOnes={step === 1 && !round.over ? shareOnes : undefined}
+          />
+        </div>
+      </Stage>
+      {step === 0 ? (
+        <div className="answers"><button type="button" className="ctl t" onClick={partTen} disabled={round.over}>Cut the ten in two</button></div>
+      ) : step === 1 ? (
+        <div className="answers"><button type="button" className="ctl o" onClick={shareOnes} disabled={round.over}>Share the {o} ones</button></div>
+      ) : step === 2 ? (
+        <Choices key="ten" opts={q.steps!.tenOpts} ans={5} round={round} onRight={() => go(3, ['frag.half-of', o, 'how-many-is-that'])}
+          onWrong={() => round.wrong(wording('a-ten-is-two-fives-half'), ['a-ten-is-two-fives-half'])} />
+      ) : step === 3 ? (
+        <Choices key="ones" opts={q.steps!.onesOpts} ans={k} round={round} onRight={() => go(4, ['frag.half-of', n, 'how-many-is-that'])}
+          onWrong={() => round.wrong(wording('look-at-one-side-see-how'), ['look-at-one-side-see-how'])} />
+      ) : (
+        <Choices key="whole" opts={q.opts!} ans={q.ans} round={round}
+          onRight={() => { setDone(true); round.win(`Half of 10 is 5, half of ${o} is ${k}. 5 and ${k} make ${q.ans}.`, ['frag.half-of', 10, 'frag.is', 5, 'frag.half-of', o, 'frag.is', k, `five.${k}`]); }}
+          onWrong={() => round.wrong(wording('put-the-five-and-the-ones'), ['put-the-five-and-the-ones'])} />
+      )}
+    </>
+  );
+}
+
+function Parts({ q, round }: GameProps<'parts'>) {
   const [done, setDone] = useState(false);
   const [missed, setMissed] = useState(false);
   const [asked, setAsked] = useState(false);
@@ -87,6 +147,9 @@ export function HalvesAndQuarters({ q, round }: GameProps<'parts'>) {
         <Stage>
           {!picture ? (
             !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
+          ) : q.quarters === 2 ? (
+            // Half of a number: tens and ones, parted to two sides once she has answered or missed.
+            <HalfPicture n={n} tens={shown} ones={shown} lines={shown ? 3 : 0} known={done} />
           ) : (
             <div className={shown ? 'setshare shared' : 'setshare infives'} role="img" aria-label={shown ? `${n} counters shared into ${groups} groups of ${each}` : `${n} counters`} data-testid="set">
               {/* Before they are shared the counters lie in rows of ten, each row in two fives. */}

@@ -1,6 +1,7 @@
 /**
  * Halves and quarters. Seven levels over two lessons:
- *   Halves     1 which shape is cut in half, 2 half of a set, 3 half of a number in her head
+ *   Halves     1 which shape is cut in half, 2 half of a number with its picture (a number with a ten and
+ *              ones, 12 to 18, is worked step by step: part the ten, share the ones), 3 in her head
  *   Quarters   4 which shape is cut in quarters, 5 a quarter of a set, 6 the bar from 0 to 1, 7 in her head
  * Fractions start from sharing fairly; the bar shows them as numbers with a place between 0 and 1.
  */
@@ -30,6 +31,11 @@ export interface PartsQ {
   into?: 2 | 4;
   shapes?: Cut[];
   n?: number;
+  /**
+   * Step by step (level 2, for a number with a ten and ones): she parts the ten, shares the ones, and is asked the two small halves before
+   * the whole. The choices for half of the ten and for half of the ones.
+   */
+  steps?: { tenOpts: number[]; onesOpts: number[] };
   /** cut: which shape (0, 1, 2). set: the number. bar and shade: how many quarters. */
   ans: number;
   opts?: number[];
@@ -98,7 +104,13 @@ const NAME = { 1: 'that-is-a-quarter', 2: 'that-is-one-half', 3: 'that-is-three-
 export function makeParts(level: number, d: Dice): PartsQ {
   switch (level) {
     case 1: return whichCut(d, 2);
-    case 2: return ofSet(d, 2, 2 * d.rnd(1, 10), false);
+    case 2: {
+      const n = 2 * d.rnd(1, 10), q = ofSet(d, 2, n, false);
+      if (n < 12 || n > 18) return q;
+      // A ten and some ones, so that both are halved: she does it step by step.
+      const o = (n - 10) / 2, near = d.shuffle([1, 2, 3, 4].filter((c) => c !== o)).slice(0, 2);
+      return { ...q, steps: { tenOpts: [2, 5, 10], onesOpts: [...near, o].sort((x, y) => x - y) } };
+    }
     case 3: return ofSet(d, 2, 2 * d.rnd(1, 10), true);
     case 4: return whichCut(d, 4);
     case 5: return ofSet(d, d.chance(0.7) ? 1 : 3, 4 * d.rnd(1, 5), false);

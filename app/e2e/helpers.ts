@@ -210,6 +210,16 @@ export async function answerRight(page: Page): Promise<void> {
     await one((q.via as { rest: number }).rest).click();
     await expect(card.getByTestId('downten')).toHaveAttribute('data-step', '2');
   }
+  // Half of a number with a ten and ones: part the ten, share the ones, the two small halves, then the whole.
+  if (await card.getByTestId('halfsteps').count()) {
+    const o = Number(q.n) % 10;
+    await card.getByRole('button', { name: 'Cut the ten in two' }).click();
+    await card.getByRole('button', { name: /^Share the \d ones$/ }).click();
+    await one(5).click();
+    await expect(card.getByTestId('halfsteps')).toHaveAttribute('data-step', '3');
+    await one(o / 2).click();
+    await expect(card.getByTestId('halfsteps')).toHaveAttribute('data-step', '4');
+  }
   if (await card.getByTestId('numpad').count()) {
     for (const d of String(ans)) await card.getByTestId('numpad').getByRole('button', { name: d, exact: true }).click();
     await card.getByRole('button', { name: 'That is my answer' }).click();

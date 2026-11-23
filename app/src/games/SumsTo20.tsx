@@ -4,6 +4,7 @@ import { Choices, Prompt, Stage, useWait } from '../play/parts';
 import type { Piece } from '../speech/script';
 import { DownToTen, type DownStep } from '../ui/DownToTen';
 import { Frames, Rows } from '../ui/Frames';
+import { HalfPicture } from '../ui/HalfPicture';
 import { Box, Num } from '../ui/Num';
 import type { GameProps } from './registry';
 
@@ -156,7 +157,8 @@ function Sums({ q, level, round }: GameProps<'sums'>) {
             <div className="crow" role="img" aria-label={`${q.b} more`}>{Array.from({ length: q.b }, (_, i) => <span key={i} className="dot lone" />)}</div>
           </div>
         ) : picture ? (
-          q.kind === 'double' || q.kind === 'diff' ? <Rows top={q.a} bottom={q.b} pairs={q.kind === 'diff' && (missed || done)} />
+          q.kind === 'double' ? <HalfPicture n={q.ans} doubling tens={!(missed || done)} ones={!(missed || done)} lines={missed || done ? 3 : 0} known={done} />
+          : q.kind === 'diff' ? <Rows top={q.a} bottom={q.b} pairs={missed || done} />
           : q.kind === 'add' ? <Frames blue={q.a} sun={shown} />
           : down ? <DownToTen a={q.a} b={q.b} step={step} />
           : <Frames blue={q.a} gone={shown} />

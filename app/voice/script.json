@@ -358,6 +358,55 @@
    "pack": "games"
   },
   {
+   "id": "cut-the-ten-in-two-tap",
+   "text": "Cut the ten in two. Tap the red ten.",
+   "key": "Cut the ten in two. Tap the red ten.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "now-share-the-ones-tap",
+   "text": "Now share the ones. Tap the blue ones.",
+   "key": "Now share the ones. Tap the blue ones.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "a-ten-is-two-fives-half",
+   "text": "A ten is two fives. Half of ten is one five.",
+   "key": "A ten is two fives. Half of ten is one five.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "look-at-one-side-see-how",
+   "text": "Look at one side. See how many blue ones it has.",
+   "key": "Look at one side. See how many blue ones it has.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "put-the-five-and-the-ones",
+   "text": "Put the five and the ones of one side together.",
+   "key": "Put the five and the ones of one side together.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "put-the-two-fives-together-first",
+   "text": "Put the two fives together first. Then the ones.",
+   "key": "Put the two fives together first. Then the ones.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "both-sides-are-the-same-put",
+   "text": "Both sides are the same. Put them together.",
+   "key": "Both sides are the same. Put them together.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
    "id": "the-dark-blue-ones-are-5",
    "text": "The dark blue ones are 5. How many more are there?",
    "key": "The dark blue ones are 5. How many more are there?",

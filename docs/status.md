@@ -4,6 +4,35 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## Teaching fixes, job 2: Halves (2026-11-24, pull request 69)
+
+**Database: no change. What is saved: no change. The steps of the lessons: no change.** Nothing is half done. Jobs 3 and 4 follow.
+
+With Philipp's correction: **no frames filled in pairs**. A number is a red ten standing as two fives, and blue ones.
+
+- **Halving** parts the ten into its two fives, one to each side, and shares the ones, half to each side. Each half is read as five and some more. Under the picture: "half of 10 is 5, half of 4 is 2, 5 and 2 make 7". Under ten only the ones are shared; ten and twenty only part their tens.
+- **Step by step**, for every number with a ten and ones (12, 14, 16, 18) at the step "half of a number, with its picture": she parts the ten (tap it, or the big button), shares the ones, is asked half of 10, half of the ones, then the whole. Each little sum ends in "?" until she has answered it.
+- **The picture after a miss**, also in "in her head": the number parted to its two sides, the last sum still asking.
+- **Doubles** (Sums to 20) use the same picture run backwards: two equal sides come together, the fives into a ten.
+- Quarters of a set are unchanged.
+
+**New sentences, all recorded** and committed (no clip is waiting):
+- "Cut the ten in two. Tap the red ten."
+- "Now share the ones. Tap the blue ones."
+- "A ten is two fives. Half of ten is one five."
+- "Look at one side. See how many blue ones it has."
+- "Put the five and the ones of one side together."
+- "Put the two fives together first. Then the ones."
+- "Both sides are the same. Put them together."
+
+The small questions ("Half of 10, how many is that?") and the praise ("Half of 10 is 5, half of 4 is 2. 5 and 2 make 7.") are put together from pieces already recorded, as the other sums are.
+
+**No longer used:** "Both rows are the same. Count one row, then count on."
+
+**Decided differently from the instruction, to confirm:** the step-by-step exercise is not a new step of the Halves lesson. A new step shifts the reward pace of the simulated child below the 7 to 10 days that were decided (a treasure every 6.5 days), and would have moved saved progress. Instead every teen number is worked step by step inside the existing step. If you want it as a step of its own, the treasure schedule has to be looked at with it.
+
+To confirm (in `docs/decisions.md`, dated 2026-11-24): eight lines.
+
 ## Teaching fixes, job 1: See how many (2026-11-24, pull request 68)
 
 **Database: no change.** Saved with a lesson's progress, new: whether Oreo has shown how to look (`shown`) and how long the frame is seen (`look`). Nothing else that is saved changes; no child's step or mastery changes. Jobs 2, 3 and 4 follow, one pull request each.

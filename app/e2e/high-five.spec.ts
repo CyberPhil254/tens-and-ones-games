@@ -387,7 +387,8 @@ test('without the voice pack the game is silent, playable, and offers to try aga
 });
 
 test('Oreo listens while the question is read, then thinks, and reacts only to answers', async ({ page }) => {
-  await seed(page, { doneOn: day(), lessons: { 's1-see': { step: 0, rating: 1, answers: 12, passedOn: [day(-1)] } } }); // a lesson she has passed, so it is open for free play
+  // A lesson she has passed, so it is open for free play. Oreo has shown her how to look before: the question comes at once.
+  await seed(page, { doneOn: day(), lessons: { 's1-see': { step: 0, rating: 1, answers: 12, passedOn: [day(-1)], shown: true } } });
   await page.goto('/');
   await expect(page.locator('.bigpup')).toHaveAttribute('data-pose', 'sleeping'); // today's games are done
   await openPath(page);
@@ -422,7 +423,8 @@ test('Oreo listens while the question is read, then thinks, and reacts only to a
 });
 
 test('with the sound off Oreo goes straight to thinking', async ({ page }) => {
-  await seed(page, { doneOn: day(), lessons: { 's1-see': { step: 0, rating: 1, answers: 12, passedOn: [day(-1)] } } }); // a lesson she has passed, so it is open for free play
+  // A lesson she has passed, so it is open for free play. Oreo has shown her how to look before: the question comes at once.
+  await seed(page, { doneOn: day(), lessons: { 's1-see': { step: 0, rating: 1, answers: 12, passedOn: [day(-1)], shown: true } } });
   await page.goto('/');
   await page.getByRole('button', { name: 'Sound on' }).click();
   await openPath(page);

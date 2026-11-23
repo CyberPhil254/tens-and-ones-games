@@ -4,7 +4,7 @@ Everything the app can say, written from `app/voice/script.json`. Do not edit th
 
 ## Pack: games
 
-115 clips.
+122 clips.
 
 Whole sentences:
 
@@ -59,6 +59,13 @@ Whole sentences:
 - A full row is five.
 - See how many places are empty.
 - First see the five. Then see how many more.
+- Cut the ten in two. Tap the red ten.
+- Now share the ones. Tap the blue ones.
+- A ten is two fives. Half of ten is one five.
+- Look at one side. See how many blue ones it has.
+- Put the five and the ones of one side together.
+- Put the two fives together first. Then the ones.
+- Both sides are the same. Put them together.
 - The dark blue ones are 5. How many more are there?
 - That is not enough yet. Add some more.
 - That is too many. Tap Start again and build it once more.
