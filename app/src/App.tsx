@@ -113,6 +113,16 @@ export function App() {
   }
   const run = screen.at === 'play' ? screen.run + 1 : 0;
   const account = useAccountMaybe(data.account);
+  // A sign-up left half way is finished on the account screen, and she stays there afterwards: she sees that she
+  // is signed in, and what the account asks about the children on this device.
+  const half = account?.status === 'join';
+  const [wasHalf, setWasHalf] = useState(false);
+  if (half !== wasHalf) {
+    setWasHalf(half);
+    if (half && screen.at !== 'account' && screen.at !== 'privacy') setScreen({ at: 'account' });
+    // She chose to go on without an account: back to where the app starts.
+    if (!half && account?.status === 'out') setScreen({ at: 'home' });
+  }
 
   if (hash === '#pieces') return <Pieces />;
   if (!data.ready) return <main aria-busy="true" />;
@@ -122,14 +132,17 @@ export function App() {
     return <main><Privacy onBack={() => setScreen({ at: back })} /></main>;
   }
   // A parent who comes back from the emailed link sees her account first, whatever the device was showing.
-  if (data.account && (screen.at === 'account' || account?.fromLink)) {
+  // Signed in with no family yet (the link was opened in another window, or the sign-up was left half way): she is
+  // never shown the welcome or home as if nothing had happened. She finishes her account, or chooses to go without one.
+  if (data.account && (screen.at === 'account' || account?.fromLink || account?.status === 'join')) {
     const acc = data.account;
     // The link was opened on a device with no child yet, and her account has none either: on to adding the first child.
-    const goOn = !!account?.fromLink && account.status === 'in' && !data.profiles.length && account.sync.phase === 'ok' && !account.sync.ask.length;
+    const goOn = account?.status === 'in' && !data.profiles.length && account.sync.phase === 'ok' && !account.sync.ask.length;
     return (
       <main>
         <section className="parents" data-testid="account-screen">
-          <div className="gbar"><button className="back" type="button" onClick={() => { acc.seenLink(); home(); }}>← {data.profiles.length ? 'Home' : 'Back'}</button></div>
+          {/* While her account is half made there is nowhere to go back to: she finishes it, or chooses "Use without an account". */}
+          {account?.status !== 'join' && <div className="gbar"><button className="back" type="button" onClick={() => { acc.seenLink(); home(); }}>← {data.profiles.length ? 'Home' : 'Back'}</button></div>}
           <h1 className="ptitle">For grown-ups</h1>
           {goOn && <GoOn ask={data.countSaved} go={() => { acc.seenLink(); home(); }} />}
           <AccountPanel account={acc} start={screen.at === 'account' ? screen.start : undefined} onPrivacy={() => { acc.seenLink(); setScreen({ at: 'privacy', back: 'account' }); }} />

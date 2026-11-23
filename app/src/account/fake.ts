@@ -20,6 +20,7 @@ export function fakeRemote(server: FakeServer, line: { up: boolean } = { up: tru
   return {
     user: async () => ({ id: 'parent-1', email: 'parent@example.com' }),
     sendLink: async () => 'sent',
+    verifyCode: async () => 'ok',
     family: async () => { reach(); return server.gone ? null : { consent_at: '2026-11-23T08:00:00Z', consent_version: '1', created_at: '2026-11-23T08:00:00Z' }; },
     join: async () => 'ok',
     children: async () => { reach(); return copy([...server.children.values()]); },

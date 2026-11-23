@@ -37,7 +37,7 @@ console.log(`accounts: ${rows.length} of ${rows.length} ok`);
 
 // The public key only. The secret key the local server also has is never read here.
 console.log('accounts: building the app with the local server’s address');
-run('npx', ['vite', 'build', '--outDir', 'dist-accounts', '--logLevel', 'warn'], { env: { ...process.env, VITE_SUPABASE_URL: status.API_URL, VITE_SUPABASE_ANON_KEY: status.PUBLISHABLE_KEY } });
+run('npx', ['vite', 'build', '--outDir', 'dist-accounts', '--logLevel', 'warn'], { env: { ...process.env, VITE_SUPABASE_URL: status.API_URL, VITE_SUPABASE_ANON_KEY: status.PUBLISHABLE_KEY, VITE_RESEND_SECONDS: '3' } });
 
 console.log('accounts: the browser tests');
 run('npx', ['playwright', 'test', '-c', 'playwright.accounts.config.ts', '--trace', 'off', ...process.argv.slice(2)]);

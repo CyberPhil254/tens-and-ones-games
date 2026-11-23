@@ -52,7 +52,18 @@ select code, note, used, max_uses from private.invite_codes;
 1. Authentication, URL Configuration: set "Site URL" to the app's address and add the same address to "Redirect URLs". Until the final name and domain are chosen this is `https://tens-and-ones-app.philipp-79a.workers.dev`. Changing the address later means changing it here too. Preview builds have other addresses and cannot sign in unless added.
 2. Before anyone but Philipp can sign in: connect an email sender (Authentication, Emails, SMTP settings). Supabase's built-in sender delivers only to the email addresses of the organization's own members (so today: Philipp's Supabase login address), a few an hour, and its wording cannot be changed on the free plan. Any sender with SMTP works; it needs an address to send from on a domain Philipp owns, so this follows the choice of the app's domain. The sender's password is typed into the dashboard by Philipp, nowhere else.
 
+## Signing in: by code or by link
+
+The app asks Supabase for a one-time sign-in (`signInWithOtp`) and the email carries both:
+
+- **A six-digit code**, which the parent types into the app. The app sends it with `verifyOtp` (the email address, the code, type `email`). This completes in the window where she started, and in the app installed on a phone's home screen, where a link from the mail program would open the browser instead.
+- **The link**, which signs her in wherever it is opened. If that is another window or another device, nothing of her sign-up is saved there: the app finds a sign-in with no row in `families` and shows "Finish creating your account" (invite code and consent), then calls `join_family`. The same happens when a sign-up was left half way.
+
+What this needs in the dashboard (Authentication, Emails, Templates): the "Magic Link" and the "Confirm signup" templates must both contain the code, `{{ .Token }}`, and the link, `{{ .ConfirmationURL }}`. The templates of the live project carry both since 24 November 2026. The local Supabase used by the tests has the same in `supabase/templates/sign_in.html`, set in `supabase/config.toml`. Code length is 6 and it is valid for one hour (Authentication, Providers, Email: "Email OTP Length" and "Email OTP Expiration"); the app's wording says six digits and one hour.
+
+A new email to the same address can be asked for after a minute (Supabase's limit); the app's "Send it again" waits that long.
+
 ## Decided while setting up, to confirm
 
-- An invite code is checked after the emailed link has been opened, not before the email is sent. So an email address can exist in Supabase's sign-in table for someone who never had a valid code; nothing else can be stored for them. Checking before the email is sent needs a sign-in hook that is switched on in the dashboard; add it if stray sign-ups become a nuisance.
+- An invite code is checked after she has signed in (by the code or the link from the email), not before the email is sent. So an email address can exist in Supabase's sign-in table for someone who never had a valid code; nothing else can be stored for them. Checking before the email is sent needs a sign-in hook that is switched on in the dashboard; add it if stray sign-ups become a nuisance.
 - A free project is paused after a week without any request. Daily use by one family prevents that.

@@ -1,6 +1,7 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { FriendPicture } from '../ui/FriendPicture';
 import { useAccount, type Account } from './account';
+import { RESEND_AFTER } from './config';
 
 /**
  * The consent screen, word for word as in docs/data-protection.md (consent version 2026-11-24): what is
@@ -28,11 +29,109 @@ export function Consent({ agreed, abroad, onAgreed, onAbroad }: { agreed: boolea
   );
 }
 
+/** What went wrong, in words that say what to do. */
+const WORDS = {
+  invite: 'This invite code is not valid, or it has been used already. Check it, or ask the person who gave it to you for a new one.',
+  offline: 'There is no connection to the server just now. Check your internet connection, then try again.',
+  code: 'That code is not right, or it is more than an hour old. Check the newest email from us, or send it again.',
+  wait: 'An email was sent a moment ago. Wait a minute, then send it again.',
+} as const;
+
+/**
+ * The email is on its way. She types its six-digit code here, in the window where she started (which also
+ * works in the app on a phone's home screen), or opens its link. After a pause she can have it sent again.
+ */
+function Sent({ account, email, linkFailed, onAgain }: { account: Account; email: string; linkFailed: boolean; onAgain: () => void }) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; bad: boolean } | null>(null);
+  /** Seconds until "send it again" can be used. */
+  const [wait, setWait] = useState(RESEND_AFTER);
+  useEffect(() => {
+    if (wait <= 0) return;
+    const t = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+  const digits = code.replace(/\D/g, '');
+  const check = (e: FormEvent) => {
+    e.preventDefault();
+    if (digits.length !== 6 || busy) return;
+    setBusy(true);
+    setMsg(null);
+    void account.verify(digits).then((r) => {
+      if (r === 'wrong') setMsg({ text: WORDS.code, bad: true });
+      else if (r === 'failed') setMsg({ text: WORDS.offline, bad: true });
+    }).finally(() => setBusy(false));
+  };
+  const again = () => {
+    setBusy(true);
+    setMsg(null);
+    void account.resend().then((r) => {
+      if (r === 'sent') { setCode(''); setWait(RESEND_AFTER); setMsg({ text: 'We sent a new email. Use the code from the newest one.', bad: false }); }
+      else setMsg({ text: r === 'wait' ? WORDS.wait : WORDS.offline, bad: true });
+    }).finally(() => setBusy(false));
+  };
+  return (
+    <form onSubmit={check} data-testid="acc-sent">
+      <h3>Check your email</h3>
+      {linkFailed && <p role="alert" data-testid="acc-link-failed">That link could not be used: it was too old, or it was opened before. Type the code from the newest email, or send it again.</p>}
+      <p>We sent an email to <strong>{email}</strong>. Type the six-digit code from it here. You can also open the link in the email.</p>
+      <label className="field">
+        <span>Code from the email</span>
+        <input value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, '').slice(0, 7))} inputMode="numeric" autoComplete="one-time-code" maxLength={7} placeholder="6 digits" data-testid="acc-otp" />
+      </label>
+      {msg && <p className="h2note" role={msg.bad ? 'alert' : 'status'} data-testid="acc-msg">{msg.text}</p>}
+      <div className="trow">
+        <button className="next" type="submit" disabled={busy || digits.length !== 6}>Sign in</button>
+      </div>
+      <p className="h2note">The email can take a minute. The code and the link work once, for one hour.</p>
+      <div className="trow">
+        <button className="soundbtn" type="button" disabled={busy || wait > 0} onClick={again} data-testid="acc-resend">Send it again</button>
+        <button className="soundbtn" type="button" onClick={onAgain}>Start again with another address</button>
+      </div>
+      {wait > 0 && <p className="h2note" data-testid="acc-wait">You can send it again in a moment.</p>}
+    </form>
+  );
+}
+
+/** Signed in, but there is no family yet: the invite code and the consent, then the account is made. */
+function Finish({ account, email, given, refused, failed, privacy }: { account: Account; email: string; given: { code: string; agreed: boolean }; refused: boolean; failed: boolean; privacy: ReactNode }) {
+  const [code, setCode] = useState(given.code);
+  const [agreed, setAgreed] = useState(given.agreed);
+  const [abroad, setAbroad] = useState(given.agreed);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const join = (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setMsg('');
+    void account.join(code).then((r) => {
+      if (r === 'invalid') setMsg(WORDS.invite);
+      else if (r === 'failed') setMsg(WORDS.offline);
+    }).finally(() => setBusy(false));
+  };
+  const shown = msg || (refused ? WORDS.invite : failed ? WORDS.offline : '');
+  return (
+    <form onSubmit={join} data-testid="acc-join">
+      <h3>Finish creating your account</h3>
+      <p>You are signed in as <strong>{email}</strong>. One step is left: your invite code and your agreement.</p>
+      <label className="field"><span>Invite code</span><input value={code} onChange={(e) => setCode(e.target.value)} maxLength={20} autoComplete="off" autoCapitalize="characters" data-testid="acc-code" /></label>
+      <Consent agreed={agreed} abroad={abroad} onAgreed={setAgreed} onAbroad={setAbroad} />
+      {shown && <p className="h2note" role="alert" data-testid="acc-msg">{shown}</p>}
+      <div className="trow">
+        <button className="next" type="submit" disabled={busy || !agreed || !abroad || code.trim().length < 6}>Create my account</button>
+        <button className="soundbtn" type="button" onClick={() => void account.signOut()}>Use without an account</button>
+      </div>
+      <p>{privacy}</p>
+    </form>
+  );
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const sendError = (r: string): string =>
   r === 'unknown' ? 'There is no account with this address yet. Create one with an invite code.'
   : r === 'wait' ? 'Too many emails were asked for. Please wait a few minutes and try again.'
-  : 'The email could not be sent. Check the connection and try again.';
+  : 'The email could not be sent. Check your internet connection, then try again.';
 
 /**
  * Everything about the parent's account: creating one (invite code, consent, emailed link), signing in,
@@ -116,43 +215,12 @@ export function AccountPanel({ account, onPrivacy, start }: { account: Account; 
   }
 
   if (a.status === 'join') {
-    const join = (e: FormEvent) => {
-      e.preventDefault();
-      void working(async () => {
-        const r = await account.join(code);
-        if (r === 'invalid') setMsg('This invite code is not valid. Check it with the person who gave it to you.');
-        else if (r === 'failed') setMsg('The server cannot be reached just now. Try again in a moment.');
-      });
-    };
-    return card(
-      <form onSubmit={join} data-testid="acc-join">
-        <p>You are signed in as <strong>{a.email}</strong>. One step is left: your invite code and your agreement.</p>
-        {a.codeRefused && !msg && <p className="h2note" role="alert" data-testid="acc-msg">This invite code is not valid. Check it with the person who gave it to you.</p>}
-        <label className="field"><span>Invite code</span><input value={code} onChange={(e) => setCode(e.target.value)} maxLength={20} autoComplete="off" autoCapitalize="characters" data-testid="acc-code" /></label>
-        <Consent agreed={agreed} abroad={abroad} onAgreed={setAgreed} onAbroad={setAbroad} />
-        {msg && <p className="h2note" role="alert" data-testid="acc-msg">{msg}</p>}
-        <div className="trow">
-          <button className="next" type="submit" disabled={busy || !agreed || !abroad || code.trim().length < 6}>Create my account</button>
-          <button className="soundbtn" type="button" onClick={() => void account.signOut()}>Use without an account</button>
-        </div>
-        <p>{privacy}</p>
-      </form>,
-    );
+    // Signed in, with no family yet: the link was opened in another window than the one she started in, or
+    // the sign-up was left half way. What she gave before the email is filled in if it is still here.
+    return card(<Finish account={account} email={a.email} given={a.given} refused={a.codeRefused} failed={a.joinFailed} privacy={privacy} />);
   }
 
-  if (a.status === 'sent') {
-    return card(
-      <div data-testid="acc-sent">
-        {a.linkFailed
-          ? <p role="alert">That link could not be used: it was too old, or it was opened before. Ask for a new one.</p>
-          : <p>We sent a link to <strong>{a.email}</strong>. Open it on this device, in this browser, and you are signed in.</p>}
-        <p className="h2note">The email can take a minute. The link works once and for one hour.</p>
-        <div className="trow">
-          <button className="soundbtn" type="button" onClick={() => { account.forget(); setMode('closed'); }}>Start again with another address</button>
-        </div>
-      </div>,
-    );
-  }
+  if (a.status === 'sent') return card(<Sent account={account} email={a.email} linkFailed={a.linkFailed} onAgain={() => { account.forget(); setMode('closed'); }} />);
 
   const ask = (create: boolean) => (e: FormEvent) => {
     e.preventDefault();
@@ -168,7 +236,7 @@ export function AccountPanel({ account, onPrivacy, start }: { account: Account; 
         <Consent agreed={agreed} abroad={abroad} onAgreed={setAgreed} onAbroad={setAbroad} />
         {msg && <p className="h2note" role="alert" data-testid="acc-msg">{msg}</p>}
         <div className="trow">
-          <button className="next" type="submit" disabled={busy || !agreed || !abroad}>Send me the sign-in link</button>
+          <button className="next" type="submit" disabled={busy || !agreed || !abroad}>Send me the sign-in code</button>
           <button className="soundbtn" type="button" onClick={() => setMode('create')}>Back</button>
         </div>
         <p>{privacy}</p>
@@ -181,13 +249,13 @@ export function AccountPanel({ account, onPrivacy, start }: { account: Account; 
     return card(
       <form onSubmit={create ? (e) => { e.preventDefault(); setMsg(''); setMode('consent'); } : ask(false)} data-testid={create ? 'acc-create' : 'acc-signin'}>
         <h3>{create ? 'Create an account' : 'Sign in'}</h3>
-        <p>{create ? 'For parents. We email you a link; there is no password.' : 'For parents who have an account. We email you a link; there is no password.'}</p>
+        <p>{create ? 'For parents. We email you a code and a link; there is no password.' : 'For parents who have an account. We email you a code and a link; there is no password.'}</p>
         <label className="field"><span>Your email address</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" data-testid="acc-email-in" /></label>
         {create && <label className="field"><span>Invite code</span><input value={code} onChange={(e) => setCode(e.target.value)} maxLength={20} autoComplete="off" autoCapitalize="characters" data-testid="acc-code" /></label>}
         {create && <p className="h2note">Testing is by invitation. Without a code the app works on this device alone, as it does now.</p>}
         {msg && <p className="h2note" role="alert" data-testid="acc-msg">{msg}</p>}
         <div className="trow">
-          <button className="next" type="submit" disabled={busy || !ready}>{create ? 'Next' : 'Send me the sign-in link'}</button>
+          <button className="next" type="submit" disabled={busy || !ready}>{create ? 'Next' : 'Send me the sign-in code'}</button>
           <button className="soundbtn" type="button" onClick={() => { setMode('closed'); setMsg(''); }}>Use without an account</button>
         </div>
         <p>{privacy}</p>

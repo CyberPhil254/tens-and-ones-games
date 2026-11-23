@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { answerRight } from '../e2e/helpers';
-import { addChild, address, API, askForAccount, askToSignIn, device, fits, inStep, invite, linkFor, mailsTo, openLink, openParents, passGate, savedChild, serverDoc, sql, stored } from './helpers';
+import { addChild, address, API, askForAccount, askToSignIn, codeFor, device, fits, inStep, invite, linkFor, mailsTo, openLink, openParents, passGate, savedChild, serverDoc, sql, stored } from './helpers';
 
 /** One round of today's games, every answer right. Leaves her on the end card. */
 async function playARound(page: import('@playwright/test').Page, pick?: string) {
@@ -47,7 +47,7 @@ test('a parent creates an account, the child’s progress goes to it, and it is 
     'I agree that it is kept outside Kenya, in Germany and, for the sign-in email, in the United States.',
   ]);
   // Two boxes, neither ticked for her, and both needed.
-  const send = acc.getByRole('button', { name: 'Send me the sign-in link' });
+  const send = acc.getByRole('button', { name: 'Send me the sign-in code' });
   await expect(page.getByTestId('acc-agree')).not.toBeChecked();
   await expect(page.getByTestId('acc-abroad')).not.toBeChecked();
   await expect(send).toBeDisabled();
@@ -59,8 +59,8 @@ test('a parent creates an account, the child’s progress goes to it, and it is 
   await fits(page);
   expect(phone.out).toEqual([]); // still nothing: she has not agreed yet
   await page.getByTestId('acc-agree').check();
-  await acc.getByRole('button', { name: 'Send me the sign-in link' }).click();
-  await expect(page.getByTestId('acc-sent')).toContainText(`We sent a link to ${email}`);
+  await acc.getByRole('button', { name: 'Send me the sign-in code' }).click();
+  await expect(page.getByTestId('acc-sent')).toContainText(`We sent an email to ${email}. Type the six-digit code from it here. You can also open the link in the email.`);
   // Only now, and only to the app's own server.
   expect(phone.out.length).toBeGreaterThan(0);
   expect(phone.out.every((u) => u.startsWith(API))).toBe(true);
@@ -283,7 +283,7 @@ test('a wrong or used-up invite code makes no family; the parent can go on witho
   // Signed in, but there is no family, so nothing can be stored for her.
   const acc = d.page.getByTestId('p-account');
   await expect(acc).toHaveAttribute('data-status', 'join', { timeout: 15_000 });
-  await expect(d.page.getByTestId('acc-msg')).toHaveText('This invite code is not valid. Check it with the person who gave it to you.');
+  await expect(d.page.getByTestId('acc-msg')).toHaveText('This invite code is not valid, or it has been used already. Check it, or ask the person who gave it to you for a new one.');
   expect(stored(email)).toMatchObject({ families: 0, children: 0, progress: 0 });
   // A made-up code: the same. The box has to be ticked again, and is not ticked for her.
   await expect(d.page.getByTestId('acc-agree')).not.toBeChecked();
@@ -293,7 +293,7 @@ test('a wrong or used-up invite code makes no family; the parent can go on witho
   await expect(acc.getByRole('button', { name: 'Create my account' })).toBeDisabled(); // both boxes here too
   await d.page.getByTestId('acc-abroad').check();
   await acc.getByRole('button', { name: 'Create my account' }).click();
-  await expect(d.page.getByTestId('acc-msg')).toHaveText('This invite code is not valid. Check it with the person who gave it to you.');
+  await expect(d.page.getByTestId('acc-msg')).toHaveText('This invite code is not valid, or it has been used already. Check it, or ask the person who gave it to you for a new one.');
   expect(stored(email)).toMatchObject({ families: 0 });
   // A good code now: she is in.
   const good = invite();
@@ -313,10 +313,11 @@ test('a wrong or used-up invite code makes no family; the parent can go on witho
   await e.page.goto(await linkFor(email2));
   await expect(e.page.getByTestId('p-account')).toHaveAttribute('data-status', 'join', { timeout: 15_000 });
   await e.page.getByTestId('p-account').getByRole('button', { name: 'Use without an account' }).click();
-  await expect(e.page.getByTestId('p-account')).toHaveAttribute('data-status', 'out');
-  expect(await e.page.evaluate(() => localStorage.getItem('tens-and-ones.auth'))).toBeNull();
-  await e.page.getByRole('button', { name: /← Home/ }).click();
+  // She is back where the app starts, signed out.
   await expect(e.page.getByTestId('today-text')).toBeVisible();
+  await expect.poll(() => e.page.evaluate(() => localStorage.getItem('tens-and-ones.auth'))).toBeNull();
+  await openParents(e.page);
+  await expect(e.page.getByTestId('p-account')).toHaveAttribute('data-status', 'out');
   expect(stored(email2)).toMatchObject({ families: 0, children: 0 });
   await e.ctx.close();
 });
@@ -525,7 +526,7 @@ test('the welcome: a grown-up chooses how to start; with an invite code she crea
   await expect(page.getByTestId('acc-abroad')).not.toBeChecked();
   await page.getByTestId('acc-agree').check();
   await page.getByTestId('acc-abroad').check();
-  await acc.getByRole('button', { name: 'Send me the sign-in link' }).click();
+  await acc.getByRole('button', { name: 'Send me the sign-in code' }).click();
   await expect(page.getByTestId('acc-sent')).toBeVisible();
   // The emailed link, opened on this device, which has no child yet: on to "who is going to play?", without the welcome.
   await page.goto(await linkFor(email));
@@ -538,4 +539,171 @@ test('the welcome: a grown-up chooses how to start; with an invite code she crea
   await addChild(page, 'Amani');
   await expect.poll(() => stored(email).children, { timeout: 15_000 }).toBe(1);
   expect(d.errors).toEqual([]);
+});
+
+const INVITE_WORDS = 'This invite code is not valid, or it has been used already. Check it, or ask the person who gave it to you for a new one.';
+const OFFLINE_WORDS = 'There is no connection to the server just now. Check your internet connection, then try again.';
+
+test('sign-up by the six-digit code typed into the app, in the window where she started', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const d = await device(browser), page = d.page, email = address(), code = invite();
+  await page.goto('/');
+  await page.getByTestId('way-create').click();
+  await passGate(page);
+  const acc = page.getByTestId('p-account');
+  const t0 = Date.now() - 2000;
+  // Opened from the welcome, the create form is already there.
+  await page.getByTestId('acc-email-in').fill(email);
+  await page.getByTestId('acc-code').fill(code);
+  await acc.getByRole('button', { name: 'Next' }).click();
+  await page.getByTestId('acc-agree').check();
+  await page.getByTestId('acc-abroad').check();
+  await acc.getByRole('button', { name: 'Send me the sign-in code' }).click();
+  // The same screen now has a field for the code from the email.
+  const sent = page.getByTestId('acc-sent');
+  await expect(sent.locator('h3')).toHaveText('Check your email');
+  await expect(sent).toContainText(`We sent an email to ${email}. Type the six-digit code from it here.`);
+  const field = page.getByTestId('acc-otp'), signIn = sent.getByRole('button', { name: 'Sign in' });
+  await expect(field).toBeVisible();
+  await expect(signIn).toBeDisabled();
+  await expect(field).toHaveAttribute('inputmode', 'numeric');
+  await expect(field).toHaveAttribute('autocomplete', 'one-time-code');
+  const real = await codeFor(email, t0);
+  expect(real).toMatch(/^\d{6}$/);
+  // A wrong code: told in words what to do, and she is still signed out.
+  await field.fill(real === '000000' ? '111111' : '000000');
+  await signIn.click();
+  await expect(page.getByTestId('acc-msg')).toHaveText('That code is not right, or it is more than an hour old. Check the newest email from us, or send it again.');
+  await expect(acc).toHaveAttribute('data-status', 'sent');
+  expect(stored(email)).toMatchObject({ families: 0 });
+  // "Send it again" waits for a pause, then sends a new email with a new code.
+  const again = page.getByTestId('acc-resend');
+  await expect(again).toBeEnabled({ timeout: 10_000 });
+  const t1 = Date.now() - 500;
+  await again.click();
+  await expect(page.getByTestId('acc-msg')).toHaveText('We sent a new email. Use the code from the newest one.');
+  await expect(again).toBeDisabled();
+  expect(await mailsTo(email)).toBe(2);
+  const newest = await codeFor(email, t1);
+  // No connection: said in words, and nothing is lost.
+  await d.ctx.setOffline(true);
+  await field.fill(newest);
+  await signIn.click();
+  await expect(page.getByTestId('acc-msg')).toHaveText(OFFLINE_WORDS);
+  await d.ctx.setOffline(false);
+  // The right code, typed with a space as it may be read from the email: signed in, the family is made with the
+  // invite code and the agreement she gave before, and she goes on to her first child. No link was opened.
+  await field.fill(`${newest.slice(0, 3)} ${newest.slice(3)}`);
+  await signIn.click();
+  await expect(page.getByTestId('add-signed-in')).toHaveText('You are signed in. Now add your first child.', { timeout: 15_000 });
+  expect(stored(email)).toMatchObject({ users: 1, families: 1, children: 0 });
+  expect(sql(`select used from private.invite_codes where code = '${code}'`).trim()).toBe('1');
+  await addChild(page, 'Amani');
+  await expect.poll(() => stored(email).children, { timeout: 15_000 }).toBe(1);
+  expect(d.errors.filter((e) => !/Failed to load resource|ERR_INTERNET_DISCONNECTED|fetch/i.test(e))).toEqual([]);
+  await d.ctx.close();
+});
+
+test('the link opened in another browser, where nothing of the sign-up is saved: she finishes her account there', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const first = await device(browser), email = address(), code = invite(), used = invite(1);
+  sql(`update private.invite_codes set used = 1 where code = '${used}'`);
+  await first.page.goto('/');
+  await first.page.getByTestId('way-create').click();
+  await passGate(first.page);
+  await first.page.getByTestId('acc-email-in').fill(email);
+  await first.page.getByTestId('acc-code').fill(code);
+  await first.page.getByTestId('p-account').getByRole('button', { name: 'Next' }).click();
+  await first.page.getByTestId('acc-agree').check();
+  await first.page.getByTestId('acc-abroad').check();
+  await first.page.getByTestId('p-account').getByRole('button', { name: 'Send me the sign-in code' }).click();
+  await expect(first.page.getByTestId('acc-sent')).toBeVisible();
+  const link = await linkFor(email);
+
+  // Another browser (her phone, say): the link signs her in there. There is no family yet, and nothing was saved here.
+  const other = await device(browser), page = other.page;
+  await page.goto(link);
+  const join = page.getByTestId('acc-join');
+  await expect(join.locator('h3')).toHaveText('Finish creating your account', { timeout: 15_000 });
+  await expect(join).toContainText(`You are signed in as ${email}. One step is left: your invite code and your agreement.`);
+  // Not the welcome, not home, as if nothing had happened.
+  await expect(page.getByTestId('welcome')).toHaveCount(0);
+  await expect(page.getByTestId('home')).toHaveCount(0);
+  await expect(page.getByTestId('acc-code')).toHaveValue('');
+  await expect(page.getByTestId('acc-agree')).not.toBeChecked();
+  await expect(page.getByTestId('acc-abroad')).not.toBeChecked();
+  expect(stored(email)).toMatchObject({ users: 1, families: 0 });
+  expect(sql(`select used from private.invite_codes where code = '${code}'`).trim()).toBe('0');
+  // It is still so when the app is opened again later.
+  await page.goto('/');
+  await expect(page.getByTestId('acc-join').locator('h3')).toHaveText('Finish creating your account', { timeout: 15_000 });
+  await expect(page.getByTestId('welcome')).toHaveCount(0);
+  const create = page.getByRole('button', { name: 'Create my account' });
+  await expect(create).toBeDisabled();
+  // A used-up invite code: said in words that say what to do.
+  await page.getByTestId('acc-code').fill(used);
+  await page.getByTestId('acc-agree').check();
+  await expect(create).toBeDisabled(); // both boxes are needed
+  await page.getByTestId('acc-abroad').check();
+  await create.click();
+  await expect(page.getByTestId('acc-msg')).toHaveText(INVITE_WORDS);
+  expect(stored(email)).toMatchObject({ families: 0 });
+  // No connection: said too.
+  await page.getByTestId('acc-code').fill(code);
+  await other.ctx.setOffline(true);
+  await create.click();
+  await expect(page.getByTestId('acc-msg')).toHaveText(OFFLINE_WORDS);
+  await other.ctx.setOffline(false);
+  // The right code: the family is made, and she goes on to her first child.
+  await create.click();
+  await expect(page.getByTestId('add-signed-in')).toHaveText('You are signed in. Now add your first child.', { timeout: 15_000 });
+  expect(stored(email)).toMatchObject({ users: 1, families: 1 });
+  expect(sql(`select used from private.invite_codes where code = '${code}'`).trim()).toBe('1');
+  await first.ctx.close();
+  await other.ctx.close();
+});
+
+test('a sign-in with no family, left half way on a device with a child: finished later, or left for good', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const d = await device(browser), page = d.page, email = address(), code = invite();
+  await page.goto('/');
+  await addChild(page, 'Amani');
+  await openParents(page);
+  await askForAccount(page, email, code);
+  // She signs in, but what she had given is gone (the browser's data was cleared in between, say): no family is made.
+  await page.evaluate(() => localStorage.removeItem('tens-and-ones.account.pending'));
+  await page.goto(await linkFor(email));
+  await expect(page.getByTestId('acc-join').locator('h3')).toHaveText('Finish creating your account', { timeout: 15_000 });
+  expect(stored(email)).toMatchObject({ users: 1, families: 0, children: 0 });
+  // Days later the app is opened again: it does not show home as if nothing had happened.
+  await page.goto('/');
+  await expect(page.getByTestId('acc-join').locator('h3')).toHaveText('Finish creating your account', { timeout: 15_000 });
+  await expect(page.getByTestId('home')).toHaveCount(0);
+  // She finishes it now: the invite code and both boxes.
+  await page.getByTestId('acc-code').fill(code);
+  await page.getByTestId('acc-agree').check();
+  await page.getByTestId('acc-abroad').check();
+  await page.getByRole('button', { name: 'Create my account' }).click();
+  await expect(page.getByTestId('p-account')).toHaveAttribute('data-status', 'in', { timeout: 15_000 });
+  expect(stored(email)).toMatchObject({ users: 1, families: 1 });
+  // The child who was on the device is asked about, as for every new account.
+  await expect(page.getByTestId('acc-ask')).toHaveCount(1);
+  await d.ctx.close();
+
+  // Another parent leaves it for good: "Use without an account" signs her out, and the app is as it was.
+  const e = await device(browser), email2 = address();
+  await e.page.goto('/');
+  await addChild(e.page, 'Baraka');
+  await openParents(e.page);
+  await askForAccount(e.page, email2, invite());
+  await e.page.evaluate(() => localStorage.removeItem('tens-and-ones.account.pending'));
+  await e.page.goto(await linkFor(email2));
+  await expect(e.page.getByTestId('acc-join')).toBeVisible({ timeout: 15_000 });
+  await e.page.getByRole('button', { name: 'Use without an account' }).click();
+  await expect(e.page.getByTestId('home')).toBeVisible();
+  await e.page.goto('/');
+  await expect(e.page.getByTestId('home')).toBeVisible();
+  await expect(e.page.getByTestId('acc-join')).toHaveCount(0);
+  expect(stored(email2)).toMatchObject({ families: 0, children: 0 });
+  await e.ctx.close();
 });

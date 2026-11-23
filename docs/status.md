@@ -4,6 +4,29 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## Sign-up that works in real use: a code to type, and a half-made account is finished (2026-11-24, pull request 72)
+
+**Database: no change. No new migration.** `supabase/config.toml` and `supabase/templates/sign_in.html` are for the local Supabase of the tests only (an email with the code and the link, like the live templates). Nothing is half done.
+
+**What went wrong on the live site:** the link was opened in another browser window than the one where the sign-up was started. That window had nothing of the sign-up saved, and by the rule "talk to the server only when a parent has chosen to sign in" it made no request at all: no `join_family`, no family, nothing shown.
+
+1. **Sign in by a six-digit code typed into the app.** After "Send me the sign-in code" the same screen ("Check your email") has a field for the code; the app signs her in with `verifyOtp`. It completes in the window where she started, and in the app on a phone's home screen. "Send it again" can be used after a minute.
+2. **The link still works**, wherever it is opened. Signed in with no family (link opened elsewhere, or sign-up left half way), the app never shows the welcome or home as if nothing happened: it shows **"Finish creating your account"** with the invite code and the consent with its two boxes, filled in from what she gave before if that is still saved there, then calls `join_family`. Also when the app is opened again later.
+3. **Every failure is said in words that say what to do**: wrong or expired code, refused or used-up invite code, no connection (the three sentences are in `docs/decisions.md`).
+4. **Tests against the local Supabase**, three new ones: sign-up by typed code (wrong code, send again, no connection, then the right code); the link opened in a second browser with nothing saved (finish screen, used-up invite code, no connection, then finished); a sign-in with no family on a device with a child, finished later, or left with "Use without an account".
+5. `docs/supabase-setup.md` and `docs/accounts-spec.md`: sign-in is by code or link.
+
+**For Philipp, to check in the Supabase dashboard:**
+- The "Magic Link" and "Confirm signup" templates both carry `{{ .Token }}` and `{{ .ConfirmationURL }}` (you wrote that they do).
+- Authentication, Providers, Email: the code is 6 digits and valid for an hour. The app's wording says "six-digit" and "one hour"; if either setting differs, tell me and I change the words.
+- The parent from your test has a sign-in row and no family. The next time she opens the app in the browser where the link signed her in, she gets "Finish creating your account". In any other browser she can sign in with her email and the code, and gets the same screen.
+
+**Wording to decide:** the privacy page says of the email address "Only sign-in links are sent to it." That sentence is from `docs/data-protection.md` and I have not changed it; the email now carries a code as well as the link. If you want it to read "sign-in emails", change it there and tell me.
+
+**Not tried by me:** the live project (I cannot reach it or a real mailbox). The typed code depends on the live email template carrying `{{ .Token }}`; a quick real sign-up by you is the first true test.
+
+To confirm (in `docs/decisions.md`, dated 2026-11-24): eight lines.
+
 ## Teaching fixes, job 4: the path strip on home (2026-11-24, pull request 71)
 
 **Database: no change. Nothing that is saved changes. No spoken sentence.** Nothing is half done; this is the last of the four jobs.
