@@ -85,11 +85,13 @@ test('Zero in her head: taking everything away, and adding nothing', async ({ pa
   for (let i = 0; i < 6; i++) {
     const m = /^(\d+) ([+−]) (\d+) = \?$/.exec((await page.getByTestId('prompt').innerText()).replace(/\s+/g, ' '))!;
     const ans = m[2] === '+' ? Number(m[1]) + Number(m[3]) : Number(m[1]) - Number(m[3]);
-    await expect(page.getByTestId('plate')).toHaveCount(0);
+    await expect(page.getByTestId('zerosum')).toHaveCount(0);
     if (i === 0) {
       await type(page, ans + 1);
       await expect(feedback(page)).toHaveText(m[2] === '+' ? 'Zero is nothing. Adding nothing changes nothing.' : 'Take them all away and none are left. None is zero.');
-      await expect(page.getByTestId('plate').locator('.ic')).toHaveCount(ans);
+      // The picture shows what happened, on a ten frame: never an empty plate.
+      await expect(page.getByTestId('plate')).toHaveCount(0);
+      await expect(page.getByTestId('zerosum')).toHaveAttribute('data-kind', m[2] === '+' ? 'add' : 'take');
     }
     await type(page, ans); // zero can be typed
     await expect(feedback(page)).toHaveText(`Woof! ${m[1]} ${m[2]} ${m[3]} = ${ans}.`);

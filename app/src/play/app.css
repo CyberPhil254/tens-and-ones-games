@@ -612,3 +612,31 @@ body.plain { background-image: none; }
 .privacy ul { margin: 0 0 12px; padding-left: 22px; }
 
 .haveaccount { display: grid; gap: 10px; justify-items: start; margin: 14px 4px 0; }
+
+/* Ten frames, small: two numbers to 20 side by side */
+.frames.small { gap: 5px; }
+.frames.small .frame.half { width: min(38vw, 150px); border-width: 2px; }
+.frames.small .frame .cell { border-width: 1px; }
+.framed { display: grid; gap: 4px; justify-items: center; align-content: end; }
+.framed .under { font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1; }
+/* A sum with zero in it */
+.zerosum { display: grid; gap: 6px; justify-items: center; }
+.zerosum.adding { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.zerosum.adding .frame.half { width: min(52vw, 210px); }
+.zerosum .plus { font-family: var(--display); font-weight: 600; font-size: 34px; line-height: 1; }
+.zerosum .sub { margin: 0; }
+.nonebox { width: 64px; height: 64px; display: grid; place-items: center; border: 3px dashed var(--soft); border-radius: 12px; background: #fff; font-family: var(--display); font-weight: 700; font-size: 34px; }
+/* The long queue stands in fives */
+.queue.long .qrow { grid-template-columns: repeat(10, auto); }
+.queue.long .qspot:nth-child(6) { margin-left: 10px; }
+
+/* Ten or more things in a row or a column always stand in fives, with a clear gap after the fifth. */
+.infives { display: grid; grid-template-columns: repeat(10, auto); justify-content: center; gap: 4px; }
+.infives > :nth-child(10n + 6) { margin-left: 10px; }
+.grouping.infives .ic { width: 24px; height: 12px; fill: #c98a00; }
+.heap.infives { display: grid; }
+.bowl .ic:nth-child(5n + 6) { margin-bottom: 7px; }
+.array .arow:nth-child(5n + 6) { margin-top: 9px; }
+/* Halves and quarters: a set of counters lies in fives, loose and in its groups */
+.setshare.infives { display: grid; gap: 5px; max-width: none; }
+.setshare.shared .sgroup { max-width: 158px; }

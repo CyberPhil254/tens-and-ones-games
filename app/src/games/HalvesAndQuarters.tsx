@@ -88,8 +88,9 @@ export function HalvesAndQuarters({ q, round }: GameProps<'parts'>) {
           {!picture ? (
             !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
           ) : (
-            <div className={shown ? 'setshare shared' : 'setshare'} role="img" aria-label={shown ? `${n} counters shared into ${groups} groups of ${each}` : `${n} counters`} data-testid="set">
-              {Array.from({ length: groups }, (_, g) => (
+            <div className={shown ? 'setshare shared' : 'setshare infives'} role="img" aria-label={shown ? `${n} counters shared into ${groups} groups of ${each}` : `${n} counters`} data-testid="set">
+              {/* Before they are shared the counters lie in rows of ten, each row in two fives. */}
+              {!shown ? Array.from({ length: n }, (_, i) => <i key={i} />) : Array.from({ length: groups }, (_, g) => (
                 <span key={g} className={shown && g < take ? 'sgroup take' : 'sgroup'}>{Array.from({ length: each }, (_, i) => <i key={i} />)}</span>
               ))}
             </div>

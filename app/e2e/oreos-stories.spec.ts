@@ -20,15 +20,18 @@ for (const level of [1, 2, 3]) {
     await expect(page.getByTestId('prompt')).not.toContainText(/puppy|\bhe\b/i);
     const kinds = new Set<string>();
 
-    // First story: a wrong answer brings the blocks and a hint that says how to think about it.
+    // First story: a wrong answer brings the picture and a hint that says how to think about it.
+    // The picture is a ten frame for "wants 10 bones" (a number below ten and its friend), and tens and ones for every other story.
     const q = await story(page);
     kinds.add(q.kind);
-    await expect(page.locator('.stage .blocks')).toHaveCount(0);
+    const firstToTen = /wants 10 bones/.test(await page.getByTestId('prompt').innerText());
+    await expect(page.locator('.stage .blocks, .stage .frame')).toHaveCount(0);
     await wrongChoice(page, q.ans).click();
     await expect(feedback(page)).not.toBeEmpty();
     await expect(feedback(page)).not.toHaveText(/wrong/i);
     await expect(oreo(page)).toHaveAttribute('data-pose', 'not-yet');
-    await expect(page.locator('.stage .blocks')).toBeVisible();
+    await expect(page.locator(firstToTen ? '.stage .frame' : '.stage .blocks')).toBeVisible();
+    await expect(page.locator(firstToTen ? '.stage .blocks' : '.stage .frame')).toHaveCount(0);
     await choice(page, q.ans).click();
     await expect(feedback(page)).toHaveText(`Woof! ${q.eq}.`);
     await expect(page.getByTestId('equation')).toHaveText(q.eq);
@@ -38,8 +41,11 @@ for (const level of [1, 2, 3]) {
     await next(page);
     const r = await story(page);
     kinds.add(r.kind);
-    await page.getByRole('button', { name: 'Show the blocks' }).click();
-    await expect(page.locator('.stage .blocks')).toBeVisible();
+    // A story about a number below ten and its friend ("wants 10 bones") shows a ten frame; every other story shows tens and ones.
+    const toTen = /wants 10 bones/.test(await page.getByTestId('prompt').innerText());
+    await page.getByRole('button', { name: toTen ? 'Show a picture' : 'Show the blocks' }).click();
+    await expect(page.locator(toTen ? '.stage .frame' : '.stage .blocks')).toBeVisible();
+    await expect(page.locator(toTen ? '.stage .blocks' : '.stage .frame')).toHaveCount(0);
     await choice(page, r.ans).click();
     await expect(feedback(page)).toHaveText(`Woof! ${r.eq}.`);
     await expect(bones(page)).toHaveCount(1);

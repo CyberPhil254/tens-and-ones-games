@@ -68,8 +68,8 @@ test("today's games for a new child: two rounds of See how many, a step up, bone
   await page.goto('/');
   await expect(page.getByTestId('today-text')).toHaveText('Two rounds of Count to 20. About ten minutes.');
   await expect(page.locator('.bigpup')).toHaveAttribute('data-pose', 'hello');
-  // Until today's games are done there is one thing to do: the path and playing together are not offered yet.
-  await expect(page.getByRole('button', { name: 'The path', exact: true })).toHaveCount(0);
+  // Until today's games are done there is one thing to do. The strip shows where she is on the path; playing together is not offered yet.
+  await expect(page.getByTestId('home-path')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Play together' })).toHaveCount(0);
   await expect(page.getByTestId('machine')).toHaveCount(0);
   await page.getByRole('button', { name: 'Play today’s games' }).click();
@@ -80,13 +80,14 @@ test("today's games for a new child: two rounds of See how many, a step up, bone
   await expect(card.locator('.choosecard')).toHaveCount(2);
   await card.locator('[data-lesson=s1-see]').click();
 
-  // Round 1, step 1: fingers and the tower side by side, nothing hidden. All right first time.
+  // Round 1, step 1: fingers and the ten frame side by side, nothing hidden. All right first time.
   await expect(page.getByTestId('title')).toHaveText('See how many');
   await expect(game(page)).toHaveAttribute('data-step', '0');
   await expect(page.getByTestId('prompt')).toHaveText('How many?');
   for (let i = 0; i < 6; i++) {
     await expect(page.locator('.fiverow .hands')).toBeVisible();
-    await expect(page.locator('.fiverow .blocks')).toBeVisible();
+    await expect(page.locator('.fiverow .frame')).toBeVisible();
+    await expect(page.locator('.fiverow .blocks')).toHaveCount(0); // a number to ten stands on a ten frame
     await expect(page.locator('.choice')).toHaveCount(4);
     await answer(page);
     await expect(page.locator('.cheer .pup[data-pose=happy]')).toBeVisible();
@@ -306,17 +307,17 @@ test('every step, right and wrong: the picture, the hint', async ({ page }) => {
   // Step 1: a wrong tap gets a hint that says what to look for, and costs the bone, not the question.
   const n1 = await shown(page);
   await page.locator('.choice').filter({ hasNotText: new RegExp(`^${n1}$`) }).first().click();
-  await expect(page.getByTestId('feedback')).toHaveText('The dark blue ones are 5. How many more are there?');
+  await expect(page.getByTestId('feedback')).toHaveText('The top row is 5. How many more are there?');
   await expect(page.getByRole('button', { name: /^(Next|Finish)$/ })).toHaveCount(0);
   await answer(page);
   await expect(page.locator('.dots .done')).toHaveCount(1);
   await expect(page.locator('.dots .star')).toHaveCount(0);
 
-  // Step 2: the tower is covered after a moment; "Peek again" shows it again; it stays once answered.
+  // Step 2: the ten frame is covered after a moment; "Peek again" shows it again; it stays once answered.
   await tryLevel(page, 2);
   await expect(page.locator('.dots .done')).toHaveCount(0); // a fresh round
   const flash = page.getByTestId('flash');
-  await expect(flash.locator('.blocks')).toBeVisible();
+  await expect(flash.locator('.frame')).toBeVisible();
   await expect(page.locator('.fiverow .hands')).toHaveCount(0);
   await expect(flash).toHaveClass(/covered/, { timeout: 4000 });
   await page.getByRole('button', { name: 'Peek again' }).click();

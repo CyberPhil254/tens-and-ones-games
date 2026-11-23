@@ -225,9 +225,9 @@ export async function answerRight(page: Page): Promise<void> {
  */
 /** Opens the path. `unfold` opens every part of it, so that a test can look at any stone. */
 export async function openPath(page: Page, unfold = true): Promise<void> {
-  const button = page.getByRole('button', { name: 'The path', exact: true });
-  // Home offers the path once today's games are done; before that the tests go by its address.
-  if (await button.count()) await button.click();
+  // The strip on the home screen opens the path at any time; from another screen the tests go by its address.
+  const strip = page.getByTestId('home-path');
+  if (await strip.count()) await strip.click();
   else await page.evaluate(() => { window.location.hash = '#path'; });
   await expect(page.getByTestId('garden')).toBeVisible();
   if (unfold) await page.getByTestId('garden').locator('details').evaluateAll((all) => all.forEach((d) => { (d as HTMLDetailsElement).open = true; }));

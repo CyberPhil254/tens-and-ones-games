@@ -10,14 +10,16 @@ const type = async (page: Page, n: number) => {
 };
 
 for (const [level, title, top] of [[1, 'More or less, to 20', 20], [3, 'More or less, to 100', 100]] as const) {
-  test(`${title}: two numbers in blocks; a miss puts both on the number line`, async ({ page }) => {
+  test(`${title}: two numbers ${top === 20 ? 'on ten frames' : 'in blocks'}; a miss puts both on the number line`, async ({ page }) => {
     const errors = watch(page);
     await openGame(page, 'more', level);
     await expect(page.getByTestId('title')).toHaveText(title);
     const ask = (await page.getByTestId('prompt').innerText()) === 'Which is more?' ? 'more' : 'less';
     const [a, b] = (await nums(page)) as [number, number];
     expect(Math.max(a, b)).toBeLessThanOrEqual(top);
-    await expect(page.getByTestId('twonums').locator('.blocks')).toHaveCount(2);
+    // Numbers to 20 stand on ten frames; bigger ones are red tens and blue ones.
+    await expect(page.getByTestId('twonums').locator(top === 20 ? '.frames' : '.blocks')).toHaveCount(2);
+    await expect(page.getByTestId('twonums').locator(top === 20 ? '.blocks' : '.frames')).toHaveCount(0);
     const hi = Math.max(a, b), lo = Math.min(a, b), ans = ask === 'more' ? hi : lo, other = ask === 'more' ? lo : hi;
     await expect(page.getByTestId('markline')).toHaveCount(0);
     await tap(page, other);
