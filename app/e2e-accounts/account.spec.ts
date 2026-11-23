@@ -473,3 +473,57 @@ test('a link that is too old or was used before says so, and a new one can be as
   await expect(d.page.getByTestId('p-account')).toHaveAttribute('data-status', 'out');
   await d.ctx.close();
 });
+
+test('on the very first screen a parent with an invite code creates her account, then adds her first child', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const d = await device(browser), page = d.page, email = address(), code = invite();
+  await page.goto('/');
+  // Starting without an account is still what the screen is for: the form comes first, the two lines for an account under it.
+  await expect(page.getByRole('heading', { name: 'For a grown-up: who is going to play?' })).toBeVisible();
+  await expect(page.getByTestId('add-where')).toContainText('There is no account and no email.');
+  const lines = page.locator('.haveaccount button');
+  await expect(lines).toHaveText(['For a grown-up: I have an invite code, create an account', 'For a grown-up: I have an account, sign in']);
+  const start = (await page.getByRole('button', { name: 'Start', exact: true }).boundingBox())!, line = (await page.getByTestId('have-invite').boundingBox())!;
+  expect(line.y).toBeGreaterThan(start.y + start.height);
+  await fits(page);
+  expect(d.out).toEqual([]);
+  // Behind the same sum as the grown-ups' area; "Back to the game" leaves it.
+  await page.getByTestId('have-invite').click();
+  await expect(page.getByTestId('gate')).toBeVisible();
+  await page.getByTestId('gate').getByRole('button', { name: 'Back to the game' }).click();
+  await expect(page.getByLabel('A nickname')).toBeVisible();
+  await page.getByTestId('have-invite').click();
+  await passGate(page);
+  // Straight into the same create flow as in the grown-ups' area: email and code, then the consent with its two boxes.
+  const acc = page.getByTestId('p-account');
+  await expect(page.getByTestId('acc-create').locator('h3')).toHaveText('Create an account');
+  expect(d.out).toEqual([]); // still nobody has been talked to
+  await page.getByTestId('acc-email-in').fill(email);
+  await page.getByTestId('acc-code').fill(code);
+  await acc.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByTestId('acc-consent').locator('h3')).toHaveText('Before your account is made');
+  await expect(page.getByTestId('acc-agree')).not.toBeChecked();
+  await expect(page.getByTestId('acc-abroad')).not.toBeChecked();
+  await page.getByTestId('acc-agree').check();
+  await page.getByTestId('acc-abroad').check();
+  await acc.getByRole('button', { name: 'Send me the sign-in link' }).click();
+  await expect(page.getByTestId('acc-sent')).toBeVisible();
+  // The emailed link, opened on this device, which has no child yet: on to adding the first child.
+  await page.goto(await linkFor(email));
+  await expect(page.getByTestId('add-signed-in')).toHaveText('You are signed in. Now add your first child.', { timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: 'For a grown-up: who is going to play?' })).toBeVisible();
+  await expect(page.getByTestId('add-where')).toContainText('on this device and in your account');
+  await expect(page.locator('.haveaccount')).toHaveCount(0); // she has her account
+  await fits(page);
+  expect(stored(email)).toMatchObject({ families: 1, children: 0 });
+  await addChild(page, 'Amani');
+  await expect.poll(() => stored(email).children, { timeout: 15_000 }).toBe(1);
+  // The sign-in line opens the account as before, where she chooses.
+  const other = await device(browser);
+  await other.page.goto('/');
+  await other.page.getByTestId('have-account').click();
+  await passGate(other.page);
+  await expect(other.page.getByTestId('p-account').getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await expect(other.page.getByTestId('acc-create')).toHaveCount(0);
+  expect(d.errors).toEqual([]);
+});

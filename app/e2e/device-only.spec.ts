@@ -15,6 +15,7 @@ test('without the two build values the app is device-only: no account anywhere, 
   await expect(page).toHaveTitle('Pawstep');
   await expect(page.locator('h1.title')).toHaveText('Pawstep');
   await expect(page.getByTestId('have-account')).toHaveCount(0);
+  await expect(page.getByTestId('have-invite')).toHaveCount(0);
   await expect(page.getByTestId('add-where')).toContainText('There is no account and no email.');
 
   // A child plays; the grown-ups' area has no account card and says where things are saved.

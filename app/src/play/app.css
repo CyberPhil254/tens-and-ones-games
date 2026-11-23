@@ -610,3 +610,5 @@ body.plain { background-image: none; }
 .privacy .ptable th, .privacy .ptable td { text-align: left; vertical-align: top; padding: 6px 8px 6px 0; border-bottom: 1px solid #d5dce8; }
 .privacy .ptable th { font-family: var(--display); }
 .privacy ul { margin: 0 0 12px; padding-left: 22px; }
+
+.haveaccount { display: grid; gap: 10px; justify-items: start; margin: 14px 4px 0; }

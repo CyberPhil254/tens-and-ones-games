@@ -39,9 +39,9 @@ const sendError = (r: string): string =>
  * and, once signed in, signing out, downloading and deleting. Shown in the parents' area, and by itself
  * when the parent comes back from the emailed link. A child never sees it.
  */
-export function AccountPanel({ account, onPrivacy }: { account: Account; onPrivacy: () => void }) {
+export function AccountPanel({ account, onPrivacy, start }: { account: Account; onPrivacy: () => void; /** Opened from the first screen by a parent with an invite code: straight to creating. */ start?: 'create' }) {
   const a = useAccount(account);
-  const [mode, setMode] = useState<'closed' | 'create' | 'consent' | 'signin'>('closed');
+  const [mode, setMode] = useState<'closed' | 'create' | 'consent' | 'signin'>(start ?? 'closed');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [agreed, setAgreed] = useState(false);

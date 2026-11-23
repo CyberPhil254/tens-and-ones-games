@@ -35,6 +35,8 @@ export interface Data {
   /** Adds a profile loaded from a code. A profile with the same id is replaced. */
   adopt(d: ProfileData): void;
   remove(id: string): void;
+  /** How many children are saved right now, asked of the store itself. */
+  countSaved(): Promise<number>;
 }
 
 /** Everything saved, read once and kept in step with the store. The screens see plain values. */
@@ -151,5 +153,7 @@ export function useData(): Data {
     });
   }, [store, profiles, current, choose]);
 
-  return { ready, account, changedElsewhere, settings, profiles, current, saveSettings, save, choose, create, adopt, remove };
+  /** How many children are saved right now, asked of the store itself: `profiles` can be a moment behind what a sync has just brought. */
+  const countSaved = useCallback(() => store.profiles().then((l) => l.length), [store]);
+  return { ready, account, changedElsewhere, settings, profiles, current, saveSettings, save, choose, create, adopt, remove, countSaved };
 }
