@@ -4,6 +4,16 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## Teaching fixes, job 4: the path strip on home (2026-11-24, pull request 71)
+
+**Database: no change. Nothing that is saved changes. No spoken sentence.** Nothing is half done; this is the last of the four jobs.
+
+- The strip draws **every stone of her current part**, in order: finished stones filled with a tick, her stone larger with the paw, stones ahead pale. The number drawn always equals the number in the text.
+- A part with many stones has **smaller stones, none left out**; at 375 px the longest part (5 stones) fits, with the part's name on two lines.
+- A test stands a child in **every part** of the path (starting in Stage 1 and in Stage 2), on its first, a middle and its last stone, and counts the stones drawn against the text, checks their order (finished, hers, ahead) and that all of them are inside the strip at 375 px.
+
+To confirm (in `docs/decisions.md`, dated 2026-11-24): two lines.
+
 ## Teaching fixes, job 3: taking away through ten (2026-11-24, pull request 70)
 
 **Database: no change. What is saved: no change. The steps of the lessons: no change.** Nothing is half done. Job 4 follows.

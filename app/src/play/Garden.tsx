@@ -82,21 +82,30 @@ export function whereOnPath(data: ProfileData) {
 }
 
 /**
- * The path, small, for the home screen: the stone she is on with Oreo's paw on it, the next two stones,
- * the name of the part she is in and how far along she is in it. One tap opens the path.
+ * The path, small, for the home screen: every stone of the part she is in, in order. The stones she has
+ * finished are filled and carry a tick, the stone she is on is larger and has Oreo's paw on it, the stones
+ * ahead are pale. Beside them the name of the part and how far along she is in it. The stones drawn are
+ * always as many as the text says; a long part has smaller stones, never fewer. One tap opens the path.
  */
-export function PathStrip({ data, onPath: open }: { data: ProfileData; onPath: () => void }) {
+export function PathStrip({ data, today, onPath: open }: { data: ProfileData; today: Day; onPath: () => void }) {
   const { nextLesson, lessonsOf, here } = whereOnPath(data);
   if (!here) return null;
   const stones = lessonsOf(here), at = nextLesson ? stones.findIndex((l) => l.id === nextLesson.id) : stones.length - 1;
-  // The next two stones of her part; at its end there are fewer, and the strip says so by showing fewer.
-  const ahead = nextLesson ? Math.min(2, stones.length - 1 - at) : 0;
   const where = `stone ${at + 1} of ${stones.length}`;
+  /** A stone is finished when she has passed its last step at least once, mastered it, or knew it already. */
+  const finished = (l: Lesson) => ['passed', 'resting', 'mastered'].includes(statusOf(data.child, l, today));
   return (
     <button className="pathstrip" type="button" onClick={open} data-testid="home-path" data-part={here.id} data-stone={at + 1} data-stones={stones.length} aria-label={`The path. ${here.title}, ${where}`}>
-      <span className="ministones" aria-hidden="true">
-        <span className="mini here"><img src={stone} alt="" draggable={false} /><Paw /></span>
-        {Array.from({ length: ahead }, (_, i) => <span key={i} className="mini"><img src={stone} alt="" draggable={false} /></span>)}
+      <span className="ministones" aria-hidden="true" data-count={stones.length}>
+        {stones.map((l, i) => {
+          const kind = nextLesson && i === at ? 'here' : finished(l) ? 'done' : 'ahead';
+          return (
+            <span key={l.id} className={`mini ${kind}`} data-stone={l.id} data-kind={kind}>
+              <img src={stone} alt="" draggable={false} />
+              {kind === 'here' ? <Paw /> : kind === 'done' ? <Tick /> : null}
+            </span>
+          );
+        })}
       </span>
       <span className="pathwhere"><strong>{here.title}</strong><span>{where}</span></span>
       <span className="go" aria-hidden="true">›</span>

@@ -254,12 +254,14 @@ test('home always shows where she is on the path: her stone with Oreo’s paw, t
     await expect(strip).toHaveAccessibleName('The path. Tens and ones, stone 2 of 4');
     await expect(strip.locator('.pathwhere strong')).toHaveText('Tens and ones');
     await expect(strip.locator('.pathwhere span')).toHaveText('stone 2 of 4');
-    // Her stone, with the paw on it, and the next two.
-    await expect(strip.locator('.mini')).toHaveCount(3);
+    // Every stone of her part, in order: the one she has finished with a tick, hers with the paw, the two ahead pale.
+    await expect(strip.locator('.mini')).toHaveCount(4);
+    expect(await strip.locator('.mini').evaluateAll((all) => all.map((m) => (m as HTMLElement).dataset.kind))).toEqual(['done', 'here', 'ahead', 'ahead']);
     await expect(strip.locator('.mini.here .ic')).toHaveCount(1);
-    await expect(strip.locator('.mini:not(.here) .ic')).toHaveCount(0);
+    await expect(strip.locator('.mini.done .ic.tick')).toHaveCount(1);
+    await expect(strip.locator('.mini.ahead .ic')).toHaveCount(0);
     await expect.poll(() => strip.locator('img').evaluateAll((all) => all.every((i) => (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
-    const m = await strip.evaluate((el) => { const r = el.getBoundingClientRect(), h = el.querySelector('.mini.here')!.getBoundingClientRect(), o = el.querySelector('.mini:not(.here)')!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: r.height, here: h.width, other: o.width }; });
+    const m = await strip.evaluate((el) => { const r = el.getBoundingClientRect(), h = el.querySelector('.mini.here')!.getBoundingClientRect(), o = el.querySelector('.mini.ahead')!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: r.height, here: h.width, other: o.width }; });
     expect(m.here, what).toBeGreaterThan(m.other); // her stone is the big one
     expect(m.top, what).toBeGreaterThanOrEqual(0);
     expect(m.bottom, what).toBeLessThanOrEqual(size.height);
@@ -285,7 +287,7 @@ test('home always shows where she is on the path: her stone with Oreo’s paw, t
   await backHome(page);
 });
 
-test('the strip at the end of a part shows the stones that are left, and after today’s games it is still there', async ({ page }) => {
+test('the strip at the end of a part shows every stone of it, and after today’s games it is still there', async ({ page }) => {
   const first = UNITS.find((u) => u.stage === 1)!;
   // On the last stone of the first part: no stone of this part comes after it.
   await seed(page, { doneOn: day(), lessons: Object.fromEntries(first.lessons.slice(0, -1).map((l) => [l.id, mastered()])), rewards: { treasures: { welcome: 'bowl' }, tricks: {}, awards: {}, lastOn: day() } });
@@ -296,7 +298,10 @@ test('the strip at the end of a part shows the stones that are left, and after t
     const strip = page.getByTestId('home-path'), n = first.lessons.length;
     await expect(strip.locator('.pathwhere span')).toHaveText(`stone ${n} of ${n}`);
     await expect(strip.locator('.pathwhere strong')).toHaveText(first.title);
-    await expect(strip.locator('.mini')).toHaveCount(1);
+    // Every stone of the part is drawn: the finished ones and hers, the last.
+    await expect(strip.locator('.mini')).toHaveCount(n);
+    await expect(strip.locator('.mini.done')).toHaveCount(n - 1);
+    await expect(strip.locator('.mini').last()).toHaveClass(/here/);
     expect(await oneScreen(page), `${size.width} x ${size.height}`).toBe(true);
   }
   // After today's games the stones she has passed can be played from the path.
@@ -371,4 +376,62 @@ test('on a laptop the setup and starting-check cards are centred and no wider th
     await check.getByRole('button', { name: /skip/ }).click();
     await expect(page.getByTestId('home')).toBeVisible();
   }
+});
+
+test('the path strip draws every stone of her part: as many as its text says, for every part, and all of them fit at 375 px', async ({ browser }, info) => {
+  test.setTimeout(240_000);
+  // For each stage a child starts in: she stands in each part of her path in turn, on its first, a middle and its last stone.
+  const seen = new Map<string, number>();
+  for (const stage of [1, 2] as const) {
+    const parts = UNITS.filter((u) => (stage === 1 ? true : u.stage === 2 || u.stretch) && u.lessons.length > 0);
+    const before: string[] = stage === 2 ? UNITS.filter((u) => u.stage === 1 && !u.stretch).flatMap((u) => u.lessons.map((l) => l.id)) : [];
+    for (const unit of parts) {
+      for (const k of [...new Set([0, Math.floor(unit.lessons.length / 2), unit.lessons.length - 1])]) {
+        const page = await (await browser.newContext({ viewport: { width: 375, height: 667 }, baseURL: info.project.use.baseURL })).newPage();
+        // Everything else on her path is mastered, so that her next stone is in this part, whatever the order of the path.
+        const done = [...before, ...parts.filter((u) => u !== unit).flatMap((u) => u.lessons.map((l) => l.id)), ...unit.lessons.slice(0, k).map((l) => l.id)];
+        await seed(page, { stage, soundOff: true, lessons: Object.fromEntries(done.map((id) => [id, mastered()])) });
+        await page.goto('/');
+        const strip = page.getByTestId('home-path');
+        await expect(strip).toBeVisible();
+        const m = await strip.evaluate((el) => {
+          const minis = [...el.querySelectorAll('.mini')], r = el.getBoundingClientRect(), text = el.querySelector('.pathwhere span')!.textContent!;
+          const boxes = minis.map((x) => x.getBoundingClientRect());
+          return {
+            part: (el as HTMLElement).dataset.part!, text, kinds: minis.map((x) => (x as HTMLElement).dataset.kind), ids: minis.map((x) => (x as HTMLElement).dataset.stone),
+            inside: boxes.every((b) => b.left >= r.left - 0.5 && b.right <= r.right + 0.5 && b.top >= r.top - 0.5 && b.bottom <= r.bottom + 0.5),
+            smallest: Math.min(...boxes.map((b) => b.width)), apart: boxes.every((b, i) => i === 0 || b.left >= boxes[i - 1]!.right - 0.5),
+            here: boxes[minis.findIndex((x) => x.classList.contains('here'))]?.width ?? 0, other: Math.max(0, ...boxes.filter((_, i) => !minis[i]!.classList.contains('here')).map((b) => b.width)),
+            name: el.querySelector('.pathwhere strong')!.getBoundingClientRect().width, stripRight: r.right, page: document.documentElement.scrollWidth <= window.innerWidth && document.documentElement.scrollHeight <= window.innerHeight,
+          };
+        });
+        const t = /^stone (\d+) of (\d+)$/.exec(m.text)!;
+        const what = `stage ${stage}, ${unit.id}, after ${k} of its stones: ${m.part} "${m.text}"`;
+        const part = UNITS.find((u) => u.id === m.part)!;
+        // The stones drawn are as many as the text says, and they are the stones of that part, in order.
+        expect(m.kinds.length, what).toBe(Number(t[2]));
+        expect(m.ids, what).toEqual(part.lessons.filter((l) => m.ids.includes(l.id)).map((l) => l.id));
+        expect(m.ids.length, what).toBe(new Set(m.ids).size);
+        // Finished stones, then hers, then the ones ahead; hers is the one the text counts to.
+        expect(m.kinds.indexOf('here'), what).toBe(Number(t[1]) - 1);
+        expect(m.kinds.filter((x) => x === 'here'), what).toHaveLength(1);
+        expect(m.kinds.slice(0, Number(t[1]) - 1).every((x) => x === 'done'), what).toBe(true);
+        expect(m.kinds.slice(Number(t[1])).every((x) => x === 'ahead'), what).toBe(true);
+        // All of them fit on a 375 px phone: shrunk if need be, none left out, none on top of another, hers the largest.
+        expect(m.inside, what).toBe(true);
+        expect(m.apart, what).toBe(true);
+        expect(m.smallest, what).toBeGreaterThanOrEqual(12);
+        if (m.kinds.length > 1) expect(m.here, what).toBeGreaterThan(m.other);
+        expect(m.name, what).toBeGreaterThan(60); // the name of the part is still there to read
+        expect(m.stripRight, what).toBeLessThanOrEqual(375);
+        expect(m.page, what).toBe(true); // home is still one screen
+        seen.set(`${stage} ${m.part}`, Number(t[2]));
+        await page.context().close();
+      }
+    }
+    // Every part of her path has been stood in.
+    expect([...seen.keys()].filter((x) => x.startsWith(`${stage} `)).length, `parts seen for a stage ${stage} child`).toBe(parts.length);
+  }
+  // The longest part is long enough to need smaller stones.
+  expect(Math.max(...seen.values())).toBeGreaterThanOrEqual(5);
 });

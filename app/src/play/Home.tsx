@@ -90,7 +90,7 @@ export function Home({ data, settings, today, shared, onSettings, onToday, onPat
         </div>
       </div>
 
-      <PathStrip data={data} onPath={onPath} />
+      <PathStrip data={data} today={today} onPath={onPath} />
 
       <div className="homeoreo">
         {done ? <Oreo pose="sleeping" className="bigpup" /> : <OreoAnim name="wave-hello" className="bigpup" still={!greet} />}
