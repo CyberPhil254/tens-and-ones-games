@@ -33,7 +33,7 @@ export function Privacy({ onBack }: { onBack: () => void }) {
             <table className="ptable">
               <thead><tr><th>Stored</th><th>Why</th></tr></thead>
               <tbody>
-                <tr><td>Your email address</td><td>To sign in and to get back into the account. Only sign-in links are sent to it.</td></tr>
+                <tr><td>Your email address</td><td>To sign in and to get back into the account. Only sign-in emails are sent to it.</td></tr>
                 <tr><td>For each child: nickname, animal picture, stage</td><td>To show the child’s profile.</td></tr>
                 <tr><td>For each child: progress</td><td>Which lessons she has done, her bones and Oreo’s treasures and tricks, when lessons come back for practice, and her recent answers: the skill, the step, right or wrong, whether a hint was used, how long the answer took, and the date.</td></tr>
                 <tr><td>That you agreed, and when</td><td>As proof of your consent.</td></tr>

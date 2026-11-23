@@ -18,7 +18,18 @@ const supabase = (...args) => ['supabase', ...args, '--workdir', root];
 
 // Only what the app uses: the database, sign-in, the API in front of them, and a mailbox that keeps every email it is sent.
 console.log('accounts: starting the local Supabase');
-run('npx', supabase('start', '-x', 'realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor'), { stdio: ['ignore', 'ignore', 'inherit'] });
+// Its ports (54321 to 54324) lie in the range the system also hands out for outgoing connections, so one can be
+// taken for a moment, above all straight after the long browser run. Then the start fails with "address already
+// in use": stop what did come up, wait, and start again. Any other failure still ends the check after three tries.
+const starting = supabase('start', '-x', 'realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor');
+for (let attempt = 1; ; attempt++) {
+  const r = spawnSync('npx', starting, { cwd: app, stdio: ['ignore', 'ignore', 'inherit'] });
+  if (r.status === 0) break;
+  if (attempt === 3) process.exit(r.status ?? 1);
+  console.log(`accounts: the local Supabase did not start (try ${attempt} of 3), trying again`);
+  spawnSync('npx', supabase('stop'), { cwd: app, stdio: 'ignore' });
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10_000);
+}
 const status = JSON.parse(execFileSync('npx', supabase('status', '-o', 'json'), { cwd: app, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
 if (!status.API_URL || !status.PUBLISHABLE_KEY) throw new Error('the local Supabase did not say where it is');
 
