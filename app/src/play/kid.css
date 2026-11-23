@@ -66,13 +66,17 @@ body.kid:has(.kidpage) { background-color: #dce9b8; }
 @media (max-height: 600px) { .home .bigpup { --box: min(28vh, 70vw); } }
 /* The path, small: where she is, always on the home screen */
 .pathstrip { width: 100%; max-width: 420px; min-height: 60px; display: flex; align-items: center; gap: 10px; margin: 4px 0 0; padding: 4px 12px 4px 8px; border: 0; border-radius: 18px; background: rgba(255, 250, 240, 0.92); box-shadow: 0 2px 0 rgba(91, 61, 34, 0.22); color: var(--bark); text-align: left; cursor: pointer; }
-.ministones { display: flex; align-items: center; gap: 3px; flex: none; }
-.mini { position: relative; width: 34px; height: 26px; display: grid; place-items: center; opacity: 0.6; }
+.ministones { display: flex; align-items: center; gap: 3px; flex: 0 1 auto; min-width: 0; }
+/* Every stone of her part: finished ones filled with a tick, hers larger with the paw, the ones ahead pale. A long part has smaller stones, never fewer. */
+.mini { position: relative; flex: 0 1 30px; min-width: 13px; aspect-ratio: 34 / 26; display: grid; place-items: center; }
 .mini img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.mini.here { width: 54px; height: 42px; opacity: 1; filter: drop-shadow(0 0 5px rgba(201, 138, 0, 0.75)); }
-.mini.here .ic { position: absolute; left: 50%; top: 40%; width: 20px; height: 20px; transform: translate(-50%, -50%); fill: var(--bark); }
-.pathwhere { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
-.pathwhere strong { font-family: var(--display); font-weight: 600; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini.ahead { opacity: 0.42; }
+.mini.done .ic { position: absolute; left: 50%; top: 40%; width: 46%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); fill: var(--ok); }
+.mini.here { flex: 0 1 52px; min-width: 26px; filter: drop-shadow(0 0 5px rgba(201, 138, 0, 0.75)); }
+.mini.here .ic { position: absolute; left: 50%; top: 40%; width: 38%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); fill: var(--bark); }
+.pathwhere { flex: 1 1 170px; min-width: 132px; display: grid; line-height: 1.15; }
+/* The name of the part is read whole: on two lines beside a long row of stones. */
+.pathwhere strong { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.12; overflow-wrap: anywhere; }
 .pathwhere span { font-size: 14px; }
 .pathstrip .go { font-family: var(--display); font-size: 26px; line-height: 1; flex: none; }
 .home[data-done] .bigpup { --box: min(30vh, 70vw, 300px); }
