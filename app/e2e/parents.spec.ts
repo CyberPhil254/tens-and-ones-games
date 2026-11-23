@@ -116,7 +116,7 @@ test('a profile moves to another device as a code, and a wrong code is refused',
   await move.getByRole('button', { name: 'Make the code' }).click();
   const code = await page.getByTestId('code').inputValue();
   expect(code).toMatch(/^TENS1\.[A-Za-z0-9_-]+$/);
-  await expect(move.getByRole('link', { name: 'Save as a file' })).toHaveAttribute('download', 'Zuri-tens-and-ones.txt');
+  await expect(move.getByRole('link', { name: 'Save as a file' })).toHaveAttribute('download', 'Zuri-pawstep.txt');
 
   // Another device, with another child on it.
   const other = await (await browser.newContext({ viewport: page.viewportSize()! })).newPage();

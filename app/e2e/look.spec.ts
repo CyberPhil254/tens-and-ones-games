@@ -90,6 +90,6 @@ test('installs as an app: a manifest with a name and icons', async ({ page }) =>
   await page.goto('/');
   const href = await page.locator('link[rel=manifest]').getAttribute('href');
   const manifest = await (await page.request.get(href!)).json();
-  expect(manifest).toMatchObject({ name: 'Tens and Ones', display: 'standalone' });
+  expect(manifest).toMatchObject({ name: 'Pawstep', short_name: 'Pawstep', display: 'standalone' });
   expect(manifest.icons.length).toBeGreaterThanOrEqual(2);
 });

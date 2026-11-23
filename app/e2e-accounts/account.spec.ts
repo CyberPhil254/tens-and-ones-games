@@ -36,11 +36,26 @@ test('a parent creates an account, the child’s progress goes to it, and it is 
   await page.getByTestId('acc-email-in').fill(email);
   await page.getByTestId('acc-code').fill(code.toLowerCase()); // she may type it in small letters
   await acc.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByTestId('acc-consent')).toContainText('We store your email address');
-  await expect(page.getByTestId('acc-consent')).toContainText('Frankfurt');
-  await expect(page.getByTestId('acc-consent')).toContainText('see it, download it and delete it at any time');
+  // The wording is the one in docs/data-protection.md, word for word.
+  const consent = page.getByTestId('acc-consent');
+  await expect(consent.locator('h3')).toHaveText('Before your account is made');
+  await expect(consent.locator('p').nth(0)).toHaveText('We store your email address, so that you can sign in, and for each child the nickname, the animal picture, the stage and the progress in the lessons (which lessons, right or wrong, how long an answer took, and when). We use it only to teach your child and to show you how she is getting on.');
+  await expect(consent.locator('p').nth(1)).toHaveText('It is kept on a server in Frankfurt, Germany, so that the progress follows your child to any device. The sign-in email is delivered by a mail service in the United States, which is given your email address for that and nothing else. Nothing is used for advertising, and nothing is sold or passed on.');
+  await expect(consent.locator('p').nth(2)).toHaveText('You can see it, download it and delete it at any time, here in the grown-ups’ area. Deleting your account takes back your agreement. Without an account the app works on this device alone.');
+  await expect(consent.locator('label.agree')).toHaveText([
+    'I am an adult and this child’s parent or guardian, and I agree to this being stored for my child.',
+    'I agree that it is kept outside Kenya, in Germany and, for the sign-in email, in the United States.',
+  ]);
+  // Two boxes, neither ticked for her, and both needed.
+  const send = acc.getByRole('button', { name: 'Send me the sign-in link' });
   await expect(page.getByTestId('acc-agree')).not.toBeChecked();
-  await expect(acc.getByRole('button', { name: 'Send me the sign-in link' })).toBeDisabled();
+  await expect(page.getByTestId('acc-abroad')).not.toBeChecked();
+  await expect(send).toBeDisabled();
+  await page.getByTestId('acc-agree').check();
+  await expect(send).toBeDisabled();
+  await page.getByTestId('acc-agree').uncheck();
+  await page.getByTestId('acc-abroad').check();
+  await expect(send).toBeDisabled();
   await fits(page);
   expect(phone.out).toEqual([]); // still nothing: she has not agreed yet
   await page.getByTestId('acc-agree').check();
@@ -56,7 +71,7 @@ test('a parent creates an account, the child’s progress goes to it, and it is 
   await expect(page.getByTestId('account-screen')).toBeVisible();
   await expect(acc).toHaveAttribute('data-status', 'in', { timeout: 15_000 });
   await expect(page.getByTestId('acc-email')).toHaveText(`Signed in as ${email}.`);
-  expect(sql(`select f.consent_version || '|' || f.invite_code from public.families f join auth.users u on u.id = f.id where u.email = '${email}'`)).toBe(`2026-11-23|${code}`);
+  expect(sql(`select f.consent_version || '|' || f.invite_code from public.families f join auth.users u on u.id = f.id where u.email = '${email}'`)).toBe(`2026-11-24|${code}`);
   const ask = page.getByTestId('acc-ask');
   await expect(ask).toContainText('Amani is on this device only. Keep this progress in your account?');
   expect(stored(email)).toMatchObject({ families: 1, children: 0, progress: 0 }); // not sent before she says yes
@@ -272,8 +287,11 @@ test('a wrong or used-up invite code makes no family; the parent can go on witho
   expect(stored(email)).toMatchObject({ families: 0, children: 0, progress: 0 });
   // A made-up code: the same. The box has to be ticked again, and is not ticked for her.
   await expect(d.page.getByTestId('acc-agree')).not.toBeChecked();
+  await expect(d.page.getByTestId('acc-abroad')).not.toBeChecked();
   await d.page.getByTestId('acc-code').fill('NOPE1234');
   await d.page.getByTestId('acc-agree').check();
+  await expect(acc.getByRole('button', { name: 'Create my account' })).toBeDisabled(); // both boxes here too
+  await d.page.getByTestId('acc-abroad').check();
   await acc.getByRole('button', { name: 'Create my account' }).click();
   await expect(d.page.getByTestId('acc-msg')).toHaveText('This invite code is not valid. Check it with the person who gave it to you.');
   expect(stored(email)).toMatchObject({ families: 0 });
@@ -332,23 +350,43 @@ test('signed in: download everything stored, sign out, and the privacy page @bot
   await openParents(d.page);
   const acc = d.page.getByTestId('p-account');
   const [file] = await Promise.all([d.page.waitForEvent('download'), acc.getByRole('button', { name: 'Download everything stored' }).click()]);
-  expect(file.suggestedFilename()).toBe('tens-and-ones-my-family.json');
+  expect(file.suggestedFilename()).toBe('pawstep-my-family.json');
   const stream = await file.createReadStream();
   let text = '';
   for await (const chunk of stream) text += chunk;
   const all = JSON.parse(text) as { email: string; family: { consent_at: string; consent_version: string }; children: { nickname: string }[]; progress: { doc: { profile: { nickname: string } } }[] };
   expect(all.email).toBe(d.email);
-  expect(all.family.consent_version).toBe('2026-11-23');
+  expect(all.family.consent_version).toBe('2026-11-24');
+  expect(text).toContain('Everything stored about your family in Pawstep');
   expect(Date.parse(all.family.consent_at)).toBeGreaterThan(Date.now() - 600_000);
   expect(all.children.map((c) => c.nickname)).toEqual(['Amani']);
   expect(all.progress.map((p) => p.doc.profile.nickname)).toEqual(['Amani']);
   expect(text).not.toContain('Zuri');
   expect(text).not.toContain(other.email);
 
-  // The privacy page, from the account: who runs the app, what is stored, where, the rights; marked as a draft.
+  // The privacy page, from the account: the sections of docs/data-protection.md, in that order.
   await acc.getByRole('button', { name: 'Privacy: what is stored and your rights' }).click();
   const privacy = d.page.getByTestId('privacy');
-  for (const part of ['Who runs this app', 'Philipp Straub', 'Your email address', 'Frankfurt', 'download all of it as a file', 'delete your account', 'not yet been checked by a lawyer']) await expect(privacy).toContainText(part);
+  await expect(privacy.locator('h1')).toHaveText('Privacy');
+  await expect(privacy.locator('h2')).toHaveText([
+    'Who is responsible', 'Without an account', 'With an account: what is stored, and why', 'Why we may store it', 'Where it is kept, and who helps us',
+    'How long', 'Your rights', 'Children', 'If something goes wrong', 'Changes',
+  ]);
+  for (const part of [
+    'Pawstep is run by Philipp Straub, a parent in Nairobi, Kenya. He decides what is stored and is responsible for it.',
+    'Nothing is sold or passed on.',
+    'Because you, the child’s parent or guardian, agreed.',
+    'A mail service in the United States (Resend) delivers the sign-in email.',
+    'Because the data is kept outside Kenya, we ask for your agreement to that separately.',
+    'removed, not hidden',
+    'correct a child’s nickname, picture or stage',
+    'We answer within seven days.',
+    'Office of the Data Protection Commissioner of Kenya (www.odpc.go.ke)',
+    'we tell you by email without delay and report it to the Data Commissioner as the law requires',
+    'we ask for your agreement again before it applies to you',
+    'Version of 24 November 2026.',
+  ]) await expect(privacy).toContainText(part);
+  await expect(privacy).not.toContainText(/lawyer|draft|Tens and Ones/i);
   await fits(d.page);
   await privacy.getByRole('button', { name: '← Back' }).click();
   await expect(d.page.getByTestId('parents')).toBeVisible();

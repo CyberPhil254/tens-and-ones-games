@@ -12,6 +12,8 @@ test('without the two build values the app is device-only: no account anywhere, 
   // An empty device: the first screen offers no sign-in.
   await page.goto('/');
   await expect(page.getByLabel('A nickname')).toBeVisible();
+  await expect(page).toHaveTitle('Pawstep');
+  await expect(page.locator('h1.title')).toHaveText('Pawstep');
   await expect(page.getByTestId('have-account')).toHaveCount(0);
   await expect(page.getByTestId('add-where')).toContainText('There is no account and no email.');
 
@@ -35,8 +37,11 @@ test('without the two build values the app is device-only: no account anywhere, 
   // The privacy page is there all the same, and says only what is true of this build.
   await page.getByTestId('p-children').getByRole('button', { name: 'Privacy' }).click();
   const privacy = page.getByTestId('privacy');
+  await expect(privacy).toContainText('Pawstep is run by Philipp Straub, a parent in Nairobi, Kenya.');
   await expect(privacy).toContainText('Everything stays on the device');
-  await expect(privacy).not.toContainText('Frankfurt');
+  await expect(privacy.locator('h2')).toHaveText(['Who is responsible', 'Without an account']);
+  await expect(privacy).not.toContainText(/Frankfurt|lawyer|draft/);
+  await expect(privacy).toContainText('Version of 24 November 2026.');
   await fitsTheScreen(page);
   await privacy.getByRole('button', { name: '← Back' }).click();
   await expect(page.getByTestId('parents')).toBeVisible();

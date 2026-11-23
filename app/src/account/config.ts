@@ -9,7 +9,7 @@ export const SUPABASE_KEY = (env.VITE_SUPABASE_ANON_KEY ?? '').trim();
 export const ACCOUNTS = /^https?:\/\//.test(SUPABASE_URL) && SUPABASE_KEY.length > 0;
 
 /** The wording of the consent screen a parent agreed to. Change it whenever that wording changes. */
-export const CONSENT_VERSION = '2026-11-23';
+export const CONSENT_VERSION = '2026-11-24';
 
 /** Who runs the app, for the privacy page. The contact address comes from the build, so that it is in no file. */
 export const OPERATOR = { name: 'Philipp Straub', contact: (env.VITE_CONTACT_EMAIL ?? '').trim() };

@@ -7,7 +7,7 @@ export function Approach({ onBack }: { onBack: () => void }) {
       <div className="gbar"><button className="back" type="button" onClick={onBack}>← Back</button></div>
       <h1 className="ptitle">How this app teaches</h1>
       <div className="pcard prose">
-        <p>Tens and Ones is maths practice for learners following the Cambridge Primary curriculum, Stages 1 and 2, the Number part: counting, tens and ones, adding and taking away to 100, equal groups, halves and quarters, money. The lessons are written in our own words.</p>
+        <p>Pawstep is maths practice for learners following the Cambridge Primary curriculum, Stages 1 and 2, the Number part: counting, tens and ones, adding and taking away to 100, equal groups, halves and quarters, money. The lessons are written in our own words.</p>
         <h2>Ten minutes a day</h2>
         <p>One short session a day: a warm-up, two rounds of the next lesson, one round on what is weakest. Trials of structured maths apps used 15 to 30 minutes a day at school. Ten minutes at home, on top of school, is our own judgement; no study has tested exactly that.</p>
         <h2>See it, sketch it, do it in your head, use it</h2>

@@ -20,7 +20,7 @@ export function AddChild({ first, onAdd, onCancel, onAccount, signedIn }: {
   return (
     <section className="setup">
       <div className="top">
-        <h1 className="title"><span className="t">Tens</span> <span className="amp">&amp;</span> <span className="o">Ones</span></h1>
+        <h1 className="title">Pawstep</h1>
         <Oreo pose="hello" className="toppup" />
       </div>
       <form
