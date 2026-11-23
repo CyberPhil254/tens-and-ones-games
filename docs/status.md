@@ -23,6 +23,8 @@ The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at
 
 **Wording, decided by Philipp and changed (pull request 73):** the privacy page now says of the email address "Only sign-in emails are sent to it.", and `docs/data-protection.md` says the same and names the consent button "Send me the sign-in code".
 
+**CI:** the accounts check now tries up to three times to start the local Supabase. Twice on pull request 73 the start failed with "address already in use" on a different port each time (54322, then 54324), after every test had passed: those ports lie in the range the system hands out for outgoing connections.
+
 **Not tried by me:** the live project (I cannot reach it or a real mailbox). The typed code depends on the live email template carrying `{{ .Token }}`; a quick real sign-up by you is the first true test.
 
 To confirm (in `docs/decisions.md`, dated 2026-11-24): eight lines.
