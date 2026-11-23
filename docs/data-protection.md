@@ -39,7 +39,7 @@ Two boxes, both unticked, both needed before the button works:
 - [ ] I am an adult and this child's parent or guardian, and I agree to this being stored for my child.
 - [ ] I agree that it is kept outside Kenya, in Germany and, for the sign-in email, in the United States.
 
-Button: **Send me the sign-in link**. Link below: **Privacy: what is stored and your rights**.
+Button: **Send me the sign-in code**. Link below: **Privacy: what is stored and your rights**.
 
 ## The privacy page (replaces the current one)
 
@@ -52,7 +52,7 @@ Pawstep is run by Philipp Straub, a parent in Nairobi, Kenya. He decides what is
 Everything stays on the device: a nickname, an animal picture, the stage and how each child gets on. Nothing is sent anywhere.
 
 **With an account: what is stored, and why**
-(the table as it is now: your email address; nickname, animal picture, stage; progress; that you agreed, and when)
+(the table as it is now: your email address; nickname, animal picture, stage; progress; that you agreed, and when. The row for the email address reads: "To sign in and to get back into the account. Only sign-in emails are sent to it.")
 
 Nothing else. We ask for a nickname, not a real name. We store no birth date, no school, no photo, no location and nothing a child types. There is no advertising and no tracking of how the app is used. Nothing is sold or passed on.
 

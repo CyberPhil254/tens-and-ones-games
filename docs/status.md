@@ -21,7 +21,7 @@ The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at
 - Authentication, Providers, Email: the code is 6 digits and valid for an hour. The app's wording says "six-digit" and "one hour"; if either setting differs, tell me and I change the words.
 - The parent from your test has a sign-in row and no family. The next time she opens the app in the browser where the link signed her in, she gets "Finish creating your account". In any other browser she can sign in with her email and the code, and gets the same screen.
 
-**Wording to decide:** the privacy page says of the email address "Only sign-in links are sent to it." That sentence is from `docs/data-protection.md` and I have not changed it; the email now carries a code as well as the link. If you want it to read "sign-in emails", change it there and tell me.
+**Wording, decided by Philipp and changed (pull request 73):** the privacy page now says of the email address "Only sign-in emails are sent to it.", and `docs/data-protection.md` says the same and names the consent button "Send me the sign-in code".
 
 **Not tried by me:** the live project (I cannot reach it or a real mailbox). The typed code depends on the live email template carrying `{{ .Token }}`; a quick real sign-up by you is the first true test.
 
