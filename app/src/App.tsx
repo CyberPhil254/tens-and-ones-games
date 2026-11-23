@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useAccountMaybe } from './account/account';
+import { AccountPanel } from './account/AccountPanel';
+import { Privacy } from './account/Privacy';
 import { today, useData } from './app/useData';
 import { newProfile, type ProfileData } from './data/profile';
 import { checkLessons, finishToday, skipCheck } from './engine/apply';
@@ -35,7 +38,10 @@ type Screen =
   | { at: 'add' }
   | { at: 'race' }
   /** The parents' area: first its check, then the area, and the page about the approach. */
-  | { at: 'gate' }
+  | { at: 'gate'; to?: 'account' }
+  /** The parent's account by itself: after the emailed link, or to sign in on a device with no child yet. */
+  | { at: 'account' }
+  | { at: 'privacy'; back: 'parents' | 'account' }
   | { at: 'parents' }
   /** The page about the approach; `from` is the lesson note it was opened from, when it was not the parents' area. */
   | { at: 'approach'; from?: Lesson }
@@ -91,9 +97,29 @@ export function App() {
     setScreen({ at: 'home' });
   }
   const run = screen.at === 'play' ? screen.run + 1 : 0;
+  const account = useAccountMaybe(data.account);
 
   if (hash === '#pieces') return <Pieces />;
   if (!data.ready) return <main aria-busy="true" />;
+  if (hash === '#privacy') return <main><Privacy onBack={() => { window.location.hash = ''; }} /></main>;
+  if (screen.at === 'privacy') {
+    const back = screen.back;
+    return <main><Privacy onBack={() => setScreen({ at: back })} /></main>;
+  }
+  // A parent who comes back from the emailed link sees her account first, whatever the device was showing.
+  if (data.account && (screen.at === 'account' || account?.fromLink)) {
+    const acc = data.account;
+    return (
+      <main>
+        <section className="parents" data-testid="account-screen">
+          <div className="gbar"><button className="back" type="button" onClick={() => { acc.seenLink(); home(); }}>← {data.profiles.length ? 'Home' : 'Back'}</button></div>
+          <h1 className="ptitle">For grown-ups</h1>
+          <AccountPanel account={acc} onPrivacy={() => { acc.seenLink(); setScreen({ at: 'privacy', back: 'account' }); }} />
+        </section>
+      </main>
+    );
+  }
+  if (screen.at === 'gate' && screen.to === 'account') return <main><Gate onOpen={() => setScreen({ at: 'account' })} onHome={home} /></main>;
 
   const tryAct = tryFromHash(hash);
   if (tryAct) {
@@ -116,6 +142,8 @@ export function App() {
           first={!data.profiles.length}
           onAdd={(n, p, s) => { data.create(n, p, s); home(); }}
           onCancel={data.profiles.length ? home : undefined}
+          onAccount={data.account && !data.profiles.length && account?.status !== 'in' ? () => setScreen({ at: 'gate', to: 'account' }) : undefined}
+          signedIn={account?.status === 'in'}
         />
       </main>
     );
@@ -142,6 +170,7 @@ export function App() {
           data={child} profiles={data.profiles} settings={data.settings} today={day}
           onSettings={data.saveSettings} onSave={data.save} onAdopt={data.adopt} onRemove={(id) => { data.remove(id); home(); }} onChoose={data.choose}
           onAdd={() => setScreen({ at: 'add' })} onApproach={() => setScreen({ at: 'approach' })} onHome={home}
+          account={data.account} onPrivacy={() => setScreen({ at: 'privacy', back: 'parents' })}
         />
       </main>
     );

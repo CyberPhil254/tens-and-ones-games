@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { defaultSettings, newProfile, sameData, type Friend, type Profile, type ProfileData, type Settings } from '../data/profile';
-import { deviceStore, type DataStore } from '../data/store';
+import { openData, type Account } from '../account/account';
+import { deviceStore } from '../data/store';
 import { dayOf } from '../engine/state';
 
 const storage = () => {
@@ -15,6 +16,8 @@ export const today = () => dayOf(new Date());
 export interface Data {
   /** False until what is saved has been read. */
   ready: boolean;
+  /** The parent's account, in a build that has accounts. Only the parents' area looks at it. */
+  account: Account | null;
   /**
    * Counts the times what is saved was changed from outside this window (the app open a second time on
    * the same device) and read in again. A screen that was built on the old data must be left.
@@ -36,7 +39,7 @@ export interface Data {
 
 /** Everything saved, read once and kept in step with the store. The screens see plain values. */
 export function useData(): Data {
-  const store: DataStore = useMemo(() => deviceStore(storage(), today), []);
+  const { store, account } = useMemo(() => openData(deviceStore(storage(), today), storage(), today), []);
   const [ready, setReady] = useState(false);
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -115,11 +118,14 @@ export function useData(): Data {
     };
     const onStorage = (e: StorageEvent) => { if (e.key === null || e.key.startsWith('tens-and-ones.')) void refresh(); };
     const onShow = () => { if (document.visibilityState === 'visible') void refresh(); };
+    // A store that syncs tells when progress arrived from another device.
+    const stop = store.subscribe?.(() => void refresh());
     window.addEventListener('storage', onStorage);
     window.addEventListener('pageshow', onShow);
     document.addEventListener('visibilitychange', onShow);
     return () => {
       alive = false;
+      stop?.();
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('pageshow', onShow);
       document.removeEventListener('visibilitychange', onShow);
@@ -145,5 +151,5 @@ export function useData(): Data {
     });
   }, [store, profiles, current, choose]);
 
-  return { ready, changedElsewhere, settings, profiles, current, saveSettings, save, choose, create, adopt, remove };
+  return { ready, account, changedElsewhere, settings, profiles, current, saveSettings, save, choose, create, adopt, remove };
 }

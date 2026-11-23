@@ -596,3 +596,17 @@ body.plain { background-image: none; }
 .demochoices span { min-width: 72px; height: 72px; display: grid; place-items: center; border: 3px dashed var(--soft); border-radius: 16px; font-family: var(--display); font-weight: 600; font-size: 30px; color: var(--soft); }
 .demochoices span.picked { border: 3px solid var(--ok); background: #e6f6ea; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .hbone { transition: none; } .heapfield .tenbox { animation: none; } }
+
+/* The parent's account and the privacy page. */
+.account .field { border: 0; padding: 0; margin: 0 0 14px; display: grid; gap: 6px; }
+.account .field > span { font-family: var(--display); font-weight: 600; font-size: 18px; }
+.account .field input { font: inherit; font-size: 20px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; width: 100%; max-width: 420px; box-sizing: border-box; }
+.account .agree { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0 16px; font-weight: 600; }
+.account .agree input { width: 28px; height: 28px; flex: none; margin: 0; accent-color: var(--one); }
+.account .askkeep { border: 2px dashed var(--one); border-radius: 14px; padding: 10px 12px; margin: 0 0 14px; }
+.account .askkeep p { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
+.linkbtn { font: inherit; background: none; border: 0; padding: 0; color: var(--one); text-decoration: underline; cursor: pointer; text-align: left; }
+.privacy .ptable { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 17px; }
+.privacy .ptable th, .privacy .ptable td { text-align: left; vertical-align: top; padding: 6px 8px 6px 0; border-bottom: 1px solid #d5dce8; }
+.privacy .ptable th { font-family: var(--display); }
+.privacy ul { margin: 0 0 12px; padding-left: 22px; }

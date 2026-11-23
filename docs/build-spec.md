@@ -198,7 +198,7 @@ On first run the parent picks the stage, and **that stage is where new learning 
 ## 8. Data
 
 - Profiles on the device: a nickname, an animal picture from `art/friends/`, a stage, progress. Several children per device. No email, no free text from a child, no analytics, no third-party requests.
-- All storage goes through one interface so accounts and sync can be added later without touching the lessons. Do not build accounts now.
+- All storage goes through one interface so accounts and sync can be added without touching the lessons. Accounts and sync were added on 23 November 2026 as a second implementation of that interface: see `docs/accounts-spec.md`. Without the two build values the app is device-only, as described here.
 - A parent can save a profile as a code or file and load it on another device.
 
 ## 9. Checks for every lesson

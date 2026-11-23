@@ -15,6 +15,11 @@ export interface DataStore {
   remove(id: string): Promise<void>;
   settings(): Promise<Settings>;
   saveSettings(s: Settings): Promise<boolean>;
+  /**
+   * Tells when what is saved was changed by something other than the caller's own save or remove
+   * (for a store that syncs: progress that arrived from another device). Returns how to stop listening.
+   */
+  subscribe?(changed: () => void): () => void;
 }
 
 type KeyValue = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
