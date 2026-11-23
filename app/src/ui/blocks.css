@@ -220,3 +220,30 @@
 .downten .steplines { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; min-height: 58px; font-family: var(--display); font-size: 21px; text-align: center; }
 .downten .steplines li { animation: blocks-pop 0.28s ease-out; }
 @media (prefers-reduced-motion: reduce) { .downten .steplines li { animation: none; } }
+
+/* Halving and doubling: a ten stands as two red fives; the fives and the ones go one to each side. */
+.halfwrap { display: grid; justify-items: center; gap: 8px; width: 100%; }
+.halfpic { --u: clamp(15px, 4.2vw, 20px); --g: 2px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; justify-items: center; gap: 6px; width: min(100%, 360px); min-height: calc(var(--u) * 5 + var(--g) * 4 + 12px); }
+.halfpic .hside { display: flex; align-items: flex-end; justify-content: center; gap: 5px; min-width: calc(var(--u) * 3.6); min-height: calc(var(--u) * 5 + var(--g) * 4 + 8px); padding: 4px 6px; border: 2px dashed var(--soft); border-radius: 12px; box-sizing: border-box; }
+.halfpic .hmid { display: flex; align-items: flex-end; justify-content: center; gap: 8px; min-width: calc(var(--u) * 2.4); min-height: calc(var(--u) * 5 + var(--g) * 4 + 8px); border-left: 3px dashed var(--ink); padding-left: 0; position: relative; }
+.halfpic .hmid { border-left: 0; }
+.halfpic .hmid::before { content: ''; position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 2px dashed var(--soft); z-index: 0; }
+.halfpic .five { display: inline-flex; flex-direction: column; gap: var(--g); padding: 1px; background: var(--ten-deep); border-radius: 4px; position: relative; z-index: 1; }
+.halfpic .five i { display: block; width: var(--u); height: var(--u); background: var(--ten); border-radius: 3px; }
+.halfpic .fives { display: inline-flex; gap: 3px; align-items: flex-end; }
+.halfpic .tens { display: inline-flex; gap: 8px; align-items: flex-end; position: relative; z-index: 1; }
+.halfpic .tenpair { display: inline-flex; gap: 2px; }
+.halfpic .hones { display: inline-flex; flex-direction: column-reverse; gap: var(--g); position: relative; z-index: 1; }
+.halfpic .hones i { display: block; width: var(--u); height: var(--u); background: var(--one); border-radius: 3px; }
+.halfpic .onespair { display: inline-flex; gap: 2px; align-items: flex-end; position: relative; z-index: 1; }
+.halfpic .tap { cursor: pointer; outline: 3px dashed var(--ink); outline-offset: 5px; border-radius: 6px; }
+.halfpic .hside .fives, .halfpic .hside .hones { animation: half-arrive 0.5s ease-out; }
+.halfpic .hside.left .fives, .halfpic .hside.left .hones { --from: 46px; }
+.halfpic .hside.right .fives, .halfpic .hside.right .hones { --from: -46px; }
+@keyframes half-arrive { from { transform: translateX(var(--from)); } }
+.halfwrap[data-doubling] .hmid .tens, .halfwrap[data-doubling] .hmid .onespair { animation: half-join 0.5s ease-out; }
+@keyframes half-join { from { transform: scale(1.25); opacity: 0.4; } }
+.halfwrap .steplines { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; min-height: 84px; font-family: var(--display); font-size: 20px; text-align: center; }
+.halfwrap .steplines .q { display: inline-block; min-width: 1.2em; padding: 0 4px; border: 2px dashed var(--ink); border-radius: 6px; background: var(--sun); }
+@media (prefers-reduced-motion: reduce) { .halfpic .hside .fives, .halfpic .hside .hones, .halfwrap[data-doubling] .hmid .tens, .halfwrap[data-doubling] .hmid .onespair { animation: none; } }
+@media (max-height: 720px) { .halfpic { --u: clamp(13px, 3.8vw, 17px); } .halfwrap .steplines { font-size: 18px; min-height: 74px; } }

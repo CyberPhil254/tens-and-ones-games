@@ -149,18 +149,30 @@ test.describe('Taking away', () => {
 });
 
 test.describe('Doubles', () => {
-  test('step 1, see it: two equal rows', async ({ page }) => {
+  test('step 1, see it: two equal sides come together, the fives into a ten', async ({ page }) => {
     const errors = watch(page);
     await openGame(page, 'sums', 7);
     await expect(page.getByTestId('title')).toHaveText('Doubles');
     const s = await sum(page);
     expect(s.a).toBe(s.b);
     await expect(page.locator('.card.game .sub')).toHaveText(`Double ${s.a}`);
-    await expect(page.locator('.rows2')).toHaveAttribute('data-top', String(s.a));
-    await expect(page.locator('.rows2')).toHaveAttribute('data-bottom', String(s.a));
+    // The halving picture run backwards: two equal sides, each a red five and some blue ones (or only ones below five).
+    const pic = page.getByTestId('halfpic'), T = Math.floor(s.ans / 10), o = s.ans % 10;
+    const sides = () => pic.locator('.hside').evaluateAll((all) => all.map((x) => [x.querySelectorAll('.five').length, x.querySelectorAll('.hones i').length]));
+    const lines = async () => (await page.getByTestId('halflines').locator('li').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+    await expect(pic).toHaveAttribute('data-n', String(s.ans));
+    expect(await sides()).toEqual([[T, o / 2], [T, o / 2]]);
+    await expect(page.locator('.rows2')).toHaveCount(0);
+    expect(await lines()).toEqual([]);
     await wrongChoice(page, s.ans).click();
-    await expect(feedback(page)).toHaveText('Both rows are the same. Count one row, then count on.');
+    await expect(feedback(page)).toHaveText(s.a >= 5 ? 'Put the two fives together first. Then the ones.' : 'Both sides are the same. Put them together.');
+    // They have come together in the middle: the fives stand as a ten. The last little sum still asks.
+    expect(await sides()).toEqual([[0, 0], [0, 0]]);
+    await expect(pic.locator('.hmid .five')).toHaveCount(T * 2);
+    await expect(pic.locator('.hmid .hones i')).toHaveCount(o);
+    expect((await lines()).pop()).toMatch(/ make \?$/);
     await choice(page, s.ans).click();
+    expect((await lines()).pop()).toMatch(new RegExp(` make ${s.ans}$`));
     await expect(feedback(page)).toHaveText(`Woof! Double ${s.a} is ${s.ans}. ${s.a} + ${s.a} = ${s.ans}.`);
     await fitsTheScreen(page);
     expect(errors).toEqual([]);
@@ -171,11 +183,11 @@ test.describe('Doubles', () => {
     // Play on until a double that needs two digits comes.
     for (let i = 0; i < 6; i++) {
       const s = await sum(page);
-      await expect(page.locator('.rows2')).toHaveCount(0);
+      await expect(page.getByTestId('halfpic')).toHaveCount(0);
       if (i === 0) {
         await type(page, s.ans === 2 ? 3 : s.ans - 1);
-        await expect(feedback(page)).toHaveText('Both rows are the same. Count one row, then count on.');
-        await expect(page.locator('.rows2')).toBeVisible();
+        await expect(feedback(page)).toHaveText(s.a >= 5 ? 'Put the two fives together first. Then the ones.' : 'Both sides are the same. Put them together.');
+        await expect(page.getByTestId('halfpic')).toBeVisible();
       }
       await type(page, s.ans);
       await expect(feedback(page)).toHaveText(`Woof! Double ${s.a} is ${s.ans}. ${s.a} + ${s.a} = ${s.ans}.`);

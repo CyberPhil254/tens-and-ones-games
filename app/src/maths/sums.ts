@@ -55,7 +55,8 @@ const HINT = {
   countOn: { hint: 'Count on from the blue ones. The yellow ones come next.', sayHint: ['count-on-from-the-blue-ones'] },
   left: { hint: 'The crossed-out ones are gone. Count the ones that are left.', sayHint: ['the-crossed-out-ones-are-gone'] },
   match: { hint: 'Match them up, one to one. Count the ones with no partner.', sayHint: ['match-them-up-one-to-one'] },
-  rows: { hint: 'Both rows are the same. Count one row, then count on.', sayHint: ['both-rows-are-the-same-count'] },
+  rows: { hint: 'Put the two fives together first. Then the ones.', sayHint: ['put-the-two-fives-together-first'] },
+  same: { hint: 'Both sides are the same. Put them together.', sayHint: ['both-sides-are-the-same-put'] },
   fill: { hint: 'Fill the ten first. Then add the rest.', sayHint: ['fill-the-ten-first-then-add'] },
   down: { hint: 'Go down to ten first. Then take away the rest.', sayHint: ['go-down-to-ten-first-then'] },
 } satisfies Record<string, { hint: string; sayHint: Piece[] }>;
@@ -93,7 +94,8 @@ function double(d: Dice, n: number, pad: boolean): SumsQ {
     eq: `${n} + ${n} = ${2 * n}`,
     say: ['frag.double', n, 'how-many-is-that'],
     sayEq: ['frag.double', n, 'frag.is', 2 * n],
-    ...HINT.rows,
+    // Below five there is no five on a side: the two sides are simply put together.
+    ...(n >= 5 ? HINT.rows : HINT.same),
   };
 }
 
