@@ -8,7 +8,7 @@ import { useSyncExternalStore } from 'react';
 import type { DataStore } from '../data/store';
 import type { Day } from '../engine/state';
 import { ACCOUNTS, AUTH_KEY, CONSENT_VERSION, SUPABASE_KEY, SUPABASE_URL } from './config';
-import { supabaseRemote, type JoinResult, type LinkResult, type Remote } from './remote';
+import { supabaseRemote, type CodeResult, type JoinResult, type LinkResult, type Remote } from './remote';
 import { createSync, SYNC_KEY, type SyncState } from './sync';
 
 type KeyValue = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -28,6 +28,13 @@ export interface AccountState {
   linkFailed: boolean;
   /** The invite code she gave with her email was refused. */
   codeRefused: boolean;
+  /** Signed in without a family, and the server could not be reached to make one: she is told, and can try again. */
+  joinFailed: boolean;
+  /**
+   * Signed in without a family: what she had already given in this window before the email, if anything.
+   * The invite code, and whether she had agreed to the consent screen as it reads today.
+   */
+  given: { code: string; agreed: boolean };
   sync: SyncState;
 }
 
@@ -38,6 +45,10 @@ export interface Account {
   create(email: string, code: string): Promise<LinkResult>;
   /** An account that exists: emails the link. */
   signIn(email: string): Promise<LinkResult>;
+  /** The six-digit code from the email, typed in the window where she asked for it. */
+  verify(code: string): Promise<CodeResult>;
+  /** The email again, to the same address, while she waits for it. */
+  resend(): Promise<LinkResult>;
   /** Signed in without a family: gives the invite code. The parent has ticked the consent box. */
   join(code: string): Promise<JoinResult>;
   /** "Keep this progress in your account?" */
@@ -77,8 +88,9 @@ export function createAccount(device: DataStore, storage: KeyValue | undefined, 
 
   let state: AccountState = {
     status: pending() ? 'sent' : 'out', email: pending()?.email ?? '', fromLink: false,
-    linkFailed: cameBack && /error_description=/.test(address), codeRefused: false, sync: sync.state(),
+    linkFailed: cameBack && /error_description=/.test(address), codeRefused: false, joinFailed: false, given: { code: '', agreed: false }, sync: sync.state(),
   };
+  const givenNow = () => { const p = pending(); return { code: p?.code ?? '', agreed: p?.consent === CONSENT_VERSION }; };
   const fns = new Set<() => void>();
   const set = (next: Partial<AccountState>) => {
     state = { ...state, ...next };
@@ -88,6 +100,10 @@ export function createAccount(device: DataStore, storage: KeyValue | undefined, 
   // The account was deleted on another device: look again at who is signed in here.
   sync.onLost(() => void check());
 
+  /** This device has kept a child in step with this parent's account before: she has, or had, a family. */
+  const syncedHere = (userId: string): boolean => {
+    try { return (JSON.parse(get(SYNC_KEY) ?? 'null') as { user?: string } | null)?.user === userId; } catch { return false; }
+  };
   /** Who is signed in on this device, and whether she has a family. Asks the server at most twice. */
   let checking: Promise<void> | null = null;
   const check = (): Promise<void> => (checking ??= (async () => {
@@ -103,34 +119,45 @@ export function createAccount(device: DataStore, storage: KeyValue | undefined, 
       joined = (await remote.family()) !== null;
     } catch {
       // The server cannot be reached. If this device has synced for her before, she has a family.
-      try {
-        if ((JSON.parse(get(SYNC_KEY) ?? 'null') as { user?: string } | null)?.user === user.id) {
-          sync.begin(user.id);
-          return set({ status: 'in', email: user.email });
-        }
-      } catch { /* not readable: ask again when online */ }
+      if (syncedHere(user.id)) {
+        sync.begin(user.id);
+        return set({ status: 'in', email: user.email });
+      }
       return set({ status: state.status === 'in' ? 'in' : 'sent', email: user.email });
     }
+    let joinFailed = false;
     if (!joined && p?.code && p.consent) {
       const r = await remote.join(p.code, p.consent);
       if (r === 'ok') joined = true;
       else if (r === 'invalid') {
         setPending({ email: p.email });
-        return set({ status: 'join', email: user.email, codeRefused: true });
-      }
+        return set({ status: 'join', email: user.email, codeRefused: true, joinFailed: false, given: givenNow() });
+      } else joinFailed = true;
+    }
+    if (!joined && (state.status === 'in' || syncedHere(user.id))) {
+      // She had a family on this device and it is gone: the account was deleted on another device. That is not a
+      // sign-up left half way. This device is signed out, and the app goes on with what is saved here.
+      sync.end();
+      setPending(null);
+      try { await remote.signOut(); } catch { /* signed out on this device all the same */ }
+      return set({ status: 'out', email: '', codeRefused: false, joinFailed: false, given: { code: '', agreed: false } });
     }
     if (!joined) {
+      // Signed in, and no family: the link was opened in another window, or the sign-up was left half way.
+      // She finishes it here, with what she had already given if this is the window she started in.
       sync.end();
-      return set({ status: 'join', email: user.email });
+      return set({ status: 'join', email: user.email, joinFailed, given: givenNow() });
     }
     setPending(null);
     sync.begin(user.id);
-    set({ status: 'in', email: user.email, codeRefused: false, linkFailed: false });
+    set({ status: 'in', email: user.email, codeRefused: false, joinFailed: false, linkFailed: false });
   })().catch(() => { /* tried again when the device is online or the app is opened */ }).finally(() => { checking = null; }));
 
   if (typeof window !== 'undefined') {
-    // Only a device a parent has signed in on, or one waiting for her link, talks to the server at all.
-    if (get(AUTH_KEY) || (cameBack && pending())) {
+    // Only a device a parent has signed in on, or one her emailed link has just been opened on, talks to the server
+    // at all. The link may be opened in another window or on another device than the one she started in: it
+    // signs her in there, and what is still missing she is asked for there.
+    if (get(AUTH_KEY) || cameBack) {
       if (cameBack) state = { ...state, fromLink: true };
       remote.onChange(() => void check());
       void check();
@@ -160,9 +187,21 @@ export function createAccount(device: DataStore, storage: KeyValue | undefined, 
     },
     create: (email, code) => send({ email: email.trim().toLowerCase(), code: code.trim().toUpperCase(), consent: CONSENT_VERSION }, true),
     signIn: (email) => send({ email: email.trim().toLowerCase() }, false),
+    async verify(code) {
+      const p = pending();
+      if (!p) return 'wrong';
+      const r = await remote.verifyCode(p.email, code.replace(/\D/g, ''));
+      if (r === 'ok') await check();
+      return r;
+    },
+    async resend() {
+      const p = pending();
+      return p ? send(p, !!p.code) : 'failed';
+    },
     async join(code) {
       const r = await remote.join(code.trim().toUpperCase(), CONSENT_VERSION);
       if (r === 'ok') await check();
+      else set({ joinFailed: r === 'failed', codeRefused: r === 'invalid' });
       return r;
     },
     answer: (id, keep) => sync.answer(id, keep),
@@ -174,7 +213,7 @@ export function createAccount(device: DataStore, storage: KeyValue | undefined, 
     async signOut() {
       setPending(null);
       sync.end();
-      set({ status: 'out', email: '', codeRefused: false });
+      set({ status: 'out', email: '', fromLink: false, codeRefused: false, joinFailed: false, given: { code: '', agreed: false } });
       try { await remote.signOut(); } catch { /* signed out on this device all the same */ }
     },
     async download() {

@@ -252,6 +252,15 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
+# The sign-in email carries both the six-digit code ({{ .Token }}) and the link, as the live project's templates do.
+[auth.email.template.magic_link]
+subject = "Your Pawstep sign-in code"
+content_path = "./supabase/templates/sign_in.html"
+
+[auth.email.template.confirmation]
+subject = "Your Pawstep sign-in code"
+content_path = "./supabase/templates/sign_in.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"

@@ -31,6 +31,20 @@ export async function linkFor(email: string, after = 0): Promise<string> {
   }
   throw new Error(`no sign-in email arrived for ${email}`);
 }
+/** The six-digit code in the newest sign-in email to this address. */
+export async function codeFor(email: string, after = 0): Promise<string> {
+  for (let i = 0; i < 60; i++) {
+    const found = (await (await fetch(`${MAIL}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json()) as { messages: { ID: string; Created: string }[] };
+    const fresh = found.messages.filter((m) => Date.parse(m.Created) > after).sort((a, b) => Date.parse(b.Created) - Date.parse(a.Created));
+    if (fresh.length) {
+      const msg = (await (await fetch(`${MAIL}/api/v1/message/${fresh[0]!.ID}`)).json()) as { HTML: string; Text: string };
+      const m = /<strong>\s*(\d{6})\s*<\/strong>/.exec(msg.HTML) ?? /\b(\d{6})\b/.exec(msg.Text);
+      if (m) return m[1]!;
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`no sign-in email with a code arrived for ${email}`);
+}
 export const mailsTo = async (email: string): Promise<number> =>
   ((await (await fetch(`${MAIL}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json()) as { messages: unknown[] }).messages.length;
 
@@ -77,7 +91,7 @@ export async function askForAccount(page: Page, email: string, code: string): Pr
   await acc(page).getByRole('button', { name: 'Next' }).click();
   await page.getByTestId('acc-agree').check();
   await page.getByTestId('acc-abroad').check();
-  await acc(page).getByRole('button', { name: 'Send me the sign-in link' }).click();
+  await acc(page).getByRole('button', { name: 'Send me the sign-in code' }).click();
   await expect(page.getByTestId('acc-sent')).toBeVisible();
 }
 /** In the account panel: signing in to an account that exists, up to the emailed link being sent. */
@@ -87,7 +101,7 @@ export async function askToSignIn(page: Page, email: string): Promise<void> {
   // From the welcome's "Sign in" she is in the form already; in the grown-ups' area she opens it.
   if (!(await page.getByTestId('acc-signin').count())) await acc(page).getByRole('button', { name: 'Sign in' }).click();
   await page.getByTestId('acc-email-in').fill(email);
-  await acc(page).getByRole('button', { name: 'Send me the sign-in link' }).click();
+  await acc(page).getByRole('button', { name: 'Send me the sign-in code' }).click();
   await expect(page.getByTestId('acc-sent')).toBeVisible();
 }
 /** Opens the emailed link on this device and waits until she is signed in. */

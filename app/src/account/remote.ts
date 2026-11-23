@@ -15,12 +15,16 @@ export interface RemoteFamily { consent_at: string; consent_version: string; cre
 export interface SignedIn { id: string; email: string }
 export type LinkResult = 'sent' | 'unknown' | 'wait' | 'failed';
 export type JoinResult = 'ok' | 'invalid' | 'failed';
+/** wrong: not the code that was sent, or too old. failed: the server could not be reached. */
+export type CodeResult = 'ok' | 'wrong' | 'failed';
 
 export interface Remote {
   /** The parent signed in on this device, from what is saved here. No request. */
   user(): Promise<SignedIn | null>;
   /** Emails a sign-in link. `create`: a new account may be made for this address. */
   sendLink(email: string, create: boolean, backTo: string): Promise<LinkResult>;
+  /** Signs her in with the six-digit code from the email, in the window where she is. */
+  verifyCode(email: string, token: string): Promise<CodeResult>;
   /** The family row, or null when the parent has signed in but not joined yet. Throws when the server cannot be reached. */
   family(): Promise<RemoteFamily | null>;
   join(code: string, consentVersion: string): Promise<JoinResult>;
@@ -73,6 +77,16 @@ export function supabaseRemote(url: string, key: string): Remote {
         if (error.status === 429) return 'wait';
         // Signing in to an account that does not exist: the server refuses to make one.
         return !create && (error.code === 'otp_disabled' || /signups? not allowed/i.test(error.message)) ? 'unknown' : 'failed';
+      } catch {
+        return 'failed';
+      }
+    },
+    async verifyCode(email, token) {
+      try {
+        const { error } = await (await client()).auth.verifyOtp({ email, token, type: 'email' });
+        if (!error) return 'ok';
+        // The server answered and refused: the code is wrong, used or too old. Anything else is the connection.
+        return error.status && error.status >= 400 && error.status < 500 ? 'wrong' : 'failed';
       } catch {
         return 'failed';
       }
