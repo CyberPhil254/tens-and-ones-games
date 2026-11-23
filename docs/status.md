@@ -4,9 +4,52 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## Accounts and sync (2026-11-23, pull request 61)
+
+**Database: no change was needed.** No new file in `supabase/migrations/`; the app is built against exactly what `docs/supabase-setup.md` describes. New in `supabase/`: `config.toml`, the settings of the local Supabase the tests start (local addresses and local rate limits only; it changes nothing on the live project).
+
+Built as `docs/accounts-spec.md` says. Nothing is half done. No new spoken sentences (a child sees and hears nothing of accounts).
+
+**What a parent sees**
+- In the grown-ups' area, a card "Your account": create an account (email, invite code, then one consent screen with an unticked box), or sign in to one that exists. We email a link; there is no password.
+- After the link: "Signed in as ...". A child that was on the device is asked about once: "Keep this progress in your account?" Yes sends it; no keeps it on that device for good.
+- Signed in: download everything stored (one file), sign out, delete the account. Removing a child under "Children on this device" deletes her on the server too.
+- On a device with no child yet, the first screen has "For a grown-up: I have an account, sign in" (behind the sum, like the grown-ups' area).
+- A privacy page, linked from the account card and reachable at `#privacy`. **Its wording, and that of the consent screen, is a draft until a lawyer has seen it.** The page says so itself.
+- A child never sees a sign-in screen, an error from the network, or a wait.
+
+**How it works**
+- `app/src/account/`: `sync.ts` is the second `DataStore`; it wraps the device's store, so every screen reads and writes the device exactly as before. `merge.ts` merges two copies of a child by lesson. `remote.ts` is every call to Supabase. `account.ts` is sign-in, joining, sign-out, download, delete.
+- Merge: for each lesson the state that is further along is kept whole (mastered by playing, then known, then passed, then the step; for equal progress the later date). Bones: what one device has plus the bones of the answers only the other device saw. Rewards: the union. Recent answers: the union, newest 5000.
+- The server is written with the version rule: update only if the version is the one read; otherwise fetch, merge, write again.
+- Without `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` the build has no account screens and no code path to a server. With them, the Supabase library is not even loaded until a parent asks for a sign-in link or the device already holds her sign-in: no request before that. Only the publishable key is used. `@supabase/supabase-js` is pinned to 2.119.2.
+
+**Checks**
+- `npm run check` now also starts a local Supabase from `supabase/migrations/` (Docker), runs `supabase/tests/two_accounts.sql` against it (21 of 21 must be ok), builds the app with the local address, and runs the browser tests in `app/e2e-accounts/`. CI does the same, with no change to the workflow file.
+- Browser tests against the local Supabase (9, two of them at both widths): create an account and see the progress on a second browser profile; play offline on both, come online, merged as specified; delete the account and find nothing left; remove a child; wrong and used-up invite codes; "keep this progress?" answered no; download; sign out; the privacy page; a link used twice; and one parent trying every kind of request against another's rows with her own sign-in.
+- Emails: the tests read the sign-in link from the local Supabase's own mailbox. No real email is sent or needed.
+- Device-only: all earlier tests run on a build without the two values, plus one new test that such a build has no account anywhere and makes no request to anyone.
+- 538 unit tests, 385 device-only browser tests, 11 account browser tests.
+
+**For Philipp to do before families can use it** (nothing here can be done from the code)
+1. In Cloudflare (Workers, `tens-and-ones-app`, Settings, Build, Variables): `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, as in `docs/supabase-setup.md`. Optional: `VITE_CONTACT_EMAIL`, the address the privacy page gives for questions about data; without it the page says "write to the person who invited you". It is a build value so that no address is in the repository.
+2. In the Supabase dashboard, Authentication, URL Configuration: Site URL `https://tens-and-ones-app.philipp-79a.workers.dev`, and under Redirect URLs the same address **with a slash at the end** (`https://tens-and-ones-app.philipp-79a.workers.dev/`): that is where the emailed link sends the parent back.
+3. An email sender, as `docs/supabase-setup.md` says. Until then only your own address receives the link.
+4. An invite code (the SQL is in `docs/supabase-setup.md`).
+5. Have the consent screen and the privacy page read by a lawyer. When the wording changes, change `CONSENT_VERSION` in `app/src/account/config.ts` so that it is recorded which wording a parent agreed to.
+
+**Limits you should know**
+- The emailed link signs in the browser it is opened in. A parent who uses the app installed on the home screen of an iPhone will have the link open in Safari, which is a different place: she is then signed in there, not in the installed app. A six-digit code typed into the app would solve it; Supabase's built-in email cannot carry one on the free plan, so this waits for the email sender (then: one line in the email template, and a small field in the app).
+- The server allows one link per address per minute and a few emails an hour on the built-in sender. The app says "Please wait a few minutes" when refused.
+- Signing out and deleting the account leave the children on the device, playable as before. To clear a device, remove each child there.
+- If the same child is played on two devices at the very same time, the one that syncs second may be taken back to the home screen once, when the merged progress arrives.
+- Deleting the account removes it at once on the server. Another device that is still signed in notices at its next sync: it keeps its children, stops syncing, and its account card shows the invite-code step until the parent signs out there.
+
+To confirm (in `docs/decisions.md`, dated 2026-11-23).
+
 ## From the planning chat: the Supabase backend exists (2026-11-23)
 
-The project, tables, row-level security, invite check and account deletion are live and tested (21 of 21 in `supabase/tests/two_accounts.sql`). What is there and how to call it: `docs/supabase-setup.md`. The app side of `docs/accounts-spec.md` is not started. Not yet done by Philipp: the sign-in address in the dashboard, the two build variables in Cloudflare, an email sender.
+The project, tables, row-level security, invite check and account deletion are live and tested (21 of 21 in `supabase/tests/two_accounts.sql`). What is there and how to call it: `docs/supabase-setup.md`. The app side of `docs/accounts-spec.md` is built: see the section above. Not yet done by Philipp: the sign-in address in the dashboard, the two build variables in Cloudflare, an email sender.
 
 ## Two concepts she had not understood: step-by-step exercises (2026-11-21, pull request 59)
 
@@ -230,7 +273,7 @@ I cannot listen to the recordings: the 59 new clips are checked for existing and
 | Its sentences recorded | **Yes.** 935 clips, none missing; a test fails if a clip has no recording |
 | A child who answers correctly goes from an empty profile to the end of Stage 2 | **Yes.** All 41 lessons, the last on day 59 |
 | A child at about 60 percent is held back, given easier steps and review, and never has nothing to do | **Yes, with a warning.** She is held back and never has an empty day, but she keeps nothing mastered. See the whole-path test below |
-| All checks in "Checks for every lesson" pass | **Yes.** 506 unit tests, 383 browser tests at 400 px and laptop width, on every pull request and on its Cloudflare preview |
+| All checks in "Checks for every lesson" pass | **Yes.** 538 unit tests, 385 device-only browser tests and 11 account browser tests at 400 px and laptop width, on every pull request and on its Cloudflare preview |
 | The live game is untouched and still works | **Yes.** No commit of this build touches `index.html`, `audio/`, `wrangler.jsonc` or `netlify.toml`. The reference test still reads the live game and compares the eleven ported games with it, draw by draw |
 
 ## What was built, by unit
@@ -398,6 +441,7 @@ New or changed sentences: `npm run voice:todo`, record with `tools/voice/record.
 | 54 | Rewards early and often: the welcome treasure, treasures by paws, tricks by lessons mastered, unit badges; "Oreo's things" shows everything; paws and the changing stone after every round |
 | 55 | "Change name or picture" in the parents' area: only those two change |
 | 56 | A Stage 2 child starts in Stage 2: the check looks for gaps (two questions a lesson), a gap is a quick step back, Stage 1 is a folded banner, existing profiles placed again |
+| 61 | Accounts and sync: parent sign-in by emailed link with invite code and consent, sync by lesson through a second DataStore, download and delete, privacy page; checks against a local Supabase |
 | 60 | Friends of 20, step by step, asks once: the second question had the same answer as the first |
 | 59 | Step-by-step exercises in the blocks: taking away through ten ("Sums to 20") and friends of 20 from the ones ("Friends of 20 and 100"); children past those places are taken back to them once |
 | 58 | The three reward decisions recorded |

@@ -13,6 +13,14 @@ The app that will replace the single-file game at the repository root. Until Phi
 | `npm run lint` / `npm run typecheck` | Static checks |
 | `npm run check` | Everything CI runs, in the same order |
 
+## Accounts and sync
+
+Off unless the build has `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (see `docs/accounts-spec.md` and `docs/supabase-setup.md`). The code is in `src/account/`.
+
+- `npm run e2e:accounts` needs Docker. It starts a local Supabase from `../supabase/migrations/`, runs `../supabase/tests/two_accounts.sql`, builds the app into `dist-accounts/` with the local address, and runs the browser tests in `e2e-accounts/`. `npm run e2e` and `npm run check` include it.
+- To try accounts by hand: `npx supabase start --workdir ..`, then put the address and the publishable key it prints into `.env.local` and run `npm run dev`. Sign-in emails land in the local mailbox at http://127.0.0.1:54324. Make an invite code with `docker exec -i supabase_db_tens-and-ones psql -U postgres -c "insert into private.invite_codes (code) values ('TESTCODE')"`.
+- `npx supabase stop --workdir ..` stops it.
+
 ## Layout
 
 - `src/maths/`: pure functions (place value, later the question generators and the engine). No DOM, fully unit tested.

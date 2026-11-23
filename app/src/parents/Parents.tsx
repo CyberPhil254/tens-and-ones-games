@@ -4,6 +4,8 @@ import { UNITS, playable } from '../engine/curriculum';
 import { withStage } from '../engine/apply';
 import { statusOf } from '../engine/rules';
 import { lessonState, type Day } from '../engine/state';
+import { useAccountMaybe, type Account } from '../account/account';
+import { AccountPanel } from '../account/AccountPanel';
 import { FriendPicture } from '../ui/FriendPicture';
 import { NOTES, SOURCES, STRENGTH_WORDS } from './notes';
 import { minutesThisWeek, progressByUnit, skills, weekday } from './summary';
@@ -113,9 +115,13 @@ export interface ParentsProps {
   onAdd: () => void;
   onApproach: () => void;
   onHome: () => void;
+  /** The parent's account, in a build that has accounts. */
+  account: Account | null;
+  onPrivacy: () => void;
 }
 
-export function Parents({ data, profiles, settings, today, onSettings, onSave, onAdopt, onRemove, onChoose, onAdd, onApproach, onHome }: ParentsProps) {
+export function Parents({ data, profiles, settings, today, onSettings, onSave, onAdopt, onRemove, onChoose, onAdd, onApproach, onHome, account, onPrivacy }: ParentsProps) {
+  const signedIn = useAccountMaybe(account)?.status === 'in';
   const name = data.profile.nickname;
   const sk = skills(data);
   const week = minutesThisWeek(data.attempts, today);
@@ -251,6 +257,8 @@ export function Parents({ data, profiles, settings, today, onSettings, onSave, o
         </div>
       </div>
 
+      {account && <AccountPanel account={account} onPrivacy={onPrivacy} />}
+
       <div className="pcard" data-testid="p-children">
         <h2>Children on this device</h2>
         <div className="who small">
@@ -269,7 +277,12 @@ export function Parents({ data, profiles, settings, today, onSettings, onSave, o
             </>
           ) : <button className="soundbtn" type="button" onClick={() => setRemove(true)}>Remove {name}</button>}
         </div>
-        <p className="h2note">Saved on this device only: a nickname, a picture, the stage and how each child gets on. No account, no email, nothing sent anywhere.</p>
+        <p className="h2note" data-testid="p-where">
+          {signedIn
+            ? 'Saved on this device and in your account: a nickname, a picture, the stage and how each child gets on. Removing a child deletes her from your account too.'
+            : 'Saved on this device only: a nickname, a picture, the stage and how each child gets on. No account, no email, nothing sent anywhere.'}
+        </p>
+        {!account && <p><button type="button" className="linkbtn" onClick={onPrivacy}>Privacy</button></p>}
       </div>
 
       <div className="pcard" data-testid="p-move">

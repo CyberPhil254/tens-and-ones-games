@@ -4,10 +4,14 @@ import { FriendPicture } from '../ui/FriendPicture';
 import { Oreo } from '../ui/Oreo';
 
 /** For a grown-up: add a child. A nickname, an animal and the stage, nothing else. */
-export function AddChild({ first, onAdd, onCancel }: {
+export function AddChild({ first, onAdd, onCancel, onAccount, signedIn }: {
   first: boolean;
   onAdd: (nickname: string, picture: Friend, stage: 1 | 2) => void;
   onCancel?: () => void;
+  /** In a build with accounts, on a device with no child yet: a parent who has an account signs in to fetch her children. */
+  onAccount?: () => void;
+  /** A parent is signed in on this device: the new child goes to her account. */
+  signedIn?: boolean;
 }) {
   const [name, setName] = useState('');
   const [picture, setPicture] = useState<Friend>('zebra');
@@ -52,12 +56,17 @@ export function AddChild({ first, onAdd, onCancel }: {
             </button>
           </div>
         </fieldset>
-        <p className="h2note">Only this is saved, on this device: the nickname, the picture, the stage and how she gets on. There is no account and no email.</p>
+        <p className="h2note" data-testid="add-where">
+          {signedIn
+            ? 'Only this is saved, on this device and in your account: the nickname, the picture, the stage and how she gets on.'
+            : 'Only this is saved, on this device: the nickname, the picture, the stage and how she gets on. There is no account and no email.'}
+        </p>
         <div className="trow">
           <button className="next" type="submit" disabled={!nickname}>Start</button>
           {onCancel && <button className="soundbtn" type="button" onClick={onCancel}>Cancel</button>}
         </div>
       </form>
+          {onAccount && <p className="haveaccount"><button className="linkbtn" type="button" data-testid="have-account" onClick={onAccount}>For a grown-up: I have an account, sign in</button></p>}
     </section>
   );
 }
