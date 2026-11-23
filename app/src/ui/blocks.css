@@ -247,3 +247,42 @@
 .halfwrap .steplines .q { display: inline-block; min-width: 1.2em; padding: 0 4px; border: 2px dashed var(--ink); border-radius: 6px; background: var(--sun); }
 @media (prefers-reduced-motion: reduce) { .halfpic .hside .fives, .halfpic .hside .hones, .halfwrap[data-doubling] .hmid .tens, .halfwrap[data-doubling] .hmid .onespair { animation: none; } }
 @media (max-height: 720px) { .halfpic { --u: clamp(13px, 3.8vw, 17px); } .halfwrap .steplines { font-size: 18px; min-height: 74px; } }
+
+/* Taking away through ten: what she has, Oreo's bowl, and a number line under both. Always all three. */
+.thruwrap { display: grid; justify-items: center; gap: 2px; width: 100%; }
+.thru { --u: clamp(11px, 3.2vw, 17px); --g: 2px; display: grid; grid-template-columns: auto auto 72px; column-gap: clamp(12px, 5vw, 36px); row-gap: 0; align-items: end; justify-content: center; width: min(100%, 460px); }
+.thru .has { display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * 0.8); min-width: calc(var(--u) * 5.2); min-height: calc(var(--u) * 5 + var(--g) * 4 + 4px); }
+.thru .fives, .thru .loose { display: inline-flex; gap: 2px; align-items: flex-end; }
+.thru .fives:not(.ten) { gap: calc(var(--u) * 0.5); }
+.thru .col { display: flex; flex-direction: column-reverse; gap: var(--g); }
+.thru .fives.ten .col { padding: 1px; background: var(--ten-deep); border-radius: 4px; }
+.thru .fives.ten.crack { animation: thru-crack 0.4s linear; }
+@keyframes thru-crack { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.thru .has i, .thru .obowl i { display: block; width: var(--u); height: var(--u); border-radius: 3px; box-sizing: border-box; }
+.thru i.red { background: var(--ten); }
+.thru i.dark { background: var(--one); }
+.thru i.light { background: var(--one-lite); }
+.thru .has i.went { background: none; border: 1.5px solid #c3cee0; }
+.thru .tap { cursor: pointer; outline: 3px dashed var(--ink); outline-offset: 5px; border-radius: 6px; }
+.thru .bowlbox { display: grid; justify-items: center; gap: 1px; }
+.thru .minus { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1; }
+.thru .obowl { display: grid; grid-template-columns: repeat(5, var(--u)); gap: 3px; padding: 6px 9px 8px; border: 3px solid var(--ink); border-top-width: 2px; border-radius: 8px 8px 24px 24px; background: #fff; align-content: start; min-height: calc(var(--u) * 2 + 3px); }
+.thru .obowl i.place { border: 1.5px dashed var(--soft); }
+.thru .obowl i.in { animation: thru-travel 0.55s ease-out; }
+@keyframes thru-travel { from { transform: translateX(calc(var(--u) * -6)) translateY(calc(var(--u) * -1)); opacity: 0.5; } }
+.thru .act { width: 72px; height: 72px; align-self: center; }
+.thru .act .actbtn { width: 72px; height: 72px; border-radius: 50%; border: 0; background: var(--wood, #f0dbb6); box-shadow: 0 3px 0 var(--wood-deep, #c9a777); font-size: 30px; line-height: 1; display: grid; place-items: center; cursor: pointer; color: var(--ink); }
+.thru .tline { grid-column: 1 / -1; width: 100%; height: auto; display: block; overflow: visible; margin-top: -4px; }
+.thru .tline .axis { stroke: var(--ink); stroke-width: 2.5; }
+.thru .tline .tick { stroke: var(--ink); stroke-width: 1.5; }
+.thru .tline .tick.big { stroke-width: 2.5; }
+.thru .tline .num { font-family: var(--display); font-size: 13px; fill: var(--soft); }
+.thru .tline .hop path { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-dasharray: 5 4; }
+.thru .tline .hop .tip { fill: var(--ink); stroke-dasharray: none; }
+.thru .tline .hop text { font-family: var(--display); font-weight: 600; font-size: 15px; fill: var(--ink); }
+.thru .tline .from { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.thru .tline .at { fill: var(--sun); stroke: var(--ink); stroke-width: 2.5; transition: cx 0.5s ease-in-out; }
+.thruwrap .steplines { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; min-height: 26px; font-family: var(--display); font-size: 20px; line-height: 1.25; }
+.thruwrap .steplines .q { display: inline-block; min-width: 1.2em; padding: 0 4px; border: 2px dashed var(--ink); border-radius: 6px; background: var(--sun); text-align: center; }
+@media (max-height: 720px) { .thru { --u: clamp(10px, 2.9vw, 12px); } .thruwrap .steplines { font-size: 18px; min-height: 24px; } }
+@media (prefers-reduced-motion: reduce) { .thru .obowl i.in, .thru .fives.ten.crack { animation: none; } .thru .tline .at { transition: none; } }

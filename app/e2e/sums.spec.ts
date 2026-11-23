@@ -223,82 +223,159 @@ test.describe('Sums to 20', () => {
     expect(errors).toEqual([]);
   });
 
-  test('step 2: taking away through ten, step by step in the blocks: the ones, how many more, the rest from the ten', async ({ page }) => {
-    const errors = watch(page);
+  /** What the picture of taking away through ten shows now. */
+  const thru = (page: Page) => page.getByTestId('thru').evaluate((el) => {
+    const q = (sel: string) => [...el.querySelectorAll(sel)];
+    const d = (sel: string) => (el.querySelector(sel) as HTMLElement).dataset;
+    return {
+      stage: Number((el as HTMLElement).dataset.stage),
+      // What she has: red fives of the ten, blue ones still there (loose, or of the broken ten), places that are empty now.
+      redFives: q('[data-testid=thru-ten].ten .col').length, ones: q('.has i.dark, .has i.light').length, went: q('.has i.went').length,
+      // Oreo's bowl: places in rows of five, and how many are full.
+      places: Number(d('[data-testid=thru-bowl]').places), full: q('.obowl i.in').length, empty: q('.obowl i.place').length,
+      bowlRow: q('.obowl i').filter((i) => Math.abs(i.getBoundingClientRect().top - q('.obowl i')[0]!.getBoundingClientRect().top) < 1).length,
+      // The number line: where the marker stands, and the hops.
+      at: Number(d('[data-testid=thru-line]').at), hops: q('.tline .hop').map((h) => `${(h as HTMLElement).dataset.from}>${(h as HTMLElement).dataset.to} ${h.querySelector('text')!.textContent}`),
+      numbers: q('.tline .num').map((t) => t.textContent),
+      lines: q('[data-testid=steplines] li').map((l) => l.textContent!.replace(/\s+/g, ' ').trim()),
+      areas: [!!el.querySelector('.has'), !!el.querySelector('.obowl'), !!el.querySelector('.tline')],
+    };
+  });
+  /** A sum of the exercise with the numbers looked for. */
+  async function openSum(page: Page, level: number, want: (s: Awaited<ReturnType<typeof sum>>) => boolean) {
+    for (let i = 0; i < 300; i++) {
+      await page.goto(`/#try=sums.${level}`);
+      await page.reload();
+      await expect(page.locator('.card.game')).toBeVisible();
+      const s = await sum(page);
+      if (want(s)) return s;
+    }
+    throw new Error('the sum looked for never came');
+  }
+
+  for (const [A, B] of [[15, 8], [12, 5]] as const) {
+    test(`step 2: ${A} − ${B} step by step: what she has, Oreo’s bowl and the number line stay on the screen the whole way`, async ({ page }) => {
+      test.setTimeout(120_000);
+      const errors = watch(page);
+      const s = await openSum(page, 10, (x) => x.a === A && x.b === B);
+      const first = A - 10, rest = B - first, left = 10 - rest;
+      await expect(page.getByTestId('title')).toHaveText('Sums to 20');
+      // The start: a red ten as two fives and the blue ones; the bowl is empty, with a place for each one to take away, in fives; a marker at the number.
+      expect(await thru(page)).toEqual({
+        stage: 0, redFives: 2, ones: first, went: 0, places: B, full: 0, empty: B, bowlRow: Math.min(5, B), at: A, hops: [], numbers: ['0', '10', '20'], lines: [], areas: [true, true, true],
+      });
+      await expect(page.getByTestId('stepsub')).toHaveText('First take away the ones. Tap the blue ones.');
+      await expect(page.locator('.choice')).toHaveCount(0);
+      await fitsTheScreen(page);
+
+      // Move 1, on her tap: the ones go into the bowl and stay there. The ten remains. One hop back to ten.
+      await page.getByTestId('thru-ones').click();
+      expect(await thru(page)).toMatchObject({ stage: 1, redFives: 2, ones: 0, places: B, full: first, empty: rest, at: 10, hops: [`${A}>10 − ${first}`], lines: [`${A} − ${first} = 10`], areas: [true, true, true] });
+      await expect(page.getByTestId('stepsub')).toHaveText('How many more do you still have to take away?');
+      // How many more? A miss points at the empty places in the bowl.
+      await wrongChoice(page, rest).click();
+      await expect(feedback(page)).toHaveText("Look at Oreo's bowl. See how many places are still empty.");
+      await choice(page, rest).click();
+      await expect(page.getByTestId('stepsub')).toHaveText('Now take the rest from the ten. Tap the red ten.');
+      expect((await thru(page)).stage).toBe(1); // the ten breaks on her tap, not by itself
+
+      // Move 2, on her tap: the ten breaks into ten ones in two fives; the rest goes into the bowl. A second hop.
+      await page.getByTestId('thru-ten').click();
+      await expect(page.getByTestId('thru')).toHaveAttribute('data-stage', '2');
+      await page.waitForTimeout(800); // the ones have arrived in the bowl
+      expect(await thru(page)).toEqual({
+        stage: 2, redFives: 0, ones: left, went: rest, places: B, full: B, empty: 0, bowlRow: Math.min(5, B), at: left,
+        hops: [`${A}>10 − ${first}`, `10>${left} − ${rest}`], numbers: ['0', '10', '20'], lines: [`${A} − ${first} = 10`, `10 − ${rest} = ?`], areas: [true, true, true],
+      });
+      // What is left stands as five and some more: the first five dark, the rest light.
+      expect(await page.locator('.has i.dark, .has i.light').evaluateAll((all) => all.map((i) => i.className))).toEqual(Array.from({ length: left }, (_, i) => (i < 5 ? 'dark' : 'light')));
+      // The answer is not on the screen as a digit until she gives it.
+      await expect(page.getByTestId('prompt')).toHaveText(`${A} − ${B} = ?`);
+      await page.waitForTimeout(1400); // not three quick wrong taps in a row
+      await wrongChoice(page, s.ans).click();
+      await expect(feedback(page)).toHaveText('Look at what is left of the ten. How many are there?');
+      expect((await thru(page)).lines).toEqual([`${A} − ${first} = 10`, `10 − ${rest} = ?`]);
+      await fitsTheScreen(page);
+      await choice(page, s.ans).click();
+      await expect(feedback(page)).toHaveText(`Woof! ${A} − ${first} = 10. 10 − ${rest} = ${s.ans}. So ${A} − ${B} = ${s.ans}.`);
+      // Nothing has disappeared: what is left, all that was taken, both hops, both little sums.
+      expect(await thru(page)).toMatchObject({ stage: 2, ones: left, full: B, hops: [`${A}>10 − ${first}`, `10>${left} − ${rest}`], lines: [`${A} − ${first} = 10`, `10 − ${rest} = ${s.ans}`], areas: [true, true, true] });
+      await expect(paws(page)).toHaveCount(1); // two misses on the way: a paw, not a bone
+      // "Show me again" replays both moves from the start, and ends where it was.
+      await expect(page.locator('.cheer .oreoanim[data-anim-state=playing]')).toHaveCount(0, { timeout: 5000 }); // her wag for the answer is over
+      await page.getByRole('button', { name: 'Show me again' }).click();
+      await expect(page.getByTestId('thru')).toHaveAttribute('data-stage', '0');
+      for (const stage of ['1', '2']) {
+        await expect(page.getByTestId('thru')).toHaveAttribute('data-stage', stage, { timeout: 4000 });
+        expect(await page.locator('.cheer .oreoanim[data-anim-state=playing]').count()).toBe(0); // Oreo is still during the moves
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('the next one, without a miss, by the big buttons under the picture: a bone', async ({ page }) => {
     await openGame(page, 'sums', 10);
-    await expect(page.getByTestId('title')).toHaveText('Sums to 20');
-    const s = await sum(page);
-    expect(through(s)).toBe(true);
-    const first = s.a - 10, rest = s.b - first;
-    const pic = page.getByTestId('downten'), blocks = pic.locator('.blocks'), dots = pic.locator('.totake .tk i');
-    // A red ten and the blue ones; a dot for each one to take away, none taken yet; nothing to answer yet.
-    await expect(blocks.locator('.rod')).toHaveCount(1);
-    await expect(blocks.locator('.cube')).toHaveCount(first);
-    await expect(dots).toHaveCount(s.b);
-    await expect(pic.locator('.totake .tk i.took')).toHaveCount(0);
-    await expect(page.getByTestId('stepsub')).toHaveText('First take away the ones. Tap the blue ones.');
-    await expect(page.locator('.choice')).toHaveCount(0);
-    await expect(pic.getByTestId('steplines').locator('li')).toHaveCount(0);
-
-    // 1. She taps the blue ones: all of them go at once, crossed out, and the first little sum stands under the blocks.
-    await blocks.locator('.ones').click();
-    await expect(pic).toHaveAttribute('data-step', '1');
-    await expect(blocks.locator('.cube.gone')).toHaveCount(first);
-    await expect(pic.locator('.totake .tk i.took')).toHaveCount(first);
-    await expect(pic.getByTestId('steplines').locator('li')).toHaveText([`${s.a} − ${first} = 10`]);
-    await expect(page.getByTestId('stepsub')).toHaveText('How many more do you still have to take away?');
-    await fitsTheScreen(page);
-
-    // 2. How many more? A miss points at the row of dots; the right one breaks the ten into ten ones.
-    await wrongChoice(page, rest).click();
-    await expect(feedback(page)).toHaveText(`You took away ${first} of the ${s.b}. Look at the row of dots. Count the ones still to take.`);
+    const s = await sum(page), first = s.a - 10, rest = s.b - first;
+    await page.getByRole('button', { name: first === 1 ? 'Take away the one' : `Take away the ${first} ones` }).click();
     await choice(page, rest).click();
-    await expect(pic).toHaveAttribute('data-step', '2');
-    await expect(blocks.locator('.rod')).toHaveCount(0);
-    await expect(blocks.locator('.cube')).toHaveCount(10);
-    await expect(blocks.locator('.cube.gone')).toHaveCount(0);
-    await expect(page.getByTestId('stepsub')).toHaveText(`Now take the rest from the ten. 10 − ${rest} = ?`);
-    await expect(feedback(page)).toHaveText('');
-
-    // 3. Ten take away the rest. A miss crosses the rest out; the right answer leaves both little sums on the screen.
-    await wrongChoice(page, s.ans).click();
-    await expect(feedback(page)).toHaveText('The crossed-out ones are gone. Count the ones that are left.');
-    await expect(blocks.locator('.cube.gone')).toHaveCount(rest);
-    await expect(blocks.locator('.cube:not(.gone)')).toHaveCount(s.ans);
+    await page.getByRole('button', { name: `Take ${rest} from the ten` }).click();
+    await expect(page.getByTestId('thru')).toHaveAttribute('data-stage', '2');
     await choice(page, s.ans).click();
-    await expect(feedback(page)).toHaveText(`Woof! ${s.a} − ${first} = 10. 10 − ${rest} = ${s.ans}. So ${s.a} − ${s.b} = ${s.ans}.`);
-    await expect(pic.getByTestId('steplines').locator('li')).toHaveText([`${s.a} − ${first} = 10`, `10 − ${rest} = ${s.ans}`]);
-    await expect(pic.locator('.totake .tk i.took')).toHaveCount(s.b);
-    await expect(paws(page)).toHaveCount(1); // two misses on the way: a paw, not a bone
-    await fitsTheScreen(page);
-
-    // The next one, without a miss, by the button under the picture: a bone.
-    await next(page);
-    const s2 = await sum(page), first2 = s2.a - 10;
-    await page.getByRole('button', { name: first2 === 1 ? 'Take away the one' : `Take away the ${first2} ones` }).click();
-    await choice(page, s2.b - first2).click();
-    await expect(pic).toHaveAttribute('data-step', '2');
-    await choice(page, s2.ans).click();
     await expect(bones(page)).toHaveCount(1);
-    expect(errors).toEqual([]);
   });
 
-  test('in her head, taking away through ten: a miss replays it step by step in the blocks', async ({ page }) => {
-    await openGame(page, 'sums', 11);
-    for (let i = 0; i < 6; i++) {
-      const s = await sum(page);
-      if (s.op === '−' && through(s)) {
-        await type(page, s.ans === 9 ? 8 : s.ans + 1);
-        await expect(feedback(page)).toHaveText('Go down to ten first. Then take away the rest.');
-        const pic = page.getByTestId('downten');
-        await expect(pic).toHaveAttribute('data-step', '3', { timeout: 8000 });
-        await expect(pic.getByTestId('steplines').locator('li')).toHaveText([`${s.a} − ${s.a - 10} = 10`, `10 − ${s.b - (s.a - 10)} = ${s.ans}`]);
-        await expect(page.locator('.frames')).toHaveCount(0);
-        return;
+  for (const level of [11, 12]) {
+    test(`${level === 11 ? 'in her head' : 'a story'}, taking away through ten: after a miss the same picture plays on her taps, and the answer keys stay on a 375 x 667 screen`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width: 375, height: 667 });
+      const s = await openSum(page, level, (x) => x.op === '−' && through(x));
+      const first = s.a - 10, rest = s.b - first, left = 10 - rest;
+      await expect(page.getByTestId('thru')).toHaveCount(0);
+      await type(page, s.ans === 9 ? 8 : s.ans + 1);
+      await expect(feedback(page)).toHaveText('Go down to ten first. Then take away the rest.');
+      await expect(page.locator('.frames')).toHaveCount(0);
+      // It waits for her: nothing has moved yet.
+      await page.waitForTimeout(1500);
+      expect(await thru(page)).toMatchObject({ stage: 0, redFives: 2, ones: first, full: 0, at: s.a, hops: [], lines: [], areas: [true, true, true] });
+      const keys = async () => page.evaluate(() => ({
+        y: window.scrollY,
+        bottom: Math.max(...[...document.querySelectorAll('[data-testid=numpad] button')].map((b) => b.getBoundingClientRect().bottom)),
+        small: [...document.querySelectorAll('.card.game button')].filter((b) => (b as HTMLElement).offsetParent && !b.classList.contains('back')).map((b) => b.getBoundingClientRect()).filter((r) => r.width < 72 || r.height < 72).length,
+      }));
+      for (const [tap, stage] of [['Take away the ones', 1], ['Take the rest from the ten', 2]] as const) {
+        expect(await keys(), `before move ${stage}`).toMatchObject({ y: 0, small: 0 });
+        expect((await keys()).bottom, `the answer keys are on the screen before move ${stage}`).toBeLessThanOrEqual(667);
+        await page.getByRole('button', { name: tap }).click();
+        await expect(page.getByTestId('thru')).toHaveAttribute('data-stage', String(stage));
       }
+      expect(await thru(page)).toMatchObject({ stage: 2, ones: left, full: s.b, hops: [`${s.a}>10 − ${first}`, `10>${left} − ${rest}`], lines: [`${s.a} − ${first} = 10`, `10 − ${rest} = ?`] });
+      expect((await keys()).bottom).toBeLessThanOrEqual(667);
+      expect((await keys()).y).toBe(0);
+      await expect(page.getByRole('button', { name: 'Show me again' })).toBeVisible();
       await type(page, s.ans);
-      await next(page);
-    }
+      await expect(feedback(page)).toContainText('Woof!');
+      expect((await thru(page)).lines).toEqual([`${s.a} − ${first} = 10`, `10 − ${rest} = ${s.ans}`]);
+    });
+  }
+
+  test('the step-by-step exercise fits a 375 x 667 screen at every move, with its answer buttons', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await openGame(page, 'sums', 10);
+    const s = await sum(page), first = s.a - 10, rest = s.b - first;
+    const fits = async (what: string) => {
+      const m = await page.evaluate(() => ({ y: window.scrollY, bottom: Math.max(...[...document.querySelectorAll('.card.game .answers button, .card.game .choice')].map((b) => b.getBoundingClientRect().bottom)) }));
+      expect(m.y, what).toBe(0);
+      expect(m.bottom, what).toBeLessThanOrEqual(667);
+    };
+    await fits('at the start');
+    await page.getByTestId('thru-ones').click();
+    await fits('how many more');
+    await choice(page, rest).click();
+    await fits('before the ten breaks');
+    await page.getByTestId('thru-ten').click();
+    await expect(page.getByTestId('thru')).toHaveAttribute('data-stage', '2');
+    await fits('the last question');
+    void first;
   });
 
   test('step 2, in her head: a whole round on the number pad, each miss told what fits that sum', async ({ page }) => {
@@ -306,12 +383,12 @@ test.describe('Sums to 20', () => {
     await openGame(page, 'sums', 11);
     for (let i = 0; i < 6; i++) {
       const s = await sum(page);
-      await expect(page.locator('.frames, [data-testid=downten]')).toHaveCount(0);
+      await expect(page.locator('.frames, [data-testid=thru]')).toHaveCount(0);
       if (i % 2 === 0) {
         await type(page, s.ans === 20 ? 19 : s.ans + 1);
         await expect(feedback(page)).toHaveText(hintFor(s));
-        // The picture comes back: ten frames, or the blocks, step by step, when she takes away through ten.
-        await expect(page.locator(s.op === '−' && through(s) ? '[data-testid=downten]' : '.frames')).toBeVisible();
+        // The picture comes back: ten frames, or her own picture of taking away through ten.
+        await expect(page.locator(s.op === '−' && through(s) ? '[data-testid=thru]' : '.frames')).toBeVisible();
       }
       await type(page, s.ans);
       await expect(feedback(page)).toContainText('Woof!');
@@ -330,8 +407,8 @@ test.describe('Sums to 20', () => {
     await expect(page.getByTestId('prompt')).toContainText(s.op === '+' ? 'How many bones does she have now?' : 'How many bones are left?');
     await type(page, s.ans === 20 ? 19 : s.ans + 1);
     await expect(feedback(page)).toHaveText(hintFor(s));
-    // The picture comes back: ten frames, or the blocks, step by step, when she takes away through ten.
-    await expect(page.locator(s.op === '−' && through(s) ? '[data-testid=downten]' : '.frames')).toBeVisible();
+    // The picture comes back: ten frames, or her own picture of taking away through ten.
+    await expect(page.locator(s.op === '−' && through(s) ? '[data-testid=thru]' : '.frames')).toBeVisible();
     await type(page, s.ans);
     await expect(page.getByTestId('equation')).toHaveText(`${s.a} ${s.op} ${s.b} = ${s.ans}`);
     await fitsTheScreen(page);

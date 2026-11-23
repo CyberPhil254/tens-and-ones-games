@@ -4,7 +4,7 @@ Everything the app can say, written from `app/voice/script.json`. Do not edit th
 
 ## Pack: games
 
-122 clips.
+125 clips.
 
 Whole sentences:
 
@@ -66,6 +66,9 @@ Whole sentences:
 - Put the five and the ones of one side together.
 - Put the two fives together first. Then the ones.
 - Both sides are the same. Put them together.
+- Tap the red ten.
+- Look at Oreo's bowl. See how many places are still empty.
+- Look at what is left of the ten. How many are there?
 - The dark blue ones are 5. How many more are there?
 - That is not enough yet. Add some more.
 - That is too many. Tap Start again and build it once more.

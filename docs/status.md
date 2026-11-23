@@ -4,6 +4,33 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## Teaching fixes, job 3: taking away through ten (2026-11-24, pull request 70)
+
+**Database: no change. What is saved: no change. The steps of the lessons: no change.** Nothing is half done. Job 4 follows.
+
+The picture is rebuilt, in the step-by-step exercise of "Sums to 20", after a miss, and in the stories:
+
+1. **Three areas, always on screen**: what she has, Oreo's bowl, and under both a number line from 0 to 20.
+2. **Start** (15 − 8): a red ten and five blue ones; the bowl empty, with eight outlined places as 5 and 3 and "− 8" above it; a marker at 15.
+3. **Move 1, on her tap**: the five ones go into the bowl and stay there. One hop back from 15 to 10, "− 5". The line "15 − 5 = 10".
+4. **Move 2, on her tap**: the ten breaks into ten blue ones in two fives; three go into the bowl. Seven remain, as five and two. A second hop, "− 3".
+5. **"10 − 3 = ?"** until she has answered; the 7 appears only then. The number line is labelled at 0, 10 and 20 only, so no answer stands on it as a digit.
+6. **Nothing disappears**: at the end she sees what is left, the full bowl, both hops and both little sums.
+7. **"Show me again"** replays the moves from the start. Oreo is still during the moves.
+8. **In the exercise** she makes the moves herself; **after a miss and in a story** the same picture plays on her taps (a round button beside the bowl, or a tap on the ones and the ten).
+9. **It fits 375 x 667** with the answer keys on the screen at every move; a test measures it in the exercise, in her head and in a story.
+
+The ten is drawn as two red fives side by side (as in Halves), which is what makes it fit.
+
+**New sentences, all recorded** and committed (no clip is waiting):
+- "Tap the red ten." (after "Now take the rest from the ten.")
+- "Look at Oreo's bowl. See how many places are still empty."
+- "Look at what is left of the ten. How many are there?"
+
+**No longer used:** "Look at the row of dots. The ticked ones are taken. Count the ones still to take." and "The crossed-out ones are gone. Count the ones that are left." in this exercise (the second is still used for taking away on ten frames).
+
+To confirm (in `docs/decisions.md`, dated 2026-11-24): eight lines, the main ones being the ten as two fives, the areas side by side also on a phone, and the round button for her taps.
+
 ## Teaching fixes, job 2: Halves (2026-11-24, pull request 69)
 
 **Database: no change. What is saved: no change. The steps of the lessons: no change.** Nothing is half done. Jobs 3 and 4 follow.
