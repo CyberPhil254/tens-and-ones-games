@@ -125,6 +125,20 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
     now.current.t0 = performance.now();
   }, [asked.no]);
 
+  /**
+   * Looking, by lesson: how long a picture seen for a moment stays, and whether Oreo has shown how to look.
+   * Read from what is saved the first time a lesson asks, changed while she plays, and saved with the round.
+   */
+  const sight = useRef<Record<string, { look: number; shown: boolean; changed: boolean }>>({});
+  const sightOf = useCallback((lesson: string) => (sight.current[lesson] ??= { look: lessonState(data.child, lesson).look ?? CONFIG.look.start, shown: lessonState(data.child, lesson).shown === true, changed: false }), [data.child]);
+  /** After an answer to a picture seen for a moment: a little shorter next time, or longer after a miss. */
+  const looked = useCallback((lesson: string, well: boolean) => {
+    const s = sightOf(lesson);
+    s.look = well ? Math.max(CONFIG.look.min, s.look - CONFIG.look.quicker) : Math.min(CONFIG.look.max, s.look + CONFIG.look.slower);
+    s.changed = true;
+  }, [sightOf]);
+  const timed = asked.act.game === 'five';
+
   const say = useCallback((pieces: readonly Piece[], delay = 0, force = false) => {
     if (force || !soundOff) speak(pieces, delay);
   }, [soundOff]);
@@ -151,6 +165,14 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       now.current.clean = false;
       now.current.hint = true;
     },
+    get look() {
+      return sightOf(asked.lesson).look;
+    },
+    seen() {
+      const s = sightOf(asked.lesson);
+      s.shown = true;
+      s.changed = true;
+    },
     wrong(msg, spoken) {
       now.current.clean = false;
       now.current.misses++;
@@ -166,6 +188,7 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
         say(['take-a-moment-look-again-before']);
         return;
       }
+      if (timed && now.current.misses === 1) looked(asked.lesson, false);
       setFb({ msg, kind: 'wrong' });
       if (spoken) say(spoken);
     },
@@ -174,6 +197,7 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       const { clean, misses, hint, t0 } = now.current;
       now.current.over = true;
       setOver(true);
+      if (timed && clean) looked(asked.lesson, true);
       setResults((r) => [...r, clean]);
       given.current.push({ lesson: asked.lesson, step: asked.step, clean, misses, hint, ms: Math.round(performance.now() - t0), at: new Date().toISOString() });
       setFb({ msg: <>Woof! {msg}</>, kind: 'right' });
@@ -181,7 +205,7 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       // Quick Paws moves straight on; everywhere else the answer is praised and explained aloud.
       if (round.kind !== 'quick') say([d.pick(clean ? PRAISES : PRAISES_AFTER_HELP), ...(spoken ?? [])], 0.3);
     },
-  }), [asked, round.kind, say, setFb, soundOff]);
+  }), [asked, round.kind, say, setFb, soundOff, sightOf, looked, timed]);
 
   const last = results.length >= round.n;
   const bones = results.filter(Boolean).length;
@@ -223,6 +247,11 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
     const counts = round.kind === 'new' || (round.kind === 'stronger' && round.counts);
     const applied = applyRound(data, kind, counts, given.current, todayNow());
     let out = applied.data;
+    // How she looks at a picture seen for a moment is saved with the round, like everything else.
+    for (const [id, s] of Object.entries(sight.current)) {
+      if (!s.changed) continue;
+      out = { ...out, child: { ...out.child, lessons: { ...out.child.lessons, [id]: { ...lessonState(out.child, id), look: s.look, ...(s.shown ? { shown: true as const } : {}) } } } };
+    }
     let note = outcomeSentence(applied.outcome);
     let noteSay: Piece[] = note ? [note] : [];
     let seconds: number | undefined;
@@ -260,7 +289,11 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
     : round.kind === 'check' ? 'Let’s see what you know'
     : LESSON.get(asked.lesson)!.title;
   // The first question ever of a lesson, in a round of that lesson: the game may show how it goes before it asks.
-  const first = asked.no === 0 && round.kind !== 'check' && round.kind !== 'warm' && round.kind !== 'quick' && lessonState(data.child, asked.lesson).answers === 0;
+  // See how many: Oreo shows how to look, once, before the next question of the lesson, also in a warm-up and
+  // for a child who is past its first step. Not in the starting check, a race against the clock, or the tester's door.
+  const first = asked.act.game === 'five'
+    ? !sightOf(asked.lesson).shown && round.kind !== 'check' && round.kind !== 'quick' && round.kind !== 'try'
+    : asked.no === 0 && round.kind !== 'check' && round.kind !== 'warm' && round.kind !== 'quick' && lessonState(data.child, asked.lesson).answers === 0;
   const Game = GAMES[asked.act.game] as React.ComponentType<GameProps<GameId>> | undefined;
 
   return (

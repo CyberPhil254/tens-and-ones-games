@@ -19,4 +19,8 @@ export interface RoundApi {
   started(): void;
   /** She asked for the help picture: the question no longer earns a bone. */
   helped(): void;
+  /** How long a picture that is seen for a moment stays before it is covered, in milliseconds, in this lesson now. */
+  readonly look: number;
+  /** Oreo has shown how this lesson's picture is looked at: she does not show it again. */
+  seen(): void;
 }

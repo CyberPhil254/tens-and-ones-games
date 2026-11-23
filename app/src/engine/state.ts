@@ -24,6 +24,16 @@ export interface LessonState {
    */
   placed?: true;
   /**
+   * Oreo has shown, once, how the picture of this lesson is looked at (See how many: a full row is five).
+   * Without it the demonstration comes before her next question of the lesson, wherever that is.
+   */
+  shown?: true;
+  /**
+   * How long, in milliseconds, a picture that is seen for a moment stays before it is covered. It gets
+   * shorter as she answers right first time and longer after misses. She never sees a timer.
+   */
+  look?: number;
+  /**
    * The starting check marked it as known and a review has confirmed it. She knew it before she came here:
    * it counts for nothing in the rewards, which are for what she learns by playing.
    */

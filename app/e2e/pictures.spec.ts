@@ -204,33 +204,69 @@ test('taking away on ten frames keeps every counter that went, crossed out in it
   await expect(f.locator('.dot.gone')).toHaveCount(Number(m[2]));
 });
 
-test('See how many: the ten frame fills along the top row at steps 1 and 2, and in pairs at step 3', async ({ page }) => {
-  test.setTimeout(120_000);
-  /** Which of the ten places hold a counter: the top row, then the bottom row, left to right. */
-  const filled = () => page.locator('.fiverow .frame .cell').evaluateAll((cells) => cells.map((c) => !!c.querySelector('.dot')));
-  for (const level of [1, 2]) {
-    await open(page, `five.${level}`);
-    const frame = page.locator('.fiverow .frame');
-    await expect(frame).toHaveAttribute('data-fill', 'rows');
-    const n = Number(await frame.getAttribute('data-n'));
-    expect(await filled()).toEqual(Array.from({ length: 10 }, (_, i) => i < n)); // the top row first: five is seen
+test('See how many: every picture shows five and some more, and the hands beside it show the same two parts', async ({ page }) => {
+  test.setTimeout(180_000);
+  const parts = (sel: string) => page.locator(sel).evaluate((e) => [Number((e as HTMLElement).dataset.top), Number((e as HTMLElement).dataset.bottom)]);
+  const seen = new Set<string>();
+  for (const level of [1, 2, 3]) {
+    for (let i = 0; i < (level === 3 ? 30 : 4); i++) {
+      await open(page, `five.${level}`);
+      const row = page.getByTestId('fiverow'), picture = (await row.getAttribute('data-picture'))!;
+      seen.add(`${level} ${picture}`);
+      if (level < 3) expect(picture).toBe('frame');
+      const sel = picture === 'frame' ? '.fiverow .frame' : picture === 'hands' ? '.fiverow .flash .hands' : '.fiverow .onesrow';
+      const n = Number(await page.locator(sel).getAttribute('data-n'));
+      // Five first, then the rest: never another split.
+      expect(await parts(sel), `step ${level}, ${picture}, ${n}`).toEqual([Math.min(n, 5), Math.max(0, n - 5)]);
+      if (picture === 'frame') {
+        // The frame fills along the top row first.
+        const filled = await page.locator('.fiverow .frame .cell').evaluateAll((cells) => cells.map((c) => !!c.querySelector('.dot')));
+        expect(filled).toEqual(Array.from({ length: 10 }, (_, k) => k < n));
+      }
+      if (picture === 'row') {
+        const row = await page.locator('.fiverow .onesrow i').evaluateAll((all) => all.map((c) => c.className));
+        expect(row).toEqual(Array.from({ length: n }, (_, k) => (k < 5 ? 'dark' : 'light')));
+      }
+      // The answer: the hands come back beside the picture, with the same two parts; the praise names five and the rest.
+      await page.locator('.choice').filter({ hasText: new RegExp(`^${n}$`) }).click();
+      const hands = page.locator('.fiverow .hands').first();
+      await expect(hands).toBeVisible();
+      expect(await hands.evaluate((e) => [Number((e as HTMLElement).dataset.top), Number((e as HTMLElement).dataset.bottom)])).toEqual(await parts(sel));
+      await expect(page.getByTestId('feedback')).toHaveText(
+        n < 5 ? `Woof! ${n}. You just saw it!` : n === 5 ? 'Woof! 5. One whole hand!' : n === 10 ? 'Woof! 5 and 5 make 10. Two whole hands!' : `Woof! 5 and ${n - 5} make ${n}.`);
+    }
   }
-  // Step 3, an even number and an odd one.
-  for (const odd of [false, true]) {
-    await open(page, 'five.3', async (p) => (Number(await p.locator('.fiverow .frame').getAttribute('data-n')) % 2 === 1) === odd);
-    const frame = page.locator('.fiverow .frame');
-    await expect(frame).toHaveAttribute('data-fill', 'pairs');
+  // Step 3 mixes the three pictures.
+  expect([...seen].filter((s) => s.startsWith('3 ')).sort()).toEqual(['3 frame', '3 hands', '3 row']);
+});
+
+test('See how many: the picture is seen for a moment at every step, with one peek, and after a miss the top row is lit as one block', async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const level of [1, 2, 3]) {
+    await open(page, `five.${level}`, async (p) => (await p.getByTestId('fiverow').getAttribute('data-picture')) === 'frame' && Number(await p.locator('.fiverow .frame').getAttribute('data-n')) > 5);
+    const flash = page.getByTestId('flash'), frame = page.locator('.fiverow .frame');
+    await expect(flash).toHaveAttribute('data-ms', '2000'); // about two seconds to begin with
+    await expect(flash).not.toHaveClass(/covered/);
+    await expect(page.locator('.card.game')).not.toContainText(/second|timer/i); // she sees no timer
+    await expect(flash).toHaveClass(/covered/, { timeout: 4000 });
+    // One peek, then the button is gone.
+    await page.getByRole('button', { name: 'Peek again' }).click();
+    await expect(flash).not.toHaveClass(/covered/);
+    await expect(page.getByRole('button', { name: 'Peek again' })).toHaveCount(0);
+    await expect(flash).toHaveClass(/covered/, { timeout: 4000 });
+    await expect(frame).not.toHaveAttribute('data-lit', 'true');
+    // A miss: the frame is uncovered with the top row lit as one block, and the hint names the five first.
     const n = Number(await frame.getAttribute('data-n'));
-    await expect(frame).toHaveAttribute('aria-label', `ten frame with ${n} counters, in pairs`);
-    const f = await filled(), top = f.slice(0, 5), bottom = f.slice(5);
-    expect(f.filter(Boolean)).toHaveLength(n);
-    // The top and the bottom of each column, from the left; an odd number has one single at the end, on top.
-    expect(top).toEqual(Array.from({ length: 5 }, (_, c) => c < Math.ceil(n / 2)));
-    expect(bottom).toEqual(Array.from({ length: 5 }, (_, c) => c < Math.floor(n / 2)));
-    // A wrong answer: the hint points at the pairs and says what to do.
     await page.locator('.choice').filter({ hasNotText: new RegExp(`^${n}$`) }).first().click();
-    await expect(page.getByTestId('feedback')).toHaveText('Count the pairs in twos. Then see if one is left over.');
-    await page.locator('.choice').filter({ hasText: new RegExp(`^${n}$`) }).click();
-    await expect(page.getByTestId('feedback')).toHaveText(`Woof! ${n}. You just saw it!`);
+    await expect(flash).not.toHaveClass(/covered/);
+    await expect(frame).toHaveAttribute('data-lit', 'true');
+    const lit = await frame.evaluate((f) => { const a = getComputedStyle(f, '::after'), r = f.getBoundingClientRect(); return { h: parseFloat(a.height) / r.height, w: parseFloat(a.width) / r.width, border: parseFloat(a.borderTopWidth) }; });
+    expect(lit.w).toBeGreaterThan(0.95); // one block over the whole top row
+    expect(Math.abs(lit.h - 0.5)).toBeLessThan(0.06);
+    expect(lit.border).toBeGreaterThanOrEqual(3);
+    const said = await page.getByTestId('feedback').innerText();
+    expect(said).toBe('The top row is 5. How many more are there?');
+    expect(said).not.toMatch(/count/i); // it does not invite counting from one
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
 });

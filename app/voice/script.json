@@ -337,6 +337,27 @@
    "pack": "games"
   },
   {
+   "id": "a-full-row-is-five",
+   "text": "A full row is five.",
+   "key": "A full row is five.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "see-how-many-places-are-empty",
+   "text": "See how many places are empty.",
+   "key": "See how many places are empty.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "first-see-the-five-then-see",
+   "text": "First see the five. Then see how many more.",
+   "key": "First see the five. Then see how many more.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
    "id": "the-dark-blue-ones-are-5",
    "text": "The dark blue ones are 5. How many more are there?",
    "key": "The dark blue ones are 5. How many more are there?",

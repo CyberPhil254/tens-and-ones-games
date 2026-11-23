@@ -31,12 +31,25 @@ function Hand({ up, flip }: { up: number; flip?: boolean }) {
   );
 }
 
-/** `n` fingers up, from 0 to 10. The second hand shows when it is needed, or always with `both`. */
+/**
+ * `n` fingers up, from 0 to 10, always as five and some more: one whole hand first, like the full row of a
+ * ten frame. The second hand shows when it is needed, or always with `both`.
+ */
 export function Hands({ n, both }: { n: number; both?: boolean }) {
+  const left = Math.min(n, 5), right = Math.max(0, n - 5);
   return (
-    <div className="hands" role="img" aria-label={`${n} fingers`}>
-      <Hand up={Math.min(n, 5)} />
-      {(n > 5 || both) && <Hand up={Math.max(0, n - 5)} flip />}
+    <div className="hands" role="img" aria-label={`${n} fingers`} data-n={n} data-top={left} data-bottom={right}>
+      <Hand up={left} />
+      {(n > 5 || both) && <Hand up={right} flip />}
+    </div>
+  );
+}
+
+/** A row of `n` ones, up to ten: the first five dark, the rest light, with a gap after the fifth. Five and some more, again. */
+export function OnesRow({ n }: { n: number }) {
+  return (
+    <div className="onesrow" role="img" aria-label={`${n} ones in a row`} data-n={n} data-top={Math.min(n, 5)} data-bottom={Math.max(0, n - 5)}>
+      {Array.from({ length: n }, (_, i) => <i key={i} className={i < 5 ? 'dark' : 'light'} />)}
     </div>
   );
 }

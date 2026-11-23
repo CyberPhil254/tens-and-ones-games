@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { day, feedback, fitsTheScreen, mastered, openPath, openThings, saved, seed, watch } from './helpers';
+import { day, feedback, fitsTheScreen, mastered, openPath, openThings, saved, seed, watch, pastDemo } from './helpers';
 
 const game = (page: Page) => page.locator('.card.game');
 /** How many High Five shows, read as a screen reader would. */
 async function shown(page: Page): Promise<number> {
+  await pastDemo(page);
   const label = await page.locator('.fiverow [role=img]').last().getAttribute('aria-label');
   return Number(/(\d+) (?:fingers|ones?|counters)/.exec(label ?? '')![1]);
 }

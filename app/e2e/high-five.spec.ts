@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { answerRight, backHome, collect, day, openPath, openThings, openTogether, playToday, saved, seed } from './helpers';
+import { answerRight, backHome, collect, day, mastered, openPath, openThings, openTogether, playToday, saved, seed, pastDemo } from './helpers';
 
 /** Fails the test on any console error: a sentence without a recording is reported there too. */
 function watch(page: Page): string[] {
@@ -11,6 +11,7 @@ function watch(page: Page): string[] {
 
 /** How many are shown, read from the picture's own description, as a screen reader would. */
 async function shown(page: Page): Promise<number> {
+  await pastDemo(page);
   const label = await page.locator('.fiverow [role=img]').last().getAttribute('aria-label');
   const m = /(\d+) (?:fingers|ones?|counters)/.exec(label ?? '');
   if (!m) throw new Error(`cannot read the picture: ${label}`);
@@ -28,12 +29,15 @@ async function answer(page: Page, missFirst = false): Promise<number> {
     await wrong.click();
     await expect(wrong).toBeDisabled();
   }
-  // In pairs (the last step) there is no row of five to point at: she saw how many.
-  const pairs = (await page.locator('.fiverow .frame').last().getAttribute('data-fill')) === 'pairs';
   await choice(page, n).click();
-  await expect(page.getByTestId('feedback')).toHaveText(pairs ? `Woof! ${n}. You just saw it!` : `Woof! ${explains(n)}`);
+  await expect(page.getByTestId('feedback')).toHaveText(`Woof! ${explains(n)}`);
   return n;
 }
+/** What a wrong answer is told: the five first, then the rest. It depends on the picture and on whether there is a full five. */
+const hint = (n: number, picture: string) =>
+  picture !== 'frame' ? 'First see the five. Then see how many more.'
+  : n > 5 ? 'The top row is 5. How many more are there?'
+  : n === 5 ? 'A full row is five.' : 'A full row is five. See how many places are empty.';
 const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)$/ }).click();
 const game = (page: Page) => page.locator('.card.game');
 const tryLevel = async (page: Page, l: number) => {
@@ -82,13 +86,34 @@ test("today's games for a new child: two rounds of See how many, a step up, bone
   await expect(card.locator('.choosecard')).toHaveCount(2);
   await card.locator('[data-lesson=s1-see]').click();
 
-  // Round 1, step 1: fingers and the ten frame side by side, nothing hidden. All right first time.
+  // Round 1, step 1: Oreo has shown how to look; the ten frame is seen for a moment. All right first time.
   await expect(page.getByTestId('title')).toHaveText('See how many');
   await expect(game(page)).toHaveAttribute('data-step', '0');
+  // Before her first question Oreo shows how to look. She only watches: nothing can be tapped but "Now you", at the end.
+  await expect(page.getByTestId('prompt')).toHaveText('Watch Oreo first');
+  const demo = page.getByTestId('fivedemo'), frame = demo.locator('.frame');
+  await expect(page.locator('.choice')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Now you' })).toBeDisabled();
+  for (const [example, n] of [[0, 6], [1, 8]] as const) {
+    // An empty frame; then the whole top row at once, lit as one block: a full row is five.
+    await expect(demo).toHaveAttribute('data-example', String(example), { timeout: 10_000 });
+    await expect(demo).toHaveAttribute('data-n', '5', { timeout: 10_000 });
+    await expect(frame.locator('.dot')).toHaveCount(5);
+    await expect(frame).toHaveAttribute('data-lit', 'true');
+    await expect(page.getByTestId('feedback')).toHaveText('A full row is five.');
+    // Then the rest underneath, and the two parts and the whole are said.
+    await expect(demo).toHaveAttribute('data-n', String(n), { timeout: 10_000 });
+    await expect(frame.locator('.dot')).toHaveCount(n);
+    await expect(page.getByTestId('feedback')).toHaveText(`5 and ${n - 5} make ${n}.`);
+  }
+  await expect(page.getByRole('button', { name: 'Now you' })).toBeEnabled({ timeout: 10_000 });
+  await page.getByRole('button', { name: 'Now you' }).click();
   await expect(page.getByTestId('prompt')).toHaveText('How many?');
+  await expect(page.getByTestId('fivedemo')).toHaveCount(0); // once
   for (let i = 0; i < 6; i++) {
-    await expect(page.locator('.fiverow .hands')).toBeVisible();
+    await pastDemo(page);
     await expect(page.locator('.fiverow .frame')).toBeVisible();
+    await expect(page.locator('.fiverow .hands')).toHaveCount(0); // the fingers come back with the answer
     await expect(page.locator('.fiverow .blocks')).toHaveCount(0); // a number to ten stands on a ten frame
     await expect(page.locator('.choice')).toHaveCount(4);
     await answer(page);
@@ -112,10 +137,10 @@ test("today's games for a new child: two rounds of See how many, a step up, bone
   // Nothing is handed over in the middle of today's games.
   expect(await collect(page)).toEqual([]);
 
-  // Round 2, the last step: a ten frame filled in pairs, seen for a moment. One miss, so five bones and a paw: passed.
+  // Round 2, the last step: five and some more in different pictures, seen for a moment. One miss, so five bones and a paw: passed.
   await expect(game(page)).toHaveAttribute('data-step', '2');
   for (let i = 0; i < 6; i++) {
-    await expect(page.locator('.fiverow .frame')).toBeVisible();
+    await expect(page.locator('.fiverow .frame, .fiverow .hands, .fiverow .onesrow').first()).toBeVisible();
     await answer(page, i === 2);
     await next(page);
   }
@@ -309,13 +334,13 @@ test('every step, right and wrong: the picture, the hint', async ({ page }) => {
   // Step 1: a wrong tap gets a hint that says what to look for, and costs the bone, not the question.
   const n1 = await shown(page);
   await page.locator('.choice').filter({ hasNotText: new RegExp(`^${n1}$`) }).first().click();
-  await expect(page.getByTestId('feedback')).toHaveText('The top row is 5. How many more are there?');
+  await expect(page.getByTestId('feedback')).toHaveText(hint(n1, 'frame'));
   await expect(page.getByRole('button', { name: /^(Next|Finish)$/ })).toHaveCount(0);
   await answer(page);
   await expect(page.locator('.dots .done')).toHaveCount(1);
   await expect(page.locator('.dots .star')).toHaveCount(0);
 
-  // Step 2: the ten frame is covered after a moment; "Peek again" shows it again; it stays once answered.
+  // Step 2: the ten frame is covered after a moment; "Peek again" shows it again, once; it stays once answered.
   await tryLevel(page, 2);
   await expect(page.locator('.dots .done')).toHaveCount(0); // a fresh round
   const flash = page.getByTestId('flash');
@@ -324,6 +349,7 @@ test('every step, right and wrong: the picture, the hint', async ({ page }) => {
   await expect(flash).toHaveClass(/covered/, { timeout: 4000 });
   await page.getByRole('button', { name: 'Peek again' }).click();
   await expect(flash).not.toHaveClass(/covered/);
+  await expect(page.getByRole('button', { name: 'Peek again' })).toHaveCount(0); // one peek for a question
   await expect(flash).toHaveClass(/covered/, { timeout: 4000 });
   const n2 = await answer(page, true);
   expect(n2).toBeGreaterThanOrEqual(3);
@@ -331,13 +357,13 @@ test('every step, right and wrong: the picture, the hint', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Peek again' })).toHaveCount(0);
   await expect(page.locator('.fiverow .hands')).toBeVisible();
 
-  // Step 3: a ten frame filled in pairs, and the hint that goes with it.
+  // Step 3: five and some more in one of three pictures, and the hint that goes with it.
   await tryLevel(page, 3);
-  await expect(page.locator('.fiverow .frame')).toBeVisible();
-  await expect(page.locator('.fiverow .frame')).toHaveAttribute('data-fill', 'pairs');
+  const picture = (await page.getByTestId('fiverow').getAttribute('data-picture'))!;
+  expect(['frame', 'hands', 'row']).toContain(picture);
   const n3 = await shown(page);
   await page.locator('.choice').filter({ hasNotText: new RegExp(`^${n3}$`) }).first().click();
-  await expect(page.getByTestId('feedback')).toHaveText('Count the pairs in twos. Then see if one is left over.');
+  await expect(page.getByTestId('feedback')).toHaveText(hint(n3, picture));
   await expect(page.locator('.cheer .pup[data-pose=not-yet]')).toBeVisible();
   await answer(page);
   await expect(page.locator('.fiverow .hands')).toBeVisible(); // the fingers come back with the answer
@@ -420,4 +446,52 @@ test('sound off is remembered', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Sound off' })).toHaveAttribute('aria-pressed', 'false');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Sound off' })).toBeVisible();
+});
+
+test('a child already past step 1 sees Oreo’s demonstration once, the next time the lesson comes up, also in a warm-up', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = watch(page);
+  // See how many is mastered and due for review today: it comes back in the warm-up. She has never seen the demonstration.
+  await seed(page, { soundOff: true, lessons: { 's1-see': { ...mastered(), due: day(0) } } });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Play today’s games' }).click();
+  if (await page.getByTestId('choice').count()) await page.getByTestId('choice').locator('[data-lesson]').first().click();
+  await expect(page.getByTestId('title')).toHaveText('Warm-up: a mix of what you know');
+  let demos = 0;
+  for (let i = 0; i < 6; i++) {
+    await expect(game(page).locator('.prompt')).toBeVisible();
+    if (await page.getByTestId('fivedemo').count()) {
+      demos++;
+      expect(await game(page).getAttribute('data-lesson')).toBe('s1-see');
+    }
+    await answer(page);
+    await next(page);
+    if (await page.getByTestId('end').count()) break;
+  }
+  expect(demos).toBe(1); // once, although the lesson asked more than once
+  // It is kept: she is where she was, and Oreo does not show it again.
+  const see = (await saved(page)).child.lessons['s1-see'];
+  expect(see.shown).toBe(true);
+  expect(see.mastered).toBeTruthy();
+  expect(see.look).toBeLessThan(2000); // right first time: a little shorter next time
+  expect(see.look).toBeGreaterThanOrEqual(1000);
+  expect(errors).toEqual([]);
+});
+
+test('the time the frame is seen gets shorter with answers right first time and longer after misses, between one and two seconds', async ({ page }) => {
+  test.setTimeout(120_000);
+  await seed(page, { soundOff: true, doneOn: day(), lessons: { 's1-count': mastered(), 's1-see': { step: 2, rating: 2, answers: 20, passedOn: [day(-1)], shown: true } }, rewards: { treasures: { welcome: 'ball' }, tricks: {}, awards: {}, lastOn: day() } });
+  await page.goto('/');
+  await openPath(page);
+  await page.locator('[data-lesson=s1-see]').click();
+  const ms = async () => Number(await page.getByTestId('flash').getAttribute('data-ms'));
+  const seen: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    await expect(page.getByTestId('fivedemo')).toHaveCount(0); // she has seen it
+    seen.push(await ms());
+    await answer(page, i === 3); // one miss, at the fourth
+    await next(page);
+  }
+  expect(seen).toEqual([2000, 1850, 1700, 1550, 1850, 1700]);
+  expect((await saved(page)).child.lessons['s1-see'].look).toBe(1550);
 });

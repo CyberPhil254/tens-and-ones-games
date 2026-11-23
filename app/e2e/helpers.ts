@@ -185,11 +185,16 @@ export const question = (page: Page) => page.evaluate(() => {
  * Knows the kinds of question the first lessons and the Stage 1 starting check ask: counting, a number
  * to type, a choice of numbers, shapes or coins. Throws for anything else, so a test never passes by luck.
  */
+/** Where Oreo shows something first, waits until she has finished and taps "Now you". */
+export async function pastDemo(page: Page): Promise<void> {
+  await expect(page.locator('.card.game')).toBeVisible();
+  const demo = page.getByRole('button', { name: 'Now you' });
+  if (await demo.count()) { await expect(demo).toBeEnabled({ timeout: 25_000 }); await demo.click(); }
+}
 export async function answerRight(page: Page): Promise<void> {
   const card = page.locator('.card.game[data-lesson]');
   await expect(card).toBeVisible();
-  const demo = page.getByRole('button', { name: 'Now you' });
-  if (await demo.count()) { await expect(demo).toBeEnabled({ timeout: 12_000 }); await demo.click(); }
+  await pastDemo(page);
   // The question is on the screen and not yet answered: nothing is said under it.
   await expect(card.locator('.prompt')).toBeVisible();
   await expect(feedback(page)).toHaveText('');

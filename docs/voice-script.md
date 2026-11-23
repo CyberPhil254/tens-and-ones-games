@@ -4,7 +4,7 @@ Everything the app can say, written from `app/voice/script.json`. Do not edit th
 
 ## Pack: games
 
-112 clips.
+115 clips.
 
 Whole sentences:
 
@@ -56,6 +56,9 @@ Whole sentences:
 - Ten on: go one row down. The ones stay the same.
 - The top row is 5. How many more are there?
 - Count the pairs in twos. Then see if one is left over.
+- A full row is five.
+- See how many places are empty.
+- First see the five. Then see how many more.
 - The dark blue ones are 5. How many more are there?
 - That is not enough yet. Add some more.
 - That is too many. Tap Start again and build it once more.

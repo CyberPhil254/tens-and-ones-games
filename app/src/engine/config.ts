@@ -21,4 +21,9 @@ export const CONFIG = {
   slowMs: 15_000,
   /** Guessing: this many wrong taps in a row, each faster than this, and the answers pause for this long. */
   guess: { taps: 3, fasterThanMs: 1200, pauseMs: 3000 },
+  /**
+   * A picture seen for a moment (See how many): it stays this long at first, a little shorter after every
+   * answer right first time, down to `min`, and longer again after a miss, up to `max`. In milliseconds.
+   */
+  look: { start: 2000, min: 1000, max: 2000, quicker: 150, slower: 300 },
 } as const;
