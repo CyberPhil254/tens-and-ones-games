@@ -19,10 +19,10 @@ Philipp Straub, a private person in Nairobi, runs the app and decides what is st
 | Data leaves Kenya only with consent and safeguards (sections 48, 49; General Regulations 46) | A separate tick for storage in Germany and the email service in the United States. Safeguards: the EU's data protection law applies to the server; Supabase's data processing agreement | Wording below; Philipp accepts Supabase's agreement in its dashboard |
 | Security (section 41) | Encrypted connections, row-level security tested with two accounts, no secret key in the app | Done |
 | Tell the Data Commissioner within 72 hours, and the families, if data is exposed (section 43) | Promise in the privacy page; Philipp acts on it | Wording below |
-| Register with the Data Commissioner (section 18; Registration Regulations) | Small controllers are exempt, except in listed fields. Education is one of the listed fields, so the exemption does not apply. An online form at odpc.go.ke and a fee (lowest band) | **Philipp, before inviting families outside his own** |
+| Register with the Data Commissioner (section 18; Registration Regulations) | Small controllers are exempt, except in listed fields. Education is one of the listed fields, so the exemption does not apply. An online form at odpc.go.ke and a fee (lowest band) | **Not done, by Philipp's decision of 23 November 2026:** the trial is a non-commercial hobby project for family and friends. To be looked at again before it goes beyond people he knows personally, before any school is involved, and before any payment |
 | Think through the risks first when children's data is processed (section 31) | The assessment at the end of this file | Done |
 
-Own family only is a household matter and outside the Act (section 51). Everything above applies from the first invited family.
+Processing by a private person for purely personal or household purposes is outside the Act (section 51). Own family is clearly that; a trial among friends is at its edge. Everything else in the list is done regardless, so that nothing has to be rebuilt when the app grows.
 
 ## The consent screen (replaces the current one; consent version 2026-11-24)
 
