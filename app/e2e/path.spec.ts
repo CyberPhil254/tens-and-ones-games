@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { collect, day, fitsTheScreen, mastered, saved, seed, watch } from './helpers';
+import { backHome, collect, day, fitsTheScreen, mastered, openPath, openThings, saved, seed, watch } from './helpers';
 
 const garden = (page: Page) => page.getByTestId('garden');
 const stone = (page: Page, id: string) => garden(page).locator(`.stone[data-lesson=${id}]`);
@@ -11,6 +11,7 @@ const passed = (steps: number) => ({ step: steps - 1, rating: 2, answers: 20, pa
 test('day one is a path, not a field: two stones are open, the next one is unmistakable, the rest are locked', async ({ page }) => {
   await seed(page, { soundOff: true });
   await page.goto('/');
+  await openPath(page);
   const all = await statuses(page);
   expect(Object.keys(all)).toHaveLength(41);
   expect(Object.entries(all).filter(([, s]) => s === 'open').map(([id]) => id)).toEqual(['s1-count', 's1-see']);
@@ -42,14 +43,15 @@ test('tapping a locked stone opens nothing: Oreo points at the stone that opens 
   const errors = watch(page);
   await seed(page);
   await page.goto('/');
+  await openPath(page);
   await expect(page.getByTestId('pointsay')).toHaveCount(0);
   const far = stone(page, 's2-money'); // far down the path, with the next stone well out of view
   await far.scrollIntoViewIfNeeded();
   await expect(stone(page, 's1-count')).not.toBeInViewport();
   await far.click();
-  // Still the home screen: no lesson has started.
+  // Still the path: no lesson has started.
   await expect(page.locator('.card.game')).toHaveCount(0);
-  await expect(page.getByTestId('today-text')).toBeVisible();
+  await expect(garden(page)).toBeVisible();
   // Oreo, on the next stone, points; the words stand beside her; and the stone has come into view.
   const next = stone(page, 's1-count');
   await expect(next.locator('.herepup')).toHaveAttribute('data-pose', 'pointing');
@@ -68,6 +70,9 @@ test('tapping a locked stone opens nothing: Oreo points at the stone that opens 
 test('passed stones show how far each has come: steps done, then a paw when mastered', async ({ page }) => {
   await seed(page, { soundOff: true, lessons: { 's1-count': mastered(), 's1-see': passed(3), 's1-zero': { step: 1, rating: 1, answers: 8, passedOn: [] } } });
   await page.goto('/');
+  // Today's games bring the passed lesson back first, to be mastered.
+  await expect(page.getByTestId('today-text')).toContainText('See how many');
+  await openPath(page);
   // Mastered: a paw (and its treasure). Passed once: every step filled. On the way: the steps done so far.
   await expect(stone(page, 's1-count')).toHaveAttribute('data-status', 'mastered');
   await expect(stone(page, 's1-count').locator('.mark .ic.paw')).toHaveCount(1);
@@ -84,8 +89,6 @@ test('passed stones show how far each has come: steps done, then a paw when mast
   // The alternative beside the next stone, and nothing else, is open too.
   const all = await statuses(page);
   expect(Object.entries(all).filter(([, s]) => s === 'open').map(([id]) => id)).toEqual(['s1-zero', 's1-estimate']);
-  // Today's games bring the passed lesson back first, to be mastered.
-  await expect(page.getByTestId('today-text')).toContainText('See how many');
 });
 
 test('free play after today’s games is only for stones she has passed, never for what is still ahead', async ({ page }) => {
@@ -93,14 +96,18 @@ test('free play after today’s games is only for stones she has passed, never f
   // Before today's games: nothing on the path can be played.
   await seed(page, { soundOff: true, lessons });
   await page.goto('/');
-  await expect(page.getByTestId('free-note')).toHaveText('Free play opens when today’s games are done.');
+  // Home does not offer the path yet: one thing to do.
+  await expect(page.getByRole('button', { name: 'The path', exact: true })).toHaveCount(0);
+  await openPath(page);
   for (const id of ['s1-count', 's1-see', 's1-zero', 's1-estimate']) await expect(stone(page, id)).toBeDisabled();
 
   // After them.
   await page.evaluate((d) => { const k = 'tens-and-ones.profile.child-test'; const p = JSON.parse(localStorage.getItem(k)!); p.child.doneOn = d; localStorage.setItem(k, JSON.stringify(p)); }, day());
+  await page.goto('/');
   await page.reload();
   await collect(page); // today's games finished for the first time: the welcome treasure
-  await expect(page.getByTestId('free-note')).toHaveText('Tap a stone you have passed to play it again.');
+  await page.getByRole('button', { name: 'The path', exact: true }).click(); // now home offers it
+  await garden(page).locator('details').evaluateAll((all) => all.forEach((d) => { (d as HTMLDetailsElement).open = true; }));
   await expect(stone(page, 's1-count')).toBeEnabled(); // mastered
   await expect(stone(page, 's1-see')).toBeEnabled(); // passed once
   await expect(stone(page, 's1-zero')).toBeDisabled(); // the next stone: ahead
@@ -127,6 +134,11 @@ test('a Stage 2 child starts in Stage 2: she sees the Stage 2 path, and Stage 1 
   await expect(page.getByTestId('startcheck')).toContainText('24 questions for Amani.');
   await page.getByTestId('startcheck').getByRole('button', { name: /skip/ }).click();
   await expect(page.getByTestId('today-text')).toHaveText('A warm-up, then Pack in tens. About ten minutes.'); // her Stage 1 lessons are known, so there is a warm-up from the first day
+  await openPath(page, false);
+  // Only the part she is in stands open: its stones can be seen, and no other.
+  const seen = await garden(page).locator('.stone').evaluateAll((all) => all.filter((e) => e.checkVisibility()).map((e) => e.getAttribute('data-lesson')!));
+  expect(seen).toEqual(['s2-count', 's2-place', 's2-names', 's2-regroup']);
+  await garden(page).locator(':scope > details.plot').evaluateAll((all) => all.forEach((d) => { (d as HTMLDetailsElement).open = true; }));
 
   // The path she sees is Stage 2 (and the stretch lessons after it): no Stage 1 stone stands on it.
   const visible = await garden(page).locator('.stone').evaluateAll((all) => all.filter((e) => e.checkVisibility({ contentVisibilityAuto: true })).map((e) => e.getAttribute('data-lesson')!));
@@ -139,10 +151,14 @@ test('a Stage 2 child starts in Stage 2: she sees the Stage 2 path, and Stage 1 
 
   // Stage 1 is one banner, folded. A parent can open it: every Stage 1 lesson is there, known, to be checked in a warm-up.
   const year1 = page.getByTestId('year1');
-  await expect(year1.locator('summary')).toHaveText('Year 1: known');
+  await expect(year1.locator(':scope > summary')).toHaveText('Year 1: known');
   await expect(year1).not.toHaveAttribute('open', '');
   await expect(stone(page, 's1-count')).toBeHidden();
-  await year1.locator('summary').click();
+  await year1.locator(':scope > summary').click();
+  // Inside, its parts are one line each, like every part she is not in.
+  await expect(year1.locator('details.plot > summary').first()).toHaveText('Counting: 4 stones');
+  await expect(stone(page, 's1-count')).toBeHidden();
+  await year1.locator('details.plot').evaluateAll((all) => all.forEach((d) => { (d as HTMLDetailsElement).open = true; }));
   await expect(year1.locator('.stone')).toHaveCount(18);
   await expect(year1.locator('.stone[data-status=known]')).toHaveCount(18);
   await expect(stone(page, 's1-add')).toBeVisible();
@@ -161,6 +177,7 @@ test('a gap is a quick step back: that one lesson stands on her path directly be
   await page.goto('/');
   // She still starts in Stage 2.
   await expect(page.getByTestId('today-text')).toHaveText('A warm-up, then Pack in tens. About ten minutes.'); // her Stage 1 lessons are known, so there is a warm-up from the first day
+  await openPath(page);
   await expect(stone(page, 's2-count')).toHaveAttribute('data-next', 'true');
   // The step back is on the Stage 2 path, in the part of the garden of the lesson that needs it, directly before it.
   const back = stone(page, 's1-calc20');
@@ -182,13 +199,14 @@ test('when the path gets there the step back is the next stone, at the step that
   await seed(page, { stage: 2, soundOff: true, lessons: { ...Object.fromEntries(before.map((id) => [id, mastered()])), 's1-calc20': { step: 1, from: 1, rating: 0, answers: 0, passedOn: [], back: true } } });
   await page.goto('/');
   await collect(page);
+  await expect(page.getByTestId('today-text')).toContainText('Sums to 20');
+  await openPath(page);
   const back = stone(page, 's1-calc20');
   await expect(back).toHaveAttribute('data-next', 'true');
   await expect(back).toContainText('A quick step back');
   await expect(back).toContainText('Next. Step 2 of 4.'); // not step one
   await expect(back).toHaveAttribute('data-steps', '1/4');
   await expect(stone(page, 's2-calc')).toHaveAttribute('data-status', 'locked');
-  await expect(page.getByTestId('today-text')).toContainText('Sums to 20');
 });
 
 test('an existing Stage 2 profile that one wrong answer had sent back to Stage 1 is placed again, and keeps what she earned by playing', async ({ page }) => {
@@ -198,19 +216,21 @@ test('an existing Stage 2 profile that one wrong answer had sent back to Stage 1
   await page.goto('/');
   const before = await saved(page);
   await expect(page.getByTestId('store')).toHaveAttribute('aria-label', '34 bones');
-  // She starts in Stage 2 now.
-  await expect(stone(page, 's2-count')).toHaveAttribute('data-next', 'true');
   await expect(page.getByTestId('today-text')).toContainText('Pack in tens');
+  // Her treasures are still hers.
+  await openThings(page);
+  expect(await page.getByTestId('things-treasures').locator('.thing:not(.not)').count()).toBeGreaterThan(0);
+  await backHome(page);
+  // She starts in Stage 2 now.
+  await openPath(page);
+  await expect(stone(page, 's2-count')).toHaveAttribute('data-next', 'true');
   // The lesson she is in the middle of keeps its step; it is a quick step back before "See how many, new patterns", which needs it.
   await expect(stone(page, 's1-see')).toHaveAttribute('data-back', 'true');
   const inPlot = await garden(page).locator('[data-unit=s2-u2] .stone').evaluateAll((all) => all.map((e) => e.getAttribute('data-lesson')));
   expect(inPlot.slice(0, 2)).toEqual(['s1-see', 's2-see']);
   // What she mastered by playing is still mastered, with its paw, in the Year 1 banner; her treasures are still hers.
-  await page.getByTestId('year1').locator('summary').click();
   await expect(stone(page, 's1-count')).toHaveAttribute('data-status', 'mastered');
   await expect(stone(page, 's1-count').locator('.mark .ic.paw')).toHaveCount(1);
-  const things = page.getByTestId('things-treasures').locator('.thing:not(.not)');
-  expect(await things.count()).toBeGreaterThan(0);
   // On the device nothing she earned has changed (nothing is even written until she plays).
   expect(await saved(page)).toEqual(before);
 });
@@ -218,6 +238,7 @@ test('an existing Stage 2 profile that one wrong answer had sent back to Stage 1
 test('a lesson begun under the earlier rules, further on than the path has got, waits there with its step kept', async ({ page }) => {
   await seed(page, { soundOff: true, lessons: { 's1-add': { step: 2, rating: 2, answers: 30, passedOn: [] } } });
   await page.goto('/');
+  await openPath(page);
   await expect(stone(page, 's1-add')).toHaveAttribute('data-status', 'locked');
   expect(count(await statuses(page), 'open')).toBe(2);
   expect((await saved(page)).child.lessons['s1-add'].step).toBe(2); // nothing is taken away; it is there when she gets to it

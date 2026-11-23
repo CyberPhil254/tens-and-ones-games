@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { day, feedback, fitsTheScreen, mastered, saved, seed, watch } from './helpers';
+import { day, feedback, fitsTheScreen, mastered, openPath, openThings, saved, seed, watch } from './helpers';
 
 const game = (page: Page) => page.locator('.card.game');
 /** How many High Five shows, read as a screen reader would. */
@@ -96,10 +96,12 @@ test('the path is a garden: a stone per lesson, a part of the garden per unit, a
   const errors = watch(page);
   await seed(page, { lessons: { 's1-see': mastered(), 's1-ten': { step: 1, rating: 1, answers: 12 } }, soundOff: true });
   await page.goto('/');
+  const todayIs = await page.getByTestId('today-text').innerText();
+  await openPath(page);
   const garden = page.getByTestId('garden');
   await expect(garden.locator('.plot')).toHaveCount(14);
   await expect(garden.locator('.stone')).toHaveCount(41);
-  await expect(garden.locator('.plot').first().locator('.post')).toHaveText('Stage 1: Counting');
+  await expect(garden.locator('.plot').first().locator('.post')).toHaveText('Counting: 4 stones');
 
   const see = garden.locator('[data-lesson=s1-see]');
   await expect(see).toHaveAttribute('data-status', 'mastered');
@@ -110,7 +112,7 @@ test('the path is a garden: a stone per lesson, a part of the garden per unit, a
   const here = garden.locator('.stone', { has: page.locator('.herepup') });
   await expect(here).toHaveAttribute('data-status', 'open');
   await expect(here).toHaveAttribute('data-next', 'true');
-  await expect(page.getByTestId('today-text')).toContainText((await here.locator('strong').innerText()).trim()); // the lesson today's games name
+  expect(todayIs).toContain((await here.locator('strong').innerText()).trim()); // the lesson today's games name
   // A lesson begun under the earlier rules, further on than the path has got, waits behind its padlock.
   await expect(garden.locator('[data-lesson=s1-ten]')).toContainText('Further along the path.');
   await expect(garden.locator('[data-lesson=s2-place]')).toContainText('Further along the path.');
@@ -146,6 +148,7 @@ test('lessons mastered: Oreo learns a trick, it is named, and it stays among her
   await reward.getByRole('button', { name: 'Next' }).click();
   // Home, with the trick among Oreo's things; tapping it shows it. Nothing more today.
   await expect(reward).toHaveCount(0);
+  await openThings(page);
   const tricks = page.getByTestId('things-tricks');
   await expect(tricks.locator('button.trickbtn')).toHaveCount(1);
   await expect(page.getByTestId('line-trick')).toContainText('Master 6 more lessons and Oreo learns to beg.');
@@ -153,6 +156,7 @@ test('lessons mastered: Oreo learns a trick, it is named, and it stays among her
   await expect(page.getByTestId('trickshow').locator('.oreoanim')).toBeVisible();
   await page.reload();
   await expect(reward).toHaveCount(0);
+  await openThings(page);
   await expect(tricks.locator('button.trickbtn')).toHaveCount(1);
   expect((await saved(page)).rewards.tricks).toEqual({ k1: 'high-five' });
   expect(errors).toEqual([]);

@@ -4,7 +4,7 @@ import { AccountPanel } from './account/AccountPanel';
 import { Privacy } from './account/Privacy';
 import { today, useData } from './app/useData';
 import { newProfile, type ProfileData } from './data/profile';
-import { checkLessons, finishToday, skipCheck } from './engine/apply';
+import { checkLessons, doneToday, finishToday, skipCheck } from './engine/apply';
 import { CONFIG } from './engine/config';
 import { UNITS, type Activity, type Lesson } from './engine/curriculum';
 import { earnedKey, give, nextEarned } from './engine/rewards';
@@ -13,16 +13,17 @@ import { choiceToday, nextPart, type Choice, type Part } from './engine/today';
 import { ALL_GAMES, LEVELS_OF, type GameId } from './maths/questions';
 import { Approach } from './parents/Approach';
 import { Gate, Parents } from './parents/Parents';
-import { Why } from './parents/Why';
 import { Pieces } from './Pieces';
-import { Home } from './play/Home';
+import { Garden } from './play/Garden';
+import { Home, Together } from './play/Home';
 import { Play, type Round } from './play/Play';
 import { QUICK_FROM, QUICK_N } from './play/quick';
 import { Race } from './play/Race';
-import { Reward } from './play/Reward';
+import { Reward, Things } from './play/Reward';
 import { AddChild, WhoIsPlaying } from './play/Setup';
 import { ChoiceCard, StartCheck } from './play/Cards';
 import './play/app.css';
+import './play/kid.css';
 
 /** Today's games so far: the parts finished, and what she chose on the choice card. */
 interface Today {
@@ -37,16 +38,18 @@ type Screen =
   | { at: 'home' }
   | { at: 'add' }
   | { at: 'race' }
+  /** The child's other screens: the path, Oreo's things, and playing together. */
+  | { at: 'path' }
+  | { at: 'things' }
+  | { at: 'together' }
   /** The parents' area: first its check, then the area, and the page about the approach. */
   | { at: 'gate'; to?: 'account' }
   /** The parent's account by itself: after the emailed link, or to sign in on a device with no child yet. */
   | { at: 'account' }
   | { at: 'privacy'; back: 'parents' | 'account' }
   | { at: 'parents' }
-  /** The page about the approach; `from` is the lesson note it was opened from, when it was not the parents' area. */
-  | { at: 'approach'; from?: Lesson }
-  /** One lesson's note for parents, opened from the garden without the check. */
-  | { at: 'why'; lesson: Lesson }
+  /** The page about the approach, from the parents' area. */
+  | { at: 'approach' }
   | { at: 'choose'; choice: Choice; today: Today }
   /** A reward is being given in the middle of today's games; they go on afterwards. */
   | { at: 'reward'; today: Today }
@@ -82,11 +85,11 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0); // every screen starts at its top
   }, [screen]);
-  // Question screens are plain; the squared paper is for the home screen and the grown-ups' pages.
-  const asking = screen.at === 'play' || screen.at === 'choose' || screen.at === 'reward' || screen.at === 'race' || /^#try=/.test(hash);
+  // The child's screens wear the colours of the garden; the grown-ups' pages are plain.
+  const grown = screen.at === 'gate' || screen.at === 'parents' || screen.at === 'approach' || screen.at === 'account' || screen.at === 'privacy' || hash === '#privacy' || hash === '#pieces';
   useEffect(() => {
-    document.body.classList.toggle('plain', asking);
-  }, [asking]);
+    document.body.classList.toggle('kid', !grown);
+  }, [grown]);
 
   const home = useCallback(() => setScreen({ at: 'home' }), []);
   // What is saved was changed in another window (a child was started again there, say): whatever this
@@ -155,14 +158,7 @@ export function App() {
 
   const day = today();
   if (screen.at === 'gate') return <main><Gate onOpen={() => setScreen({ at: 'parents' })} onHome={home} /></main>;
-  if (screen.at === 'approach') {
-    const from = screen.from;
-    return <main><Approach onBack={() => setScreen(from ? { at: 'why', lesson: from } : { at: 'parents' })} /></main>;
-  }
-  if (screen.at === 'why') {
-    const lesson = screen.lesson;
-    return <main><Why lesson={lesson} onBack={home} onApproach={() => setScreen({ at: 'approach', from: lesson })} /></main>;
-  }
+  if (screen.at === 'approach') return <main><Approach onBack={() => setScreen({ at: 'parents' })} /></main>;
   if (screen.at === 'parents') {
     return (
       <main>
@@ -257,10 +253,16 @@ export function App() {
           }}
           onAgain={() => setScreen({ ...screen, run })}
         />
+      ) : screen.at === 'path' || hash === '#path' ? (
+        <Garden data={child} today={day} open={doneToday(child, day)} soundOff={data.settings.soundOff} onLesson={freePlay} onHome={() => { if (hash === '#path') window.location.hash = ''; home(); }} />
+      ) : screen.at === 'things' ? (
+        <Things data={child} soundOff={data.settings.soundOff} today={day} onHome={home} />
+      ) : screen.at === 'together' ? (
+        <Together data={child} onRace={() => setScreen({ at: 'race' })} onQuick={quick} onHome={home} />
       ) : (
         <Home
           data={child} settings={data.settings} today={day} shared={data.profiles.length > 1}
-          onSettings={data.saveSettings} onToday={startToday} onLesson={freePlay} onWhy={(l) => setScreen({ at: 'why', lesson: l })} onRace={() => setScreen({ at: 'race' })} onQuick={quick}
+          onSettings={data.saveSettings} onToday={startToday} onPath={() => setScreen({ at: 'path' })} onThings={() => setScreen({ at: 'things' })} onTogether={() => setScreen({ at: 'together' })}
           onSwitch={() => data.choose(null)} onParents={() => setScreen({ at: 'gate' })}
         />
       )}

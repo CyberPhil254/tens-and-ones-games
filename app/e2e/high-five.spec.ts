@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { answerRight, day, playToday, saved, seed, collect } from './helpers';
+import { answerRight, backHome, collect, day, openPath, openThings, openTogether, playToday, saved, seed } from './helpers';
 
 /** Fails the test on any console error: a sentence without a recording is reported there too. */
 function watch(page: Page): string[] {
@@ -67,11 +67,10 @@ test("today's games for a new child: two rounds of See how many, a step up, bone
   await seed(page);
   await page.goto('/');
   await expect(page.getByTestId('today-text')).toHaveText('Two rounds of Count to 20. About ten minutes.');
-  await expect(page.locator('.toppup')).toHaveAttribute('data-pose', 'hello');
-  // Free play is closed until today's games are done.
-  await expect(page.getByTestId('free-note')).toBeVisible();
-  await expect(page.locator('[data-lesson=s1-see]')).toBeDisabled();
-  await expect(page.getByRole('button', { name: /Race to 100/ })).toBeDisabled();
+  await expect(page.locator('.bigpup')).toHaveAttribute('data-pose', 'hello');
+  // Until today's games are done there is one thing to do: the path and playing together are not offered yet.
+  await expect(page.getByRole('button', { name: 'The path', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Play together' })).toHaveCount(0);
   await expect(page.getByTestId('machine')).toHaveCount(0);
   await page.getByRole('button', { name: 'Play today’s games' }).click();
   // Two lessons are open, so she chooses which one today. Both are things the app wants.
@@ -128,7 +127,11 @@ test("today's games for a new child: two rounds of See how many, a step up, bone
   const home = async () => {
     await expect(page.getByTestId('today-text')).toHaveText('Today’s games are done. Well done! See you tomorrow.');
     await expect(page.getByTestId('store')).toHaveAttribute('aria-label', '11 bones');
+    await expect(page.locator('.bigpup')).toHaveAttribute('data-pose', 'sleeping');
+    await openThings(page);
     await expect(page.locator('.storecap')).toHaveText('1 box of ten and 1 bone. That is 11 bones!');
+    await backHome(page);
+    await openPath(page);
     await expect(page.locator('[data-lesson=s1-see]')).toContainText('Last step done today. Once more on another day.');
     await expect(page.locator('[data-lesson=s1-see]')).toBeEnabled();
     // The path has not moved past the other lesson she could have chosen: it is the next stone, and all further on is locked.
@@ -138,8 +141,10 @@ test("today's games for a new child: two rounds of See how many, a step up, bone
     await expect(page.locator('[data-lesson=s2-place]')).toContainText('Further along the path.');
     await expect(page.locator('[data-status=open]')).toHaveCount(1);
     await expect(page.locator('[data-status=coming]')).toHaveCount(0); // every lesson is built
-    await expect(page.getByTestId('free-note')).toHaveText('Tap a stone you have passed to play it again.');
+    await backHome(page);
+    await openTogether(page);
     await expect(page.getByTestId('machine')).toBeVisible();
+    await backHome(page);
   };
   await home();
   await page.reload();
@@ -208,9 +213,12 @@ test('the last step passed today, and again on another day: the lesson is master
   await expect(page.getByTestId('today-text')).toBeVisible();
   expect((await saved(page)).rewards.treasures).toEqual({ ...before, t1: offered[1] });
   expect((await saved(page)).rewards.lastOn).toBe(day());
-  // Home: the stone has its paw, and the treasure is among Oreo's things.
-  await expect(page.locator('.stone[data-lesson=s1-see] .mark .ic.paw')).toHaveCount(1);
+  // The treasure is among Oreo's things, and the stone has its paw.
+  await openThings(page);
   await expect(page.getByTestId('things-treasures').locator(`[data-treasure=${offered[1]}]`)).toHaveAttribute('data-count', '1');
+  await backHome(page);
+  await openPath(page);
+  await expect(page.locator('.stone[data-lesson=s1-see] .mark .ic.paw')).toHaveCount(1);
 });
 
 test('leaving a round early counts for nothing', async ({ page }) => {
@@ -250,6 +258,7 @@ test('free play after today’s games: a lesson at her step, and it changes neit
   // Free play is for a lesson she has passed at least once; this one she passed yesterday and is at its second step.
   await seed(page, { lessons: { 's1-see': { step: 1, rating: 1, answers: 12, passedOn: [day(-1)] } }, doneOn: day(), soundOff: true });
   await page.goto('/');
+  await openPath(page);
   await page.locator('[data-lesson=s1-see]').click();
   await expect(game(page)).toHaveAttribute('data-step', '1');
   for (let i = 0; i < 6; i++) {
@@ -350,7 +359,8 @@ test('without the voice pack the game is silent, playable, and offers to try aga
 test('Oreo listens while the question is read, then thinks, and reacts only to answers', async ({ page }) => {
   await seed(page, { doneOn: day(), lessons: { 's1-see': { step: 0, rating: 1, answers: 12, passedOn: [day(-1)] } } }); // a lesson she has passed, so it is open for free play
   await page.goto('/');
-  await expect(page.locator('.toppup')).toHaveAttribute('data-pose', 'sleeping'); // today's games are done
+  await expect(page.locator('.bigpup')).toHaveAttribute('data-pose', 'sleeping'); // today's games are done
+  await openPath(page);
   await page.locator('[data-lesson=s1-see]').click();
   const oreo = page.locator('.cheer .pup');
 
@@ -385,6 +395,7 @@ test('with the sound off Oreo goes straight to thinking', async ({ page }) => {
   await seed(page, { doneOn: day(), lessons: { 's1-see': { step: 0, rating: 1, answers: 12, passedOn: [day(-1)] } } }); // a lesson she has passed, so it is open for free play
   await page.goto('/');
   await page.getByRole('button', { name: 'Sound on' }).click();
+  await openPath(page);
   await page.locator('[data-lesson=s1-see]').click();
   await expect(page.locator('.cheer .pup')).toHaveAttribute('data-pose', 'thinking');
 });

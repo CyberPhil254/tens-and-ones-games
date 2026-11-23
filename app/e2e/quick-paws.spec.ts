@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { day, feedback, fitsTheScreen, mastered, seed, watch } from './helpers';
+import { day, feedback, fitsTheScreen, mastered, openTogether, seed, watch } from './helpers';
 
 const W1 = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const W10 = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
@@ -25,6 +25,7 @@ const ready = { 's1-see': mastered(), 's1-ten': mastered(), 's2-calc': mastered(
 test('Quick Paws is closed until its two lessons are mastered, and until today’s games are done', async ({ page }) => {
   await seed(page, { doneOn: day() });
   await page.goto('/');
+  await openTogether(page);
   const station = page.getByRole('button', { name: /Quick Paws/ });
   await expect(station).toBeDisabled();
   await expect(station).toContainText('Opens when Friends of ten and Tens and ones sums are mastered.');
@@ -34,6 +35,7 @@ test('Quick Paws: ten fast questions, no clock on screen, the time only at the e
   const errors = watch(page);
   await seed(page, { lessons: ready, doneOn: day(), soundOff: true });
   await page.goto('/');
+  await openTogether(page);
   await page.getByRole('button', { name: /Quick Paws/ }).click();
   await expect(page.locator('.gtitle')).toHaveText('Quick Paws');
   await expect(page.locator('.dots > span')).toHaveCount(10);
@@ -62,6 +64,7 @@ test('Quick Paws: ten fast questions, no clock on screen, the time only at the e
   await fitsTheScreen(page);
   const secs = Number((await end.getByTestId('time').innerText()).split(' ')[0]);
   await end.getByRole('button', { name: 'Home' }).click();
+  await openTogether(page);
   await expect(page.getByRole('button', { name: /Quick Paws/ })).toContainText(`Best: ${secs} s`);
   expect(errors).toEqual([]);
 });
@@ -69,6 +72,7 @@ test('Quick Paws: ten fast questions, no clock on screen, the time only at the e
 test('Quick Paws: a slower run keeps the old best, and too many misses is not a best at all', async ({ page }) => {
   await seed(page, { lessons: ready, doneOn: day(), best: 1, soundOff: true });
   await page.goto('/');
+  await openTogether(page);
   await page.getByRole('button', { name: /Quick Paws/ }).click();
   for (let i = 0; i < 10; i++) {
     await expect(page.locator('.dots .star, .dots .done')).toHaveCount(i);

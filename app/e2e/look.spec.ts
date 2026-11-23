@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { day, seed } from './helpers';
+import { backHome, day, openPath, openThings, openTogether, seed } from './helpers';
 
 const LEVELS: Record<string, number> = { sums: 12, plus: 3, bonds: 4, teens: 3, regroup: 2, hear: 3, dots: 2, more: 8, skip: 9, groups: 5, share: 3, parts: 7, money: 5, count: 7, five: 3, pack: 3, look: 3, names: 3, walk: 3, friends: 3, jump: 4, fill: 4, take: 4, mystery: 3, story: 3 };
 const RED = 'rgb(229, 72, 77)', BLUE = 'rgb(43, 109, 232)';
@@ -41,14 +41,27 @@ test('red and blue mean tens and ones and nothing else', async ({ page }) => {
         .map((b) => `${getComputedStyle(b).backgroundColor === red ? 'red' : 'blue'}: ${b.textContent}`), [RED, BLUE]);
     for (const c of coloured) expect(c).toMatch(/^red: .*(ten|10)|^blue: .*(one|1)$/i);
   }
-  // The home screen: the title and the bone count use them for tens and ones; no button does, except the number machine's.
-  await page.goto('/');
-  await expect(page.getByTestId('garden')).toBeVisible();
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).not.toBe('none'); // the squared paper is for home
-  const home = await page.evaluate(([red, blue]) =>
+  // The child's other screens: no squared paper, and no red or blue button, except the number machine's where two play together.
+  const coloured = () => page.evaluate(([red, blue]) =>
     [...document.querySelectorAll('button, .no')]
       .filter((b) => (b as HTMLElement).offsetParent && [red, blue].includes(getComputedStyle(b).backgroundColor))
       .map((b) => b.getAttribute('aria-label') ?? b.textContent), [RED, BLUE]);
+  const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundImage);
+  await page.goto('/');
+  await expect(page.getByTestId('home')).toBeVisible();
+  expect(await paper()).toBe('none');
+  expect(await coloured()).toEqual([]);
+  await openThings(page);
+  expect(await paper()).toBe('none');
+  expect(await coloured()).toEqual([]);
+  await backHome(page);
+  await openPath(page);
+  expect(await paper()).toBe('none');
+  expect(await coloured()).toEqual([]);
+  await backHome(page);
+  await openTogether(page);
+  expect(await paper()).toBe('none');
+  const home = await coloured();
   expect(home.sort()).toEqual(['add one', 'add ten', 'take away one', 'take away ten']);
 });
 

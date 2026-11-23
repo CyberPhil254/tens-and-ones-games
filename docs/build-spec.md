@@ -152,7 +152,8 @@ On first run the parent picks the stage, and **that stage is where new learning 
 
 ## 4. The game around it
 
-- **The path** is a garden walk: one stepping stone per lesson, one part of the garden per unit, built in code from `art/props/` so stones can change as lessons are mastered. It is a path, not a field of open stones:
+- **Home is one screen** (redesign of 2026-11-24): the garden scene edge to edge, Oreo large in the middle, one button "Play today's games", the row of paws with the next reward, her picture and name small at the top, sound and "For grown-ups" as corner controls. Nothing else. When today's games are done the same screen offers the path and playing together.
+- **The path** is its own screen, reached from home. It is a garden walk: one stepping stone per lesson, one part per unit, built in code from `art/props/` so stones can change as lessons are mastered. The part she is in is open; every other part, finished or still to come, is one line ("Counting in steps: 3 stones") that opens on a tap. It is a path, not a field of open stones:
   - The next stone is unmistakable: larger, gently lit, with Oreo standing on it. At most one more stone is open beside it.
   - A locked stone shows a padlock. Tapping it opens nothing: Oreo points at the stone that opens it and says "First finish this one."
   - A passed stone shows how far it has come: its steps as dots that fill, then a paw when the lesson is mastered. A lesson known from the starting check shows a tick and "Known, to be checked in a warm-up.", and after a review has confirmed it "Known, and checked in a warm-up."; the paw is for a lesson learnt here.
@@ -166,7 +167,7 @@ On first run the parent picks the stage, and **that stage is where new learning 
   - **One reward a day, handed over when she has finished today's games.** Nothing is handed over in the middle of today's games. If she has earned more than one, the rest wait, and one is given on each of the next days she finishes today's games: a trick first, then a badge, then an award, then a treasure.
   - Nothing is random and nothing can be lost. Bones stay packed in tens.
   - The pace this gives the simulated child who is right three times in four: the welcome treasure on her first day, then a treasure about every 4 days of play in her first month and about every 7 after that, a trick about every three weeks, and 9 days as her longest wait for any reward. See `docs/status.md` for all the simulated children.
-- **She sees what she is working towards.** "Oreo's things" on the home screen shows everything there is, earned or not: what is not hers yet is a grey shape, and each row has one plain line saying what earns the next one ("Master 2 more lessons and Oreo learns to spin."). After every round a small row of paws shows how far the next treasure is, with Oreo beside it, so that a day without a reward still shows what she won. When the row is full the line says when the treasure comes: "Finish today's games and Oreo gets a treasure.", or "Finish tomorrow's games ..." if she has had a reward today.
+- **She sees what she is working towards.** "Oreo's things", its own screen opened from the paws on home, shows what Oreo has and the next treasure, trick, badge and award as a shape, not a grid of everything there is; each row has one plain line saying what earns the next one ("Master 2 more lessons and Oreo learns to spin."). After every round a small row of paws shows how far the next treasure is, with Oreo beside it, so that a day without a reward still shows what she won. When the row is full the line says when the treasure comes: "Finish today's games and Oreo gets a treasure.", or "Finish tomorrow's games ..." if she has had a reward today.
 - **Every stone that changes is shown changing** at the end of the round that changed it: its steps fill in, or the paw of a lesson mastered appears, with Oreo's matching animation.
 - **Praise names what the child did** ("You filled the ten first"), not what she is ("You are clever").
 - No timers, countdowns, lives, leaderboards, streaks that can be lost, surprise prizes or anything bought.
@@ -179,7 +180,7 @@ On first run the parent picks the stage, and **that stage is where new learning 
 
 ## 6. Look and feel
 
-- One task per screen. A question screen has a plain background: the garden appears on the home screen and the path only.
+- One task per screen. A question screen has a plain background: the garden scene appears on the home screen only. The child's screens use the garden palette, with no squared paper and no dark outline round a card.
 - Instructions are spoken, with a button to hear them again. Text on a child's screen is a few words in Andika.
 - Buttons a child taps are at least 72 px across (about 2 cm), with space between them. Tap only: anything that can be dragged can also be done by tapping.
 - Red and blue mean tens and ones and nothing else. Tens and ones also differ in shape, so colour is not the only cue.

@@ -1,0 +1,164 @@
+/* The child's screens in the colours of the garden (art/scenes/garden.jpg): cream sky, green lawn, pale wood.
+   No squared paper and no dark outline round a card. Red and blue stay what they are everywhere: tens and ones.
+   This file comes after app.css and changes looks and layout only. */
+:root {
+  --sky: #fdf6e9;
+  --grass: #cfe0a0;
+  --grass-deep: #b7cf88;
+  --leaf: #7f9d5c;
+  --wood: #f0dbb6;
+  --wood-deep: #c9a777;
+  --bark: #5b3d22;
+  --cream: #fffaf0;
+  --amber: #c98a00;
+}
+body { background-image: none; }
+/* A question screen is plain: one calm colour. The path and Oreo's things stand on the lawn. */
+body.kid { background-color: var(--sky); }
+body.kid:has(.kidpage) { background-color: #dce9b8; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---------- the pieces every child's screen shares ---------- */
+.kid main { padding-top: 10px; }
+.kid .back, .kid .soundbtn { border: 0; background: var(--cream); box-shadow: 0 2px 0 rgba(91, 61, 34, 0.28); }
+.kid .card, .kid .card.game, .kid .today, .kid .machine, .kid .station { border: 0; background: var(--cream); box-shadow: 0 3px 0 rgba(91, 61, 34, 0.18), 0 8px 22px rgba(70, 90, 30, 0.14); }
+.kid .next { border: 0; box-shadow: 0 5px 0 var(--amber); }
+.kid .next:active { box-shadow: none; }
+.kid .next.quiet { background: var(--cream); box-shadow: 0 3px 0 rgba(91, 61, 34, 0.28); }
+.kid .choice { border: 2px solid var(--wood-deep); box-shadow: 0 4px 0 var(--wood-deep); background: #fff; }
+.kid .choice:active { box-shadow: none; }
+.kid .choice.yes { border-color: var(--ok); box-shadow: 0 4px 0 var(--ok); }
+.kid .choice.no { box-shadow: none; }
+.kid .numpad .padkey.tick { background: var(--sun); border-color: var(--amber); box-shadow: 0 4px 0 var(--amber); }
+.kid .ctl { border: 0; box-shadow: 0 5px 0 rgba(27, 42, 74, 0.35); }
+.kid .ctl.brk { box-shadow: 0 4px 0 var(--wood-deep); border: 2px solid var(--wood-deep); }
+.kid .ctl:active { box-shadow: none; }
+.kid .ghostbtn { border: 0; background: var(--wood); box-shadow: 0 3px 0 var(--wood-deep); }
+.kid .say { border: 0; background: var(--wood); box-shadow: 0 2px 0 var(--wood-deep); }
+.kid .fb { border: 0; background: #fff3cf; }
+.kid .fb.ok { background: #dff3e6; }
+.kid .typed { border-color: var(--wood-deep); }
+.kid .gprompt { border-color: var(--wood-deep); }
+.kid main > section > h2, .kidpage h2 { font-family: var(--display); font-weight: 600; font-size: 26px; margin: 10px 0 10px; color: var(--bark); }
+.kidpage h3 { font-family: var(--display); font-weight: 600; font-size: 18px; margin: 18px 0 8px; color: var(--bark); }
+
+/* ---------- home: one screen, the garden edge to edge, Oreo in the middle ---------- */
+.home { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 4px; padding: max(10px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); background: var(--grass) url('../art/garden/scene.webp') center 38% / cover no-repeat; overflow: hidden; }
+.hometop { width: 100%; max-width: 720px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.home .whoami { margin: 0; padding: 3px 12px 3px 4px; border: 0; background: var(--cream); box-shadow: 0 2px 0 rgba(91, 61, 34, 0.28); }
+.home .whoami strong { font-size: 16px; }
+.home .corner { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.home .corner .soundbtn { font-size: 13px; padding: 7px 11px; min-height: 36px; }
+.homeoreo { display: grid; align-items: end; justify-items: center; min-height: 0; width: 100%; }
+.home .bigpup { --box: min(36vh, 80vw, 340px); width: var(--box); height: var(--box); }
+.homeact { width: 100%; max-width: 420px; display: grid; gap: 12px; justify-items: center; }
+.home .next { margin: 0; }
+.home .next.big { width: 100%; min-height: 80px; font-size: clamp(24px, 7vw, 30px); padding: 10px 16px; }
+.homepair { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.homepair .next { width: 100%; min-height: 72px; font-size: 21px; padding: 8px 6px; }
+.home .next.quiet { min-height: 72px; font-size: 17px; padding: 6px 22px; }
+.goalchip { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; max-width: 100%; min-height: 72px; padding: 6px 14px; border: 0; border-radius: 22px; background: rgba(255, 250, 240, 0.92); box-shadow: 0 2px 0 rgba(91, 61, 34, 0.22); font-size: 15px; line-height: 1.25; text-align: center; color: var(--ink); }
+.goalchip .pawrow span { width: 20px; height: 20px; }
+.goalchip .pawrow .ic { width: 18px; height: 18px; }
+.kid .pawrow .ic { fill: #d8cfb9; }
+.kid .pawrow .on .ic { fill: var(--ok); }
+.home .voiceretry { margin: 0; background: var(--cream); border-radius: 12px; padding: 2px 10px; }
+@media (max-height: 600px) { .home .bigpup { --box: min(30vh, 70vw); } }
+.home[data-done] .bigpup { --box: min(30vh, 70vw, 300px); }
+
+/* ---------- the path: the part she is in stands open, every other part is one line ---------- */
+.kid .garden { background: none; border: 0; border-radius: 0; overflow: visible; padding: 0; display: grid; gap: 8px; }
+.kid .plot { padding: 0; }
+.kid .plot > summary.post { list-style: none; display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; min-height: 72px; border-radius: 14px; background: var(--wood); box-shadow: 0 3px 0 var(--wood-deep); cursor: pointer; }
+.kid .plot > summary.post::-webkit-details-marker { display: none; }
+.kid .plot > summary.post img { width: 30px; }
+.kid .plot > summary.post span { flex: 1; margin: 0; padding: 0; border: 0; background: none; font-size: 18px; color: var(--bark); }
+.kid .plot > summary.post .ic { width: 24px; height: 24px; fill: var(--ok); flex: none; }
+.kid .plot > summary.post::after { content: '▾'; font-size: 18px; color: var(--bark); }
+.kid .plot[open] > summary.post::after { content: '▴'; }
+.kid .plot[data-here] > summary.post { background: #fff3cf; }
+.kid .plot .stones { padding: 12px 4px 8px; gap: 10px; }
+.kid .year1 { margin: 0; border: 0; border-radius: 14px; background: rgba(255, 250, 240, 0.6); }
+.kid .year1 > summary { color: var(--bark); }
+.kid .year1 .plot { margin: 0 8px 8px; }
+.kid .pointsay { border: 0; background: #fff3cf; }
+.kid .backtag { border: 0; }
+
+/* ---------- Oreo's things ---------- */
+.kid .store { border: 0; padding: 12px; border-radius: 16px; background: var(--cream); }
+.kid .store .storecap { margin: 8px 0 0; font-size: 16px; }
+.kid .bbox { border: 2px solid var(--wood-deep); }
+.kid .btray { border-color: var(--wood-deep); }
+.kid .btray .empty { color: #e6dcc6; }
+.kid .crate { border: 2px solid var(--amber); }
+.kid .thing, .kid .trickbtn { border: 0; background: var(--cream); box-shadow: 0 2px 0 rgba(91, 61, 34, 0.22); }
+.kid .thing { width: 72px; height: 72px; }
+.kid .thing img { max-width: 54px; max-height: 54px; }
+.kid .thing.badge { width: 60px; height: 60px; }
+.kid .thing.badge img { max-width: 44px; max-height: 44px; }
+.kid .thing.not, .kid .trickbtn.not { background: rgba(255, 250, 240, 0.45); box-shadow: none; outline: 2px dashed var(--leaf); outline-offset: -2px; }
+.kid .thing b { background: var(--bark); }
+.kid .trickbtn[aria-pressed='true'] { background: #fff3cf; box-shadow: 0 2px 0 var(--amber); }
+.kid .thingline { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: rgba(255, 250, 240, 0.8); }
+.kid .things .trickshow { padding: 8px 0 0; }
+
+/* ---------- a game: the question, the picture, Oreo and what she says, then the answer ---------- */
+.kid .gbar { margin: 0; }
+.play { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; }
+.play > .gbar { grid-column: 1; grid-row: 1; }
+.play > .dots { grid-column: 2; grid-row: 1; justify-content: flex-end; margin: 0; }
+.play > .gtitle { grid-column: 1 / -1; grid-row: 2; margin: 4px 0 6px; font-size: 16px; line-height: 1.2; color: var(--bark); }
+.play > .card { grid-column: 1 / -1; grid-row: 3; }
+.kid .back { padding: 6px 14px; font-size: 15px; min-height: 40px; }
+.kid .dots span { color: #c8bfa6; }
+.kid .dots .now { color: var(--bark); }
+.kid .card.game { display: flex; flex-direction: column; padding: 12px 12px 14px; }
+.kid .card.game > .say { position: absolute; top: 8px; right: 8px; float: none; margin: 0; width: 72px; height: 72px; font-size: 28px; }
+.kid .card.game > .prompt:first-of-type { min-height: 72px; padding: 4px 76px 0; display: grid; align-content: center; }
+.kid .card.game > .prompt:first-of-type:has(.storytxt) { padding: 4px 80px 0 4px; text-align: left; }
+.kid .card.game[data-testid='end'] > .prompt:first-of-type { padding: 4px 0 0; }
+.kid .card.game .sub { margin-top: 4px; font-size: 17px; }
+.kid .stage { margin: 10px 0 2px; min-height: 0; }
+.kid .stage:empty { display: none; }
+/* Oreo and what she says stand above the answers, so that an explanation is never under the number pad. */
+.kid .card.game > .cheer { order: 1; margin: 6px 0 0; min-height: 68px; justify-content: flex-start; gap: 8px; }
+.kid .card.game > .cheer .pup { width: 64px; height: 64px; --box: 64px; flex: none; }
+.kid .card.game > .cheer .fb { flex: 1; max-width: none; font-size: 17px; line-height: 1.3; padding: 8px 12px; }
+.kid .card.game > .answers { order: 2; margin-top: 8px; }
+.kid .card.game > .voiceretry, .kid .card.game > .gprompt { order: 3; }
+.kid .card.game > .next { order: 4; margin-top: 12px; }
+.kid .typed { min-height: 48px; line-height: 42px; font-size: 34px; margin-bottom: 8px; }
+
+/* ---------- setup: pictures and stage cards on a full-width grid ---------- */
+.kid .setup .today { display: block; padding: 16px; }
+.kid .setup .top { align-items: center; }
+.kid .setup input { border: 2px solid var(--wood-deep); width: 100%; }
+.kid .friends { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.kid .friendbtn { width: 100%; height: auto; aspect-ratio: 1; border: 2px solid var(--wood); }
+.kid .friendbtn img { width: 78%; height: auto; }
+.kid .friendbtn[aria-pressed='true'], .kid .stagebtn[aria-pressed='true'] { border: 3px solid var(--amber); background: #fff3cf; }
+.kid .stages { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kid .stagebtn { min-width: 0; border: 2px solid var(--wood); }
+.kid .whobtn { border: 0; box-shadow: 0 3px 0 rgba(91, 61, 34, 0.28); background: var(--cream); }
+@media (min-width: 560px) { .kid .friends { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
+
+/* A short phone (375 x 667): everything a little tighter, so that the question, the picture, Oreo and the answers fit. */
+.kid main { padding-bottom: 16px; }
+@media (max-height: 720px) {
+  .kid .card.game > .prompt:first-of-type { font-size: clamp(26px, 7vw, 38px); }
+  .kid .frame { width: min(58vw, 250px); }
+  .kid .frames { gap: 6px; }
+  .kid .stage { margin: 6px 0 0; gap: 6px; }
+  .kid .card.game > .cheer { min-height: 60px; margin-top: 4px; }
+  .kid .card.game > .cheer .pup { width: 56px; height: 56px; --box: 56px; }
+  .kid .typed { min-height: 42px; line-height: 36px; font-size: 30px; margin-bottom: 6px; }
+}
+@media (max-height: 720px) {
+  /* "What comes next": the row of numbers on one line, and the hundred square that explains a miss small enough to leave room for Oreo. */
+  .kid .seqchip { min-width: 46px; padding: 3px 6px; font-size: 24px; }
+  .kid .gapsize { min-width: 22px; font-size: 13px; }
+  .kid .stage:has(.seqchips) .hsq { width: min(100%, 236px); gap: 2px; }
+  .kid .stage:has(.seqchips) .hsq button { font-size: 10px; border-width: 1px; border-radius: 4px; }
+}
+.kid .seqchip { border-color: var(--wood-deep); }
+.kid .seqchip.hole { border-color: var(--amber); }

@@ -1,7 +1,4 @@
 import { useRef, useState } from 'react';
-import bush from '../art/garden/bush.webp';
-import fence from '../art/garden/fence.webp';
-import kennel from '../art/garden/kennel.webp';
 import signpost from '../art/garden/signpost.webp';
 import stone from '../art/garden/stepping-stone.webp';
 import ball from '../art/garden/treasure-ball.webp';
@@ -56,43 +53,60 @@ export interface GardenProps {
   open: boolean;
   soundOff: boolean;
   onLesson: (l: Lesson) => void;
-  /** The small link for parents under a lesson: why it is built the way it is. */
-  onWhy: (l: Lesson) => void;
+  onHome: () => void;
 }
 
+const stones = (n: number) => `${n} ${n === 1 ? 'stone' : 'stones'}`;
+
 /**
- * The path: a walk through the garden, one stepping stone per lesson and one part of the garden
- * per unit, in one fixed order. It is a path and not a field: the next stone is larger and lit, with
- * Oreo on it; at most one more stands open beside it; everything further on has a padlock. Stones
- * she has passed show their steps, then a paw when the lesson is mastered. Tapping a padlock makes
- * Oreo point at the stone that opens it.
+ * The path, a screen of its own: a walk through the garden, one stepping stone per lesson and one part of
+ * the garden per unit, in one fixed order. It shows the part she is in: the stones done, the next stone,
+ * larger and lit, with Oreo on it, and the few that follow. Every other part is one line ("Counting in
+ * steps: 4 stones") that opens on a tap: the parts she has finished, and the parts further along.
+ * Stones she has passed show their steps, then a paw when the lesson is mastered. Tapping a stone further
+ * along makes Oreo point at the stone that opens it.
  */
-export function Garden({ data, today, open, soundOff, onLesson, onWhy }: GardenProps) {
+export function Garden({ data, today, open, soundOff, onLesson, onHome }: GardenProps) {
   const root = useRef<HTMLDivElement>(null);
   /** Oreo is pointing at the next stone, after a locked one was tapped. Counted, so that every tap is answered. */
   const [pointing, setPointing] = useState(0);
   const nextLesson = opens(data.child);
-  const point = () => {
-    if (!nextLesson) return;
-    setPointing((n) => n + 1);
-    if (!soundOff) speak(['first-finish-this-one']);
-    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    root.current?.querySelector(`[data-lesson="${nextLesson.id}"]`)?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
-  };
-  let n = 0; // stones alternate sides all the way down, across the units
   const child = data.child, order = pathFor(child);
   // A child who started in Stage 2 sees the Stage 2 path. Stage 1 is folded away under one banner that a parent can open.
   const below = data.profile.stage === 2 ? UNITS.filter((u) => u.stage === 1 && !u.stretch) : [];
   const onPath = UNITS.filter((u) => !below.includes(u));
+  const lessonsOf = (u: Unit) => order.filter((l) => plotOf(child, l) === u);
+  /** The part she is in: where her next stone is, or the last part once everything is done. */
+  const here = (nextLesson && onPath.find((u) => lessonsOf(u).some((l) => l.id === nextLesson.id))) ?? onPath.filter((u) => lessonsOf(u).length).pop();
+  /** The parts that stand open. Hers to begin with; any other opens and folds on a tap. */
+  const [shown, setShown] = useState<ReadonlySet<string>>(() => new Set(here ? [here.id] : []));
+  const fold = (id: string, isOpen: boolean) => setShown((s) => {
+    if (s.has(id) === isOpen) return s;
+    const next = new Set(s);
+    if (isOpen) next.add(id);
+    else next.delete(id);
+    return next;
+  });
+  const point = () => {
+    if (!nextLesson) return;
+    if (here) fold(here.id, true);
+    setPointing((n) => n + 1);
+    if (!soundOff) speak(['first-finish-this-one']);
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => root.current?.querySelector(`[data-lesson="${nextLesson.id}"]`)?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }), 0);
+  };
+  let n = 0; // stones alternate sides all the way down, across the units
   const plot = (u: Unit) => {
-    const lessons = order.filter((l) => plotOf(child, l) === u);
+    const lessons = lessonsOf(u);
     if (!lessons.length) return null;
+    const finished = lessons.every((l) => statusOf(child, l, today) === 'mastered');
     return (
-      <section key={u.id} className="plot" data-unit={u.id}>
-        <h3 className="post">
+      <details key={u.id} className="plot" data-unit={u.id} data-here={u === here || undefined} data-finished={finished || undefined} open={shown.has(u.id)} onToggle={(e) => fold(u.id, e.currentTarget.open)}>
+        <summary className="post">
           <img src={signpost} alt="" draggable={false} />
-          <span>{u.stretch ? `Stretch: ${u.title}` : `Stage ${u.stage}: ${u.title}`}</span>
-        </h3>
+          <span>{u.title}: {stones(lessons.length)}</span>
+          {finished && <Paw />}
+        </summary>
         <ol className="stones">
           {lessons.map((l) => {
             const status = statusOf(child, l, today), st = lessonState(child, l.id);
@@ -121,35 +135,31 @@ export function Garden({ data, today, open, soundOff, onLesson, onWhy }: GardenP
                   <span className="cap">
                     {back && <span className="backtag">A quick step back</span>}
                     <strong>{l.title}</strong>
-                    <span className="d">{describe(look, l, data, isNext)}</span>
+                    {/* What the picture on the stone already shows, in words for a screen reader. */}
+                    <span className="d sr">{describe(look, l, data, isNext)}</span>
                   </span>
                 </button>
                 {isNext && pointing > 0 && <p key={pointing} className="pointsay" role="status" data-testid="pointsay">{wording('first-finish-this-one')}</p>}
-                {look !== 'coming' && (
-                  <button className="whylink" type="button" data-why={l.id} aria-label={`For parents: why ${l.title} works`} onClick={() => onWhy(l)}>
-                    For parents: why this works
-                  </button>
-                )}
               </li>
             );
           })}
         </ol>
-        <img className="bush" src={bush} alt="" draggable={false} />
-      </section>
+      </details>
     );
   };
   return (
-    <div className="garden" data-testid="garden" ref={root}>
-      <img className="fence" src={fence} alt="" draggable={false} />
-      {below.length > 0 && (
-        <details className="year1" data-testid="year1">
-          <summary>Year 1: known</summary>
-          <p className="year1note">For parents: the Stage 1 lessons. They come back in the warm-ups, and any she turns out to lack become a quick step back on her path.</p>
-          {below.map(plot)}
-        </details>
-      )}
-      {onPath.map(plot)}
-      <img className="kennel" src={kennel} alt="" draggable={false} />
-    </div>
+    <section className="kidpage pathpage">
+      <div className="gbar"><button className="back" type="button" onClick={onHome}>← Home</button></div>
+      <h2>The path</h2>
+      <div className="garden" data-testid="garden" ref={root}>
+        {below.length > 0 && (
+          <details className="year1" data-testid="year1">
+            <summary>Year 1: known</summary>
+            {below.map(plot)}
+          </details>
+        )}
+        {onPath.map(plot)}
+      </div>
+    </section>
   );
 }

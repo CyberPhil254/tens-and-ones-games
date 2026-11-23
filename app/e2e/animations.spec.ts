@@ -138,7 +138,7 @@ test('the end of any other round: she is proud and her tail wags once', async ({
 test('hello at the start of a session: she rocks once when the app opens, and not again on coming back', async ({ page }) => {
   await seed(page);
   await page.goto('/');
-  const pup = page.locator('.toppup');
+  const pup = page.locator('.bigpup');
   await expect(pup).toHaveAttribute('data-anim', 'wave-hello');
   await expect(pup).toHaveAttribute('data-anim-state', 'playing');
   await expect(pup).toHaveAttribute('data-anim-state', 'still', { timeout: 4000 });

@@ -133,7 +133,8 @@ test('a profile moves to another device as a code, and a wrong code is refused',
   await other.getByRole('button', { name: '← Home' }).click();
   await expect(other.locator('.whoami')).toContainText('Zuri');
   await expect(other.getByTestId('store')).toHaveAttribute('aria-label', '23 bones');
-  await expect(other.locator('[data-lesson=s1-see]')).toHaveAttribute('data-status', 'mastered');
+  await other.evaluate(() => { window.location.hash = '#path'; });
+  await expect(other.locator('.stone[data-lesson=s1-see]')).toHaveAttribute('data-status', 'mastered');
   await other.context().close();
 });
 

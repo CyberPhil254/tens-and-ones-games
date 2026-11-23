@@ -18,10 +18,11 @@ import badge from '../art/rewards/award-paw-badge.webp';
 import type { ProfileData } from '../data/profile';
 import type { Day } from '../engine/state';
 import { UNITS } from '../engine/curriculum';
-import { AWARDS, TREASURES as KINDS, TRICKS, WELCOME, awardsWon, badgesWon, goals, lessonsMastered, stageToWin, treasuresHad, tricksKnown, unitToWin, type Award, type Earned, type Goal, type StageKey, type Treasure, type Trick } from '../engine/rewards';
+import { AWARDS, TREASURES as KINDS, WELCOME, awardsWon, badgesWon, goals, stageToWin, treasuresHad, tricksKnown, unitToWin, type Award, type Earned, type Goal, type StageKey, type Treasure, type Trick } from '../engine/rewards';
 import { opens } from '../engine/rules';
 import { unitOf } from '../engine/curriculum';
 import { Paw } from '../ui/Oreo';
+import { BoneStore } from './BoneStore';
 import { wording } from '../speech/catalogue';
 import { OreoAnim } from '../ui/Oreo';
 import { TREASURE_NAMES, TREASURES } from './Garden';
@@ -139,11 +140,12 @@ export function PawRow({ goal, fresh = 0 }: { goal: Goal; fresh?: number }) {
 }
 
 /**
- * "Oreo's things", on the home screen: everything there is to earn, earned or not. What she does not
- * have yet is a grey shape, and each row has one plain line saying what earns the next one. Tapping
- * a trick Oreo knows shows it: she says what it is called and does it once.
+ * "Oreo's things", a screen of its own, reached from the paws on the home screen. It shows what Oreo
+ * has (her bones, her treasures, the tricks she knows, the badges and awards won) and, for each kind,
+ * the next one as a grey shape with one line saying what earns it. Nothing she does not have is listed
+ * beyond that one. Tapping a trick Oreo knows shows it: she says what it is called and does it once.
  */
-export function Things({ data, soundOff, today }: { data: ProfileData; soundOff: boolean; today: Day }) {
+export function Things({ data, soundOff, today, onHome }: { data: ProfileData; soundOff: boolean; today: Day; onHome: () => void }) {
   // `n` counts taps, so that tapping the same trick again does it again.
   const [show, setShow] = useState<{ trick: Trick; n: number } | null>(null);
   useEffect(() => () => voice.stop(), []);
@@ -155,23 +157,32 @@ export function Things({ data, soundOff, today }: { data: ProfileData; soundOff:
   const all = goals(data, today);
   const treasureGoal = all.find((g) => g.kind === 'welcome') ?? all.find((g) => g.kind === 'treasure');
   const trickGoal = all.find((g) => g.kind === 'trick');
+  // The treasure that comes next is her choice of two; the shape shown is the kind Oreo has fewest of.
+  const nextTreasure = [...KINDS].sort((x, y) => had[x] - had[y] || KINDS.indexOf(x) - KINDS.indexOf(y))[0]!;
   // The badge she is working towards: the part of the garden her next stone is in, or the first one not yet won.
   const next = opens(data.child);
   // A part she knew entirely before she came earns no badge, so it is never the one she is working towards.
   const nextUnit = (next && unitToWin(data, unitOf(next.id)) ? unitOf(next.id) : undefined) ?? UNITS.find((u) => unitToWin(data, u));
   const nextStage = (Object.keys(AWARDS) as StageKey[]).find((k) => stageToWin(data, k));
   return (
-    <div className="things" data-testid="things">
+    <section className="kidpage things" data-testid="things">
+      <div className="gbar"><button className="back" type="button" onClick={onHome}>← Home</button></div>
       <h2>Oreo’s things</h2>
+      <BoneStore total={data.bones} />
 
       <h3>Treasures</h3>
       <div className="thingrow" data-testid="things-treasures">
-        {KINDS.map((t) => (
-          <span key={t} className={had[t] ? 'thing' : 'thing not'} role="img" aria-label={had[t] ? `${TREASURE_NAMES[t]}: ${had[t]}` : `${TREASURE_NAMES[t]}: not yet`} data-treasure={t} data-count={had[t]}>
+        {KINDS.filter((t) => had[t] > 0).map((t) => (
+          <span key={t} className="thing" role="img" aria-label={`${TREASURE_NAMES[t]}: ${had[t]}`} data-treasure={t} data-count={had[t]}>
             <img src={TREASURES[t]} alt="" draggable={false} />
             {had[t] > 1 && <b>×{had[t]}</b>}
           </span>
         ))}
+        {treasureGoal && (
+          <span className="thing not" role="img" aria-label="The next treasure: not yet" data-next="treasure">
+            <img src={TREASURES[nextTreasure]} alt="" draggable={false} />
+          </span>
+        )}
       </div>
       {treasureGoal && (
         <p className="thingline" data-testid="line-treasure">
@@ -181,42 +192,52 @@ export function Things({ data, soundOff, today }: { data: ProfileData; soundOff:
 
       <h3>Tricks</h3>
       <div className="thingrow tricks" data-testid="things-tricks">
-        {TRICKS.map((t) => (known.includes(t) ? (
+        {known.map((t) => (
           <button key={t} type="button" className="trickbtn" aria-pressed={show?.trick === t} data-trick={t} onClick={() => tap(t)}>
             <span className="trickframe"><img src={TRICK_PICS[t]} alt="" draggable={false} /></span>
             <span className="trickname">{TRICK_NAMES[t]}</span>
           </button>
-        ) : (
-          <span key={t} className="trickbtn not" role="img" aria-label={`${TRICK_NAMES[t]}: not yet`} data-trick={t}>
-            <span className="trickframe"><img src={TRICK_PICS[t]} alt="" draggable={false} /></span>
-            <span className="trickname">{TRICK_NAMES[t]}</span>
+        ))}
+        {trickGoal?.trick && (
+          <span className="trickbtn not" role="img" aria-label={`${TRICK_NAMES[trickGoal.trick]}: not yet`} data-trick={trickGoal.trick} data-next="trick">
+            <span className="trickframe"><img src={TRICK_PICS[trickGoal.trick]} alt="" draggable={false} /></span>
+            <span className="trickname">{TRICK_NAMES[trickGoal.trick]}</span>
           </span>
-        )))}
+        )}
       </div>
-      {trickGoal && <p className="thingline" data-testid="line-trick"><PawRow goal={trickGoal} /> {goalLine(trickGoal)}</p>}
       {show && (
         <div className="trickshow" data-testid="trickshow">
           <OreoAnim key={show.n} name={`trick-${show.trick}`} className="rewardpup" alt={`Oreo’s trick: ${TRICK_NAMES[show.trick]}`} />
           <p className="sub">{wording(TRICK_SAYS[show.trick])}</p>
         </div>
       )}
+      {trickGoal && <p className="thingline" data-testid="line-trick"><PawRow goal={trickGoal} /> {goalLine(trickGoal)}</p>}
 
       <h3>Badges and awards</h3>
       <div className="thingrow badges" data-testid="things-badges">
-        {UNITS.map((u) => (
-          <span key={u.id} className={badges.includes(u.id) ? 'thing badge' : 'thing badge not'} role="img" aria-label={`The badge for ${u.title}${badges.includes(u.id) ? '' : ': not yet'}`} data-badge={u.id}>
+        {UNITS.filter((u) => badges.includes(u.id)).map((u) => (
+          <span key={u.id} className="thing badge" role="img" aria-label={`The badge for ${u.title}`} data-badge={u.id}>
             <img src={badge} alt="" draggable={false} />
           </span>
         ))}
-        {(Object.keys(AWARDS) as StageKey[]).map((k) => (
-          <span key={k} className={awards.includes(AWARDS[k]) ? 'thing award' : 'thing award not'} role="img" aria-label={`${AWARD_NAMES[AWARDS[k]]}${awards.includes(AWARDS[k]) ? '' : ': not yet'}`} data-award={AWARDS[k]}>
+        {(Object.keys(AWARDS) as StageKey[]).filter((k) => awards.includes(AWARDS[k])).map((k) => (
+          <span key={k} className="thing award" role="img" aria-label={AWARD_NAMES[AWARDS[k]]} data-award={AWARDS[k]}>
             <img src={AWARD_PICS[AWARDS[k]]} alt="" draggable={false} />
           </span>
         ))}
+        {nextUnit && (
+          <span className="thing badge not" role="img" aria-label={`The badge for ${nextUnit.title}: not yet`} data-badge={nextUnit.id} data-next="badge">
+            <img src={badge} alt="" draggable={false} />
+          </span>
+        )}
+        {nextStage && (
+          <span className="thing award not" role="img" aria-label={`${AWARD_NAMES[AWARDS[nextStage]]}: not yet`} data-award={AWARDS[nextStage]} data-next="award">
+            <img src={AWARD_PICS[AWARDS[nextStage]]} alt="" draggable={false} />
+          </span>
+        )}
       </div>
       {nextUnit && <p className="thingline" data-testid="line-badge">Master every lesson in “{nextUnit.title}” for its badge.</p>}
       {nextStage && <p className="thingline" data-testid="line-award">Master all of {STAGE_NAMES[nextStage]} for {AWARD_SHORT[AWARDS[nextStage]]}.</p>}
-      <p className="thingline small" data-testid="line-paws">A paw is for every step you pass and every lesson you master. You have mastered {lessonsMastered(data)}.</p>
-    </div>
+    </section>
   );
 }

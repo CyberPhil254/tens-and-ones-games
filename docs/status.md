@@ -4,6 +4,26 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## The child's home and the path, redesigned (2026-11-24, pull request 63)
+
+**Database: no change. Engine, lessons, what is saved: no change. Spoken sentences: none added or changed, no clip needs recording.** Nothing is half done.
+
+Design and layout only. Before and after pictures are in `docs/redesign/` and in the pull request.
+
+1. **Home is one screen** at 375 x 667, 375 x 812 and on a laptop: the garden scene edge to edge, Oreo about a third of the screen's height in the middle, one button "Play today's games", under it the row of paws with the next reward. Her picture and name small at the top left, sound and "For grown-ups" small at the top right. When today's games are done, Oreo sleeps and the same screen offers "The path", "Play together" and "Play again anyway".
+2. **The path is its own screen.** The part she is in is open: stones done, the stone she is on with Oreo on it, the next ones. Every other part is one line ("Counting in steps: 3 stones") that opens on a tap; finished parts fold the same way and carry a paw. A Stage 2 child's Year 1 stays one folded banner.
+3. **"For parents: why this works" is gone from the child's screens.** Each lesson's note is in the grown-ups' area under "Progress by unit", as before. The small lines under the stones and the text about today's games are no longer shown (screen readers still get them).
+4. **Oreo's things** is its own screen, opened from the paws on home: the bone store, the treasures, tricks and badges she has, and the next treasure, trick, badge and award as a shape each with the line that says what earns it.
+5. **In every game Oreo and her speech bubble sit above the answers.** A test gives a wrong answer in every game level at 375 x 667 and checks that Oreo and all she says are on the screen without scrolling, with the answers under them. An empty picture area takes no room.
+6. **No squared paper, no dark outline round cards**; the garden palette on the child's screens. Red and blue are still only tens and ones (tested on every child's screen).
+7. **Setup**: pictures and stage cards on an even full-width grid.
+
+Also on a "Play together" screen, reached from home after today's games: Race to 100, Quick Paws and the number machine.
+
+Limits, written down in `docs/decisions.md`: buttons in a game stay at least 72 px, so on a 375 x 667 phone a few game pages are still taller than the screen (the last row of the number pad is below the fold in some levels); the explanation is always fully visible. Before today's games are done the path is not offered on home (`#path` opens it for testing).
+
+To confirm (in `docs/decisions.md`, dated 2026-11-24): fourteen lines, the main ones being the path offered only after today's games, Oreo's things and playing together as own screens, and the squared paper retired in the grown-ups' area too.
+
 ## Pawstep, and the data protection wording (2026-11-24, pull request 62)
 
 **Database: no change.** Nothing is half done.
