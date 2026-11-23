@@ -20,7 +20,7 @@ import { Play, type Round } from './play/Play';
 import { QUICK_FROM, QUICK_N } from './play/quick';
 import { Race } from './play/Race';
 import { Reward, Things } from './play/Reward';
-import { AddChild, WhoIsPlaying } from './play/Setup';
+import { AddChild, WhoIsPlaying, Welcome } from './play/Setup';
 import { ChoiceCard, StartCheck } from './play/Cards';
 import './play/app.css';
 import './play/kid.css';
@@ -43,9 +43,9 @@ type Screen =
   | { at: 'things' }
   | { at: 'together' }
   /** The parents' area: first its check, then the area, and the page about the approach. */
-  | { at: 'gate'; to?: 'account'; start?: 'create' }
+  | { at: 'gate'; to?: 'account'; start?: 'create' | 'signin' }
   /** The parent's account by itself: after the emailed link, or to sign in on a device with no child yet. */
-  | { at: 'account'; start?: 'create' }
+  | { at: 'account'; start?: 'create' | 'signin' }
   | { at: 'privacy'; back: 'parents' | 'account' }
   | { at: 'parents' }
   /** The page about the approach, from the parents' area. */
@@ -153,15 +153,26 @@ export function App() {
     );
   }
 
+  // A build with accounts, no child on this device and nobody signed in: the grown-up is welcomed first and chooses how to start.
+  const welcome = !!data.account && !data.profiles.length && account?.status !== 'in';
+  if (welcome && screen.at !== 'add') {
+    return (
+      <main>
+        <Welcome
+          onCreate={() => setScreen({ at: 'gate', to: 'account', start: 'create' })}
+          onSignIn={() => setScreen({ at: 'gate', to: 'account', start: 'signin' })}
+          onStart={() => setScreen({ at: 'add' })}
+        />
+      </main>
+    );
+  }
   if (screen.at === 'add' || !data.profiles.length) {
     return (
       <main>
         <AddChild
           first={!data.profiles.length}
           onAdd={(n, p, s) => { data.create(n, p, s); home(); }}
-          onCancel={data.profiles.length ? home : undefined}
-          onAccount={data.account && !data.profiles.length && account?.status !== 'in' ? () => setScreen({ at: 'gate', to: 'account' }) : undefined}
-          onInvite={data.account && !data.profiles.length && account?.status !== 'in' ? () => setScreen({ at: 'gate', to: 'account', start: 'create' }) : undefined}
+          onCancel={data.profiles.length || welcome ? home : undefined}
           signedIn={account?.status === 'in'}
         />
       </main>

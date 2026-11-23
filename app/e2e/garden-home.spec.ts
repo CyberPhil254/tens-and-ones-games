@@ -303,3 +303,72 @@ test('the strip at the end of a part shows the stones that are left, and after t
   await page.getByTestId('home-path').click();
   await expect(page.getByTestId('garden').locator(`[data-lesson=${first.lessons[0]!.id}]`)).toBeEnabled();
 });
+
+test('who is going to play: the animal pictures are at least 88 px at every width, in a grid that fills the card', async ({ page }) => {
+  for (const width of [375, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.goto('/');
+    const grid = page.locator('.setup .friends');
+    await expect(grid.locator('.friendbtn')).toHaveCount(9);
+    await expect.poll(() => grid.locator('img').evaluateAll((all) => all.every((i) => (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
+    const m = await grid.evaluate((el) => {
+      const r = el.getBoundingClientRect(), card = el.closest('form')!.getBoundingClientRect();
+      const pics = [...el.querySelectorAll('img')].map((i) => i.getBoundingClientRect()), btns = [...el.querySelectorAll('.friendbtn')].map((b) => b.getBoundingClientRect());
+      const first = btns.filter((b) => Math.abs(b.top - btns[0]!.top) < 1);
+      return { pics: pics.map((p) => [p.width, p.height]), across: first.length, left: first[0]!.left - r.left, right: r.right - first[first.length - 1]!.right, gridW: r.width, cardW: card.width, inside: btns.every((b, i) => pics[i]!.left >= b.left - 0.5 && pics[i]!.right <= b.right + 0.5 && pics[i]!.top >= b.top - 0.5 && pics[i]!.bottom <= b.bottom + 0.5) };
+    });
+    for (const [w, h] of m.pics) {
+      expect(w, `picture width at ${width} px`).toBeGreaterThanOrEqual(88);
+      expect(h, `picture height at ${width} px`).toBeGreaterThanOrEqual(88);
+    }
+    expect(m.inside, `each picture inside its button at ${width} px`).toBe(true);
+    // The grid fills the card from edge to edge: three across on a phone, more on a wider screen, never more than nine.
+    expect(m.across, `across at ${width} px`).toBe(width < 560 ? 3 : 5);
+    expect(m.left).toBeLessThan(1);
+    expect(m.right).toBeLessThan(1);
+    expect(m.gridW).toBeGreaterThan(m.cardW - 48);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+});
+
+test('on a laptop the setup and starting-check cards are centred and no wider than about 560 px; Start is the big button, the skip a small one under it', async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.addInitScript(() => localStorage.setItem('tens-and-ones.settings', JSON.stringify({ soundOff: true })));
+    await page.goto('/');
+    await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k !== 'tens-and-ones.settings') localStorage.removeItem(k); });
+    await page.goto('/');
+    const card = page.locator('.setup form');
+    const c = (await card.boundingBox())!;
+    expect(c.width, `card at ${width} px`).toBeLessThanOrEqual(580);
+    if (width > 600) expect(c.width).toBeGreaterThan(500);
+    expect(Math.abs(c.x + c.width / 2 - width / 2), `centred at ${width} px`).toBeLessThan(2);
+    // The nickname field and the stage cards fill the card.
+    const inner = await card.evaluate((el) => { const s = getComputedStyle(el); return el.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth); });
+    expect(Math.abs((await page.getByLabel('A nickname').boundingBox())!.width - inner)).toBeLessThan(2);
+    expect(Math.abs((await page.locator('.setup .stages').boundingBox())!.width - inner)).toBeLessThan(2);
+    const stages = await page.locator('.stagebtn').evaluateAll((all) => all.map((b) => b.getBoundingClientRect()).map((r) => [Math.round(r.width), Math.round(r.top)]));
+    expect(stages[0]).toEqual(stages[1]); // two equal cards side by side
+    // The starting check.
+    await page.getByLabel('A nickname').fill('Amani');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    const check = page.getByTestId('startcheck');
+    await expect(check).toBeVisible();
+    const k = (await check.boundingBox())!;
+    expect(k.width, `starting check at ${width} px`).toBeLessThanOrEqual(580);
+    expect(Math.abs(k.x + k.width / 2 - width / 2)).toBeLessThan(2);
+    const start = (await check.getByRole('button', { name: 'Start', exact: true }).boundingBox())!, skip = (await check.getByRole('button', { name: /skip/ }).boundingBox())!;
+    expect(start.height).toBeGreaterThanOrEqual(72);
+    expect(start.width).toBeGreaterThan(skip.width * 0.9);
+    expect(start.height).toBeGreaterThan(skip.height * 1.5); // the big one
+    expect(skip.y, 'the skip is under Start, not beside it').toBeGreaterThanOrEqual(start.y + start.height);
+    expect(Math.abs(start.x + start.width / 2 - (skip.x + skip.width / 2))).toBeLessThan(2);
+    const sizes = await check.locator('.checkgo button').evaluateAll((all) => all.map((b) => parseFloat(getComputedStyle(b).fontSize)));
+    expect(sizes[0]!).toBeGreaterThan(sizes[1]! * 1.5);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await check.getByRole('button', { name: /skip/ }).click();
+    await expect(page.getByTestId('home')).toBeVisible();
+  }
+});

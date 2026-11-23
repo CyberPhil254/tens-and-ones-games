@@ -59,6 +59,7 @@ Rows marked "proposed" are recommendations from the planning chat that Philipp h
 | 2026-11-24 | Home always shows where she is on the path, in a small strip that opens the path. The path can always be looked at; what can be played is unchanged | Philipp |
 | 2026-11-24 | Confirmed from pull request 65: no "The path" button on the done-state home (the strip is always there); the strip shows only the stones of her current part; number-line marks and the bar on Oreo's number line stay ungrouped; the clip "The dark blue ones are 5. How many more are there?" stays unused | Philipp |
 | 2026-11-24 | "See how many", step 3: still a ten frame seen for a moment, but filled in pairs (the top and bottom of each column, left to right; an odd number has one single at the end) instead of along the top row. The hint points at the pairs and says what to do. A child already past step 3 is left where she is | Philipp. Steps 2 and 3 had become the same exercise; pairs are a second way of seeing a number without counting |
+| 2026-11-24 | In a build with accounts the very first screen is a welcome for the grown-up, before any nickname: Oreo, the name, one line, and three buttons of equal weight: "Create an account", "Sign in", "Start without an account". The first two are behind the grown-ups' sum. A build without accounts shows "who is going to play?" as before | Philipp. This replaces the two text links under the setup card |
 
 ## Open questions (need Philipp)
 
@@ -336,3 +337,9 @@ Claude Code adds a line here for every detail it had to decide itself: the date,
 | 2026-11-24 | At step 3 the praise is "7. You just saw it!" for every number, not "5 and 2 make 7." | In pairs there is no row of five on the screen to point at. Both parts are recorded already; no other new clip |
 | 2026-11-24 | The single counter of an odd number stands on top of its column | The frame fills from the top, as it does along the rows |
 | 2026-11-24 | Nothing is changed in what is saved: a child past step 3, or with the lesson mastered, keeps her place; she meets the pairs when the lesson comes back in a warm-up | Philipp: she is left where she is |
+| 2026-11-24 | The welcome's one line is "Ten minutes of maths practice a day for children in their first school years, with Oreo the puppy." | Philipp asked for one line saying what it is. It names no curriculum and makes no claim |
+| 2026-11-24 | From "who is going to play?" a "Back" button returns to the welcome while there is no child and nobody is signed in | A grown-up who tapped "Start without an account" by mistake can still create an account or sign in |
+| 2026-11-24 | "Sign in" on the welcome opens the sign-in form directly (after the sum), as "Create an account" opens the create form | Each button leads to what it says, without a second choice in between |
+| 2026-11-24 | The welcome also shows while a sign-in link is on its way, or when she is signed in but has not yet given her invite code; its buttons lead to the account screen, which shows where she is | The device still has no child and no family; the account screen already explains both states |
+| 2026-11-24 | The animal pictures stand five across on a screen wider than a phone (5 and 4), not nine | The card is capped at about 560 px, and a picture must be at least 88 px: five fit, nine do not. "Up to 9" allows fewer |
+| 2026-11-24 | On the starting-check screen "Start" is the same big yellow button as on home; the skip is a small pale button under it, with its words unchanged | Philipp: primary and secondary, one under the other |
