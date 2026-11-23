@@ -4,6 +4,30 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## Teaching fixes, job 1: See how many (2026-11-24, pull request 68)
+
+**Database: no change.** Saved with a lesson's progress, new: whether Oreo has shown how to look (`shown`) and how long the frame is seen (`look`). Nothing else that is saved changes; no child's step or mastery changes. Jobs 2, 3 and 4 follow, one pull request each.
+
+Philipp's correction is built in: **no pairs**. One structure everywhere: ones, fives and tens.
+
+a. **Oreo shows it first, once**: an empty frame, the whole top row in one move ("A full row is five."), then some more underneath ("5 and 1 make 6."). Two examples, 6 and 8; she only watches, then "Now you".
+b. **The frame is seen for a moment and then covered at every step**, also step 1: 2 seconds at first, 0.15 s shorter after each answer right first time down to 1 second, 0.3 s longer after a miss. No timer is shown.
+c. **One "Peek again" per question**, then the button is gone.
+d. **After a miss** the frame is uncovered with the top row lit as one block, and the hint names the five first.
+e. **A child already past step 1** sees the demonstration once, the next time the lesson comes up, also in a warm-up.
+f. **Step 3** is five and some more in three pictures, mixed and each seen for a moment: ten frame, two hands, a row of ones (first five dark, the rest light). The hands that come back with the answer always show the same five and some more as the picture; a test checks the two parts of picture and hands at every step. Praise is "5 and 1 make 6." again.
+
+**New sentences, all recorded** with the same voice and committed (no clip is waiting):
+- "A full row is five." (Oreo's demonstration; the hint for exactly five)
+- "See how many places are empty." (after "A full row is five.", the hint below five)
+- "First see the five. Then see how many more." (the hint on the hands and on the row of ones)
+
+**No longer used:** "Count the pairs in twos. Then see if one is left over." (recorded for pull request 66).
+
+**For the planning chat:** steps 1 and 2 now differ only in their numbers (both are a ten frame seen for a moment).
+
+To confirm (in `docs/decisions.md`, dated 2026-11-24): eight lines of mine, the main ones being the two examples, the numbers of the look time, and where the demonstration is not shown.
+
 ## The first screens (2026-11-24, pull request 67)
 
 **Database: no change. No spoken sentence added or changed.** Nothing is half done. Before and after pictures at 375 and 1280 px are in `docs/first-screens/` and in the pull request.
@@ -18,7 +42,9 @@ To confirm (in `docs/decisions.md`, dated 2026-11-24): six lines, the main ones 
 
 ## "See how many", step 3 in pairs (2026-11-24, pull request 66)
 
-**Database: no change. What is saved: no change.** Nothing is half done.
+**Taken back by pull request 68: there are no pairs any more (one structure: ones, fives and tens).** What follows is kept as the record of what was built then.
+
+**Database: no change. What is saved: no change.**
 
 - Step 3 of "See how many" is still a ten frame seen for a moment, now filled in pairs: the top and the bottom of each column, from the left; an odd number has one single at the end. Steps 1 and 2 fill along the top row as before.
 - **One new sentence, recorded** with the same voice (Kokoro, `af_heart`) and committed in `app/voice/clips/`: "Count the pairs in twos. Then see if one is left over." It is the hint at step 3. **No clip is waiting to be recorded.** If you want it in another voice later, it is in `docs/voice-script.md` like every other sentence.

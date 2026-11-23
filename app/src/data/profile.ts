@@ -125,6 +125,8 @@ function readLesson(id: string, raw: unknown): LessonState | null {
   if (isDay(r.mastered)) out.mastered = r.mastered;
   if (r.placed === true) out.placed = true;
   if (r.known === true) out.known = true;
+  if (r.shown === true) out.shown = true;
+  if (typeof r.look === 'number' && Number.isFinite(r.look)) out.look = Math.max(CONFIG.look.min, Math.min(CONFIG.look.max, Math.round(r.look)));
   if (r.back === true) out.back = true;
   if (count(r.from, 10) > 0) out.from = Math.min(count(r.from, 10), Math.max(0, lesson.steps.length - 1));
   if (isDay(r.due)) out.due = r.due;

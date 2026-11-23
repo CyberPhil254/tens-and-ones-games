@@ -191,3 +191,4 @@ body.kid:has(.kidpage) { background-color: #dce9b8; }
 }
 .kid .seqchip { border-color: var(--wood-deep); }
 .kid .seqchip.hole { border-color: var(--amber); }
+.kid .card.game .fiverow + .controls, .kid .card.game .stage + .controls { margin-top: 14px; }
