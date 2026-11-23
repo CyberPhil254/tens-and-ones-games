@@ -4,6 +4,18 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## The first screens (2026-11-24, pull request 67)
+
+**Database: no change. No spoken sentence added or changed.** Nothing is half done. Before and after pictures at 375 and 1280 px are in `docs/first-screens/` and in the pull request.
+
+1. **A welcome for the grown-up** is the very first screen when there is no child on the device and nobody is signed in: Oreo, "Pawstep", one line saying what it is, and three full-size buttons of equal weight: "Create an account" (I have an invite code), "Sign in" (I already have an account), "Start without an account" (Everything stays on this device). The first two are behind the grown-ups' sum and open the existing create and sign-in flows; after signing in on a device with no child the app goes on to "who is going to play?". The third goes straight there. The two text links under the setup card are gone. A build without accounts has no welcome and starts at "who is going to play?" as before.
+2. **Bug fixed: the animal pictures** were tiny on a wide screen. They are now at least 88 px at every width, in a grid that fills the card: three across on a phone, five across on anything wider. A test measures them at 375, 768 and 1280 px.
+3. **Laptop layout**: the setup card and the starting-check card are centred and no wider than about 560 px; the nickname field and the two stage cards fill the card. On the starting check, "Start" is the big primary button and the grown-up's skip is a small button under it.
+
+Not seen on the preview: the preview build has no accounts, so the welcome is only exercised by the tests against the local Supabase. It is first visible at pawstep.app after the merge.
+
+To confirm (in `docs/decisions.md`, dated 2026-11-24): six lines, the main ones being the wording of the welcome's one line, and five pictures across instead of nine because of the 560 px card.
+
 ## "See how many", step 3 in pairs (2026-11-24, pull request 66)
 
 **Database: no change. What is saved: no change.** Nothing is half done.

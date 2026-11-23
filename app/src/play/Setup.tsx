@@ -3,15 +3,37 @@ import { cleanNickname, FRIENDS, type Friend, type Profile } from '../data/profi
 import { FriendPicture } from '../ui/FriendPicture';
 import { Oreo } from '../ui/Oreo';
 
+/**
+ * The very first screen of a build with accounts, for the grown-up, before any nickname is asked:
+ * what this is, and three ways on of equal weight. Creating an account and signing in are behind the
+ * grown-ups' sum; starting without an account goes straight to "who is going to play?".
+ */
+export function Welcome({ onCreate, onSignIn, onStart }: { onCreate: () => void; onSignIn: () => void; onStart: () => void }) {
+  const way = (id: string, title: string, note: string, go: () => void) => (
+    <button className="waybtn" type="button" data-testid={id} onClick={go}>
+      <strong>{title}</strong>
+      <span>{note}</span>
+    </button>
+  );
+  return (
+    <section className="setup welcome" data-testid="welcome">
+      <Oreo pose="hello" className="welcomepup" />
+      <h1 className="title">Pawstep</h1>
+      <p className="welcomeline" data-testid="welcome-line">Ten minutes of maths practice a day for children in their first school years, with Oreo the puppy.</p>
+      <div className="ways">
+        {way('way-create', 'Create an account', 'I have an invite code', onCreate)}
+        {way('way-signin', 'Sign in', 'I already have an account', onSignIn)}
+        {way('way-start', 'Start without an account', 'Everything stays on this device', onStart)}
+      </div>
+    </section>
+  );
+}
+
 /** For a grown-up: add a child. A nickname, an animal and the stage, nothing else. */
-export function AddChild({ first, onAdd, onCancel, onAccount, onInvite, signedIn }: {
+export function AddChild({ first, onAdd, onCancel, signedIn }: {
   first: boolean;
   onAdd: (nickname: string, picture: Friend, stage: 1 | 2) => void;
   onCancel?: () => void;
-  /** In a build with accounts, on a device with no child yet: a parent who has an account signs in to fetch her children. */
-  onAccount?: () => void;
-  /** The same, for a parent who was given an invite code: she creates her account before adding a child. */
-  onInvite?: () => void;
   /** A parent is signed in on this device: the new child goes to her account. */
   signedIn?: boolean;
 }) {
@@ -66,15 +88,9 @@ export function AddChild({ first, onAdd, onCancel, onAccount, onInvite, signedIn
         </p>
         <div className="trow">
           <button className="next" type="submit" disabled={!nickname}>Start</button>
-          {onCancel && <button className="soundbtn" type="button" onClick={onCancel}>Cancel</button>}
+          {onCancel && <button className="soundbtn" type="button" onClick={onCancel}>{first ? 'Back' : 'Cancel'}</button>}
         </div>
       </form>
-      {(onAccount || onInvite) && (
-        <p className="haveaccount">
-          {onInvite && <button className="linkbtn" type="button" data-testid="have-invite" onClick={onInvite}>For a grown-up: I have an invite code, create an account</button>}
-          {onAccount && <button className="linkbtn" type="button" data-testid="have-account" onClick={onAccount}>For a grown-up: I have an account, sign in</button>}
-        </p>
-      )}
     </section>
   );
 }

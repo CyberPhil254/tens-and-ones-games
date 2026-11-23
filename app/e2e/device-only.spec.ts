@@ -14,8 +14,10 @@ test('without the two build values the app is device-only: no account anywhere, 
   await expect(page.getByLabel('A nickname')).toBeVisible();
   await expect(page).toHaveTitle('Pawstep');
   await expect(page.locator('h1.title')).toHaveText('Pawstep');
-  await expect(page.getByTestId('have-account')).toHaveCount(0);
-  await expect(page.getByTestId('have-invite')).toHaveCount(0);
+  // No welcome with its account buttons: straight to "who is going to play?".
+  await expect(page.getByTestId('welcome')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Create an account|Sign in|Start without an account/ })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'For a grown-up: who is going to play?' })).toBeVisible();
   await expect(page.getByTestId('add-where')).toContainText('There is no account and no email.');
 
   // A child plays; the grown-ups' area has no account card and says where things are saved.

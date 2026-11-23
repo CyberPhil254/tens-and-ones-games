@@ -93,7 +93,7 @@ test('a parent creates an account, the child’s progress goes to it, and it is 
   const t = tablet.page;
   await t.goto('/');
   expect(tablet.out).toEqual([]);
-  await t.getByTestId('have-account').click();
+  await t.getByTestId('way-signin').click();
   await passGate(t);
   const sent = Date.now();
   await askToSignIn(t, email);
@@ -135,7 +135,7 @@ async function family(browser: import('@playwright/test').Browser, child = 'Aman
 async function secondDevice(browser: import('@playwright/test').Browser, email: string) {
   const d = await device(browser);
   await d.page.goto('/');
-  await d.page.getByTestId('have-account').click();
+  await d.page.getByTestId('way-signin').click();
   await passGate(d.page);
   const sent = Date.now();
   await askToSignIn(d.page, email);
@@ -242,7 +242,7 @@ test('removing a child deletes her on the server and on the other device', async
   // The tablet signs in: with two children it asks who is playing.
   const tablet = await device(browser);
   await tablet.page.goto('/');
-  await tablet.page.getByTestId('have-account').click();
+  await tablet.page.getByTestId('way-signin').click();
   await passGate(tablet.page);
   const sent = Date.now();
   await askToSignIn(tablet.page, phone.email);
@@ -474,27 +474,46 @@ test('a link that is too old or was used before says so, and a new one can be as
   await d.ctx.close();
 });
 
-test('on the very first screen a parent with an invite code creates her account, then adds her first child', async ({ browser }) => {
+test('the welcome: a grown-up chooses how to start; with an invite code she creates her account, then adds her first child', async ({ browser }) => {
   test.setTimeout(120_000);
   const d = await device(browser), page = d.page, email = address(), code = invite();
   await page.goto('/');
-  // Starting without an account is still what the screen is for: the form comes first, the two lines for an account under it.
-  await expect(page.getByRole('heading', { name: 'For a grown-up: who is going to play?' })).toBeVisible();
-  await expect(page.getByTestId('add-where')).toContainText('There is no account and no email.');
-  const lines = page.locator('.haveaccount button');
-  await expect(lines).toHaveText(['For a grown-up: I have an invite code, create an account', 'For a grown-up: I have an account, sign in']);
-  const start = (await page.getByRole('button', { name: 'Start', exact: true }).boundingBox())!, line = (await page.getByTestId('have-invite').boundingBox())!;
-  expect(line.y).toBeGreaterThan(start.y + start.height);
+  // Before any nickname is asked: Oreo, the name, one line, and three ways on of equal weight, in this order.
+  const welcome = page.getByTestId('welcome');
+  await expect(welcome.locator('h1')).toHaveText('Pawstep');
+  await expect(welcome.locator('.pup, img').first()).toBeVisible();
+  await expect(page.getByTestId('welcome-line')).not.toBeEmpty();
+  await expect(page.getByLabel('A nickname')).toHaveCount(0);
+  const ways = welcome.locator('.waybtn');
+  await expect(ways.locator('strong')).toHaveText(['Create an account', 'Sign in', 'Start without an account']);
+  await expect(ways.locator('span')).toHaveText(['I have an invite code', 'I already have an account', 'Everything stays on this device']);
+  const boxes = await ways.evaluateAll((all) => all.map((b) => { const r = b.getBoundingClientRect(), c = getComputedStyle(b); return { w: Math.round(r.width), h: Math.round(r.height), y: r.top, bg: c.backgroundColor, size: getComputedStyle(b.querySelector('strong')!).fontSize }; }));
+  expect(new Set(boxes.map((b) => `${b.w} ${b.h} ${b.bg} ${b.size}`)).size).toBe(1); // equal weight
+  expect(boxes[0]!.h).toBeGreaterThanOrEqual(72);
+  expect(boxes[0]!.y).toBeLessThan(boxes[1]!.y);
+  expect(boxes[1]!.y).toBeLessThan(boxes[2]!.y);
   await fits(page);
   expect(d.out).toEqual([]);
-  // Behind the same sum as the grown-ups' area; "Back to the game" leaves it.
-  await page.getByTestId('have-invite').click();
+  // "Start without an account" goes straight to "who is going to play?", with no links to an account under the card; "Back" returns.
+  await page.getByTestId('way-start').click();
+  await expect(page.getByRole('heading', { name: 'For a grown-up: who is going to play?' })).toBeVisible();
+  await expect(page.getByTestId('add-where')).toContainText('There is no account and no email.');
+  await expect(page.locator('.haveaccount, [data-testid=have-account], [data-testid=have-invite]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(welcome).toBeVisible();
+  // "Sign in" is behind the grown-ups' sum and opens the sign-in form; "Back" leads to the welcome again.
+  await page.getByTestId('way-signin').click();
   await expect(page.getByTestId('gate')).toBeVisible();
   await page.getByTestId('gate').getByRole('button', { name: 'Back to the game' }).click();
-  await expect(page.getByLabel('A nickname')).toBeVisible();
-  await page.getByTestId('have-invite').click();
+  await expect(welcome).toBeVisible();
+  await page.getByTestId('way-signin').click();
   await passGate(page);
-  // Straight into the same create flow as in the grown-ups' area: email and code, then the consent with its two boxes.
+  await expect(page.getByTestId('acc-signin').locator('h3')).toHaveText('Sign in');
+  await page.getByRole('button', { name: '← Back' }).click();
+  await expect(welcome).toBeVisible();
+  // "Create an account": the same sum, then the same create flow as in the grown-ups' area.
+  await page.getByTestId('way-create').click();
+  await passGate(page);
   const acc = page.getByTestId('p-account');
   await expect(page.getByTestId('acc-create').locator('h3')).toHaveText('Create an account');
   expect(d.out).toEqual([]); // still nobody has been talked to
@@ -508,22 +527,15 @@ test('on the very first screen a parent with an invite code creates her account,
   await page.getByTestId('acc-abroad').check();
   await acc.getByRole('button', { name: 'Send me the sign-in link' }).click();
   await expect(page.getByTestId('acc-sent')).toBeVisible();
-  // The emailed link, opened on this device, which has no child yet: on to adding the first child.
+  // The emailed link, opened on this device, which has no child yet: on to "who is going to play?", without the welcome.
   await page.goto(await linkFor(email));
   await expect(page.getByTestId('add-signed-in')).toHaveText('You are signed in. Now add your first child.', { timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'For a grown-up: who is going to play?' })).toBeVisible();
   await expect(page.getByTestId('add-where')).toContainText('on this device and in your account');
-  await expect(page.locator('.haveaccount')).toHaveCount(0); // she has her account
+  await expect(welcome).toHaveCount(0);
   await fits(page);
   expect(stored(email)).toMatchObject({ families: 1, children: 0 });
   await addChild(page, 'Amani');
   await expect.poll(() => stored(email).children, { timeout: 15_000 }).toBe(1);
-  // The sign-in line opens the account as before, where she chooses.
-  const other = await device(browser);
-  await other.page.goto('/');
-  await other.page.getByTestId('have-account').click();
-  await passGate(other.page);
-  await expect(other.page.getByTestId('p-account').getByRole('button', { name: 'Sign in' })).toBeVisible();
-  await expect(other.page.getByTestId('acc-create')).toHaveCount(0);
   expect(d.errors).toEqual([]);
 });

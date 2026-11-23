@@ -57,6 +57,9 @@ export async function openParents(page: Page): Promise<void> {
 }
 /** A child is added on the first screen or the "add a child" screen, as a parent does it; the starting check is skipped. */
 export async function addChild(page: Page, name: string, animal = 'zebra'): Promise<void> {
+  // On a device with no child and nobody signed in, the welcome comes first: start without an account.
+  await expect(page.getByTestId('welcome').or(page.getByLabel('A nickname'))).toBeVisible();
+  if (await page.getByTestId('welcome').count()) await page.getByTestId('way-start').click();
   await page.getByLabel('A nickname').fill(name);
   await page.getByRole('button', { name: animal }).click();
   await page.getByRole('button', { name: 'Stage 1' }).click();
@@ -81,7 +84,8 @@ export async function askForAccount(page: Page, email: string, code: string): Pr
 export async function askToSignIn(page: Page, email: string): Promise<void> {
   // The server sends one link per address in a short while (a second locally, a minute on the live one); the tests are faster than a parent.
   await page.waitForTimeout(2100);
-  await acc(page).getByRole('button', { name: 'Sign in' }).click();
+  // From the welcome's "Sign in" she is in the form already; in the grown-ups' area she opens it.
+  if (!(await page.getByTestId('acc-signin').count())) await acc(page).getByRole('button', { name: 'Sign in' }).click();
   await page.getByTestId('acc-email-in').fill(email);
   await acc(page).getByRole('button', { name: 'Send me the sign-in link' }).click();
   await expect(page.getByTestId('acc-sent')).toBeVisible();
