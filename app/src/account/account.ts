@@ -180,7 +180,7 @@ export function createAccount(device: DataStore, storage: KeyValue | undefined, 
     async download() {
       try {
         const [family, children, progress] = await Promise.all([remote.family(), remote.children(), remote.progress()]);
-        return JSON.stringify({ what: 'Everything stored about your family in Tens and Ones', downloaded: new Date().toISOString(), email: state.email, family, children, progress }, null, 2);
+        return JSON.stringify({ what: 'Everything stored about your family in Pawstep', downloaded: new Date().toISOString(), email: state.email, family, children, progress }, null, 2);
       } catch {
         return null;
       }

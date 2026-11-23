@@ -291,7 +291,7 @@ export function Parents({ data, profiles, settings, today, onSettings, onSave, o
         <div className="trow">
           <button className="soundbtn" type="button" onClick={() => setCode(exportCode(data))}>Make the code</button>
           {code && <button className="soundbtn" type="button" onClick={() => void navigator.clipboard?.writeText(code)}>Copy</button>}
-          {code && <a className="soundbtn" download={`${name}-tens-and-ones.txt`} href={`data:text/plain;charset=utf-8,${encodeURIComponent(code)}`}>Save as a file</a>}
+          {code && <a className="soundbtn" download={`${name}-pawstep.txt`} href={`data:text/plain;charset=utf-8,${encodeURIComponent(code)}`}>Save as a file</a>}
         </div>
         {code && <textarea readOnly value={code} rows={4} aria-label="The profile code" data-testid="code" onFocus={(e) => e.currentTarget.select()} />}
         <h3>Load a profile</h3>

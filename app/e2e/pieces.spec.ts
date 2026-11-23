@@ -10,7 +10,7 @@ test('the app opens without console errors and fits the screen', async ({ page }
 
   await page.goto('/#pieces');
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.getByRole('heading', { name: 'Tens and Ones' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pawstep' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Blocks' })).toBeVisible();
 
   // Tens digit red, ones digit blue.

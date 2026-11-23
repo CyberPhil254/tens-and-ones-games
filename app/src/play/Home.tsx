@@ -67,7 +67,7 @@ export function Home({ data, settings, today, shared, onSettings, onToday, onLes
   return (
     <section>
       <div className="top">
-        <h1 className="title"><span className="t">Tens</span> <span className="amp">&amp;</span> <span className="o">Ones</span></h1>
+        <h1 className="title">Pawstep</h1>
         {done ? <Oreo pose="sleeping" className="toppup" /> : <OreoAnim name="wave-hello" className="toppup" still={!greet} />}
       </div>
       <button type="button" className="whoami" onClick={onSwitch} disabled={!shared} aria-label={shared ? `${data.profile.nickname}. Change who is playing` : data.profile.nickname}>

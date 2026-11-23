@@ -4,6 +4,27 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## Pawstep, and the data protection wording (2026-11-24, pull request 62)
+
+**Database: no change.** Nothing is half done.
+
+1. **Data protection wording, from `docs/data-protection.md`, word for word.**
+   - The consent screen: the three paragraphs given there, and two boxes, both unticked and both needed: the parent's agreement, and her agreement to the data being kept outside Kenya. The same two boxes where a parent who is signed in without a family gives her invite code.
+   - The privacy page: the sections given there, in that order. The line about a lawyer is gone; the page ends "Version of 24 November 2026."
+   - `CONSENT_VERSION` is `2026-11-24`. It is stored with every family made from now on.
+   - Tests check the wording of the consent screen in full, that neither box is ticked for her, that the button needs both, and the privacy page's headings in order.
+2. **The app is called Pawstep** wherever a parent or child sees the name: the browser title, the name and label on the home screen (the app manifest), the heading on the first screen and the home screen, the privacy page, the "how this app teaches" page, the downloaded file and the saved profile file.
+   - Left as they are, so that no saved progress is lost: the repository name, the storage keys (`tens-and-ones.…`), the Worker names, and the start of a profile code (`TENS1.`).
+   - **Spoken sentences that say the old name: none.** I searched every recorded sentence; the name is never spoken. No clip needs recording.
+   - The lesson and the unit called "Tens and ones" keep their names: that is the maths, not the app.
+
+**For Philipp, because of the new address**
+- When the app is served from `https://pawstep.app`: in the Supabase dashboard set Site URL to `https://pawstep.app` and add `https://pawstep.app/` (with the slash) to Redirect URLs, or the emailed link will not bring a parent back signed in. Keep the old address there for as long as it is in use.
+- Progress saved in a browser belongs to the address it was saved under. A family that has only played at the `workers.dev` address without an account will find an empty app at `pawstep.app`. With an account, signing in brings everything across; without one, the profile code in the grown-ups' area moves a child. Say if the old address should hand saved progress over by itself, as the Netlify address once did.
+- The privacy page names "Resend" as the mail service, as the wording says. That is true once Resend is connected in Supabase.
+
+To confirm (in `docs/decisions.md`, dated 2026-11-24).
+
 ## Accounts and sync (2026-11-23, pull request 61)
 
 **Database: no change was needed.** No new file in `supabase/migrations/`; the app is built against exactly what `docs/supabase-setup.md` describes. New in `supabase/`: `config.toml`, the settings of the local Supabase the tests start (local addresses and local rate limits only; it changes nothing on the live project).
@@ -15,7 +36,7 @@ Built as `docs/accounts-spec.md` says. Nothing is half done. No new spoken sente
 - After the link: "Signed in as ...". A child that was on the device is asked about once: "Keep this progress in your account?" Yes sends it; no keeps it on that device for good.
 - Signed in: download everything stored (one file), sign out, delete the account. Removing a child under "Children on this device" deletes her on the server too.
 - On a device with no child yet, the first screen has "For a grown-up: I have an account, sign in" (behind the sum, like the grown-ups' area).
-- A privacy page, linked from the account card and reachable at `#privacy`. **Its wording, and that of the consent screen, is a draft until a lawyer has seen it.** The page says so itself.
+- A privacy page, linked from the account card and reachable at `#privacy`. Its wording and that of the consent screen are the ones in `docs/data-protection.md` (see the section above).
 - A child never sees a sign-in screen, an error from the network, or a wait.
 
 **How it works**
@@ -36,7 +57,7 @@ Built as `docs/accounts-spec.md` says. Nothing is half done. No new spoken sente
 2. In the Supabase dashboard, Authentication, URL Configuration: Site URL `https://tens-and-ones-app.philipp-79a.workers.dev`, and under Redirect URLs the same address **with a slash at the end** (`https://tens-and-ones-app.philipp-79a.workers.dev/`): that is where the emailed link sends the parent back.
 3. An email sender, as `docs/supabase-setup.md` says. Until then only your own address receives the link.
 4. An invite code (the SQL is in `docs/supabase-setup.md`).
-5. Have the consent screen and the privacy page read by a lawyer. When the wording changes, change `CONSENT_VERSION` in `app/src/account/config.ts` so that it is recorded which wording a parent agreed to.
+5. The wording of the consent screen and the privacy page is decided: see `docs/data-protection.md`, which is also the record of what the law asks and how the app meets it. Whenever that wording changes, change `CONSENT_VERSION` in `app/src/account/config.ts` so that it is recorded which wording a parent agreed to.
 
 **Limits you should know**
 - The emailed link signs in the browser it is opened in. A parent who uses the app installed on the home screen of an iPhone will have the link open in Safari, which is a different place: she is then signed in there, not in the installed app. A six-digit code typed into the app would solve it; Supabase's built-in email cannot carry one on the free plan, so this waits for the email sender (then: one line in the email template, and a small field in the app).
@@ -441,6 +462,7 @@ New or changed sentences: `npm run voice:todo`, record with `tools/voice/record.
 | 54 | Rewards early and often: the welcome treasure, treasures by paws, tricks by lessons mastered, unit badges; "Oreo's things" shows everything; paws and the changing stone after every round |
 | 55 | "Change name or picture" in the parents' area: only those two change |
 | 56 | A Stage 2 child starts in Stage 2: the check looks for gaps (two questions a lesson), a gap is a quick step back, Stage 1 is a folded banner, existing profiles placed again |
+| 62 | The app is called Pawstep; the consent screen (two boxes) and the privacy page use the wording of `docs/data-protection.md` |
 | 61 | Accounts and sync: parent sign-in by emailed link with invite code and consent, sync by lesson through a second DataStore, download and delete, privacy page; checks against a local Supabase |
 | 60 | Friends of 20, step by step, asks once: the second question had the same answer as the first |
 | 59 | Step-by-step exercises in the blocks: taking away through ten ("Sums to 20") and friends of 20 from the ones ("Friends of 20 and 100"); children past those places are taken back to them once |

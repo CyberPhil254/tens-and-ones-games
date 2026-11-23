@@ -1,4 +1,4 @@
-# Tens and Ones: the new app
+# Pawstep: the new app (repository name: tens-and-ones-games)
 
 The app that will replace the single-file game at the repository root. Until Philipp says so, the root `index.html` stays the live game and this folder deploys to its own Cloudflare project.
 

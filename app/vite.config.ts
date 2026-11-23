@@ -13,8 +13,8 @@ export default defineConfig({
       // The voice packs are the big files; the limit is raised for them.
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,mp3,json}'], maximumFileSizeToCacheInBytes: 8 * 1024 * 1024 },
       manifest: {
-        name: 'Tens and Ones',
-        short_name: 'Tens and Ones',
+        name: 'Pawstep',
+        short_name: 'Pawstep',
         description: 'Maths practice for primary school children.',
         lang: 'en',
         display: 'standalone',

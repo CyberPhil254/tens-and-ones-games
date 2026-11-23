@@ -2,18 +2,28 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { FriendPicture } from '../ui/FriendPicture';
 import { useAccount, type Account } from './account';
 
-/** The two sentences of the consent screen: what is stored, where, and why. */
-export function WhatIsStored() {
+/**
+ * The consent screen, word for word as in docs/data-protection.md (consent version 2026-11-24): what is
+ * stored, where and why, and two boxes, both unticked and both needed. One is the parent's agreement,
+ * the other her agreement to the data being kept outside Kenya.
+ */
+export function Consent({ agreed, abroad, onAgreed, onAbroad }: { agreed: boolean; abroad: boolean; onAgreed: (v: boolean) => void; onAbroad: (v: boolean) => void }) {
   return (
     <>
       <p>
-        We store your email address, so that you can sign in, and for each child the nickname, the animal picture, the stage and the progress
-        in the lessons (which lessons, right or wrong, how long an answer took, and when).
+        We store your email address, so that you can sign in, and for each child the nickname, the animal picture, the stage and the progress in the
+        lessons (which lessons, right or wrong, how long an answer took, and when). We use it only to teach your child and to show you how she is getting on.
       </p>
       <p>
-        It is kept on a server in Frankfurt, Germany, run for this app by Supabase, so that the progress follows your child to any device.
-        Nothing else is stored, and nothing is used for advertising or passed on.
+        It is kept on a server in Frankfurt, Germany, so that the progress follows your child to any device. The sign-in email is delivered by a mail
+        service in the United States, which is given your email address for that and nothing else. Nothing is used for advertising, and nothing is sold or passed on.
       </p>
+      <p>
+        You can see it, download it and delete it at any time, here in the grown-ups’ area. Deleting your account takes back your agreement. Without
+        an account the app works on this device alone.
+      </p>
+      <label className="agree"><input type="checkbox" checked={agreed} onChange={(e) => onAgreed(e.target.checked)} data-testid="acc-agree" /> <span>I am an adult and this child’s parent or guardian, and I agree to this being stored for my child.</span></label>
+      <label className="agree"><input type="checkbox" checked={abroad} onChange={(e) => onAbroad(e.target.checked)} data-testid="acc-abroad" /> <span>I agree that it is kept outside Kenya, in Germany and, for the sign-in email, in the United States.</span></label>
     </>
   );
 }
@@ -35,6 +45,7 @@ export function AccountPanel({ account, onPrivacy }: { account: Account; onPriva
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [agreed, setAgreed] = useState(false);
+  const [abroad, setAbroad] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [sure, setSure] = useState(false);
@@ -74,7 +85,7 @@ export function AccountPanel({ account, onPrivacy }: { account: Account; onPriva
               if (!text) return setMsg('The server cannot be reached just now. Try again when there is a connection.');
               const link = document.createElement('a');
               link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-              link.download = 'tens-and-ones-my-family.json';
+              link.download = 'pawstep-my-family.json';
               link.click();
               setTimeout(() => URL.revokeObjectURL(link.href), 5000);
               setMsg('The file has everything stored about your family.');
@@ -118,12 +129,10 @@ export function AccountPanel({ account, onPrivacy }: { account: Account; onPriva
         <p>You are signed in as <strong>{a.email}</strong>. One step is left: your invite code and your agreement.</p>
         {a.codeRefused && !msg && <p className="h2note" role="alert" data-testid="acc-msg">This invite code is not valid. Check it with the person who gave it to you.</p>}
         <label className="field"><span>Invite code</span><input value={code} onChange={(e) => setCode(e.target.value)} maxLength={20} autoComplete="off" autoCapitalize="characters" data-testid="acc-code" /></label>
-        <WhatIsStored />
-        <p>You can see it, download it and delete it at any time, here in the grown-ups’ area.</p>
-        <label className="agree"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} data-testid="acc-agree" /> <span>I am this child’s parent or guardian and I agree.</span></label>
+        <Consent agreed={agreed} abroad={abroad} onAgreed={setAgreed} onAbroad={setAbroad} />
         {msg && <p className="h2note" role="alert" data-testid="acc-msg">{msg}</p>}
         <div className="trow">
-          <button className="next" type="submit" disabled={busy || !agreed || code.trim().length < 6}>Create my account</button>
+          <button className="next" type="submit" disabled={busy || !agreed || !abroad || code.trim().length < 6}>Create my account</button>
           <button className="soundbtn" type="button" onClick={() => void account.signOut()}>Use without an account</button>
         </div>
         <p>{privacy}</p>
@@ -156,12 +165,10 @@ export function AccountPanel({ account, onPrivacy }: { account: Account; onPriva
     return card(
       <form onSubmit={ask(true)} data-testid="acc-consent">
         <h3>Before your account is made</h3>
-        <WhatIsStored />
-        <p>You can see it, download it and delete it at any time, here in the grown-ups’ area.</p>
-        <label className="agree"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} data-testid="acc-agree" /> <span>I am this child’s parent or guardian and I agree.</span></label>
+        <Consent agreed={agreed} abroad={abroad} onAgreed={setAgreed} onAbroad={setAbroad} />
         {msg && <p className="h2note" role="alert" data-testid="acc-msg">{msg}</p>}
         <div className="trow">
-          <button className="next" type="submit" disabled={busy || !agreed}>Send me the sign-in link</button>
+          <button className="next" type="submit" disabled={busy || !agreed || !abroad}>Send me the sign-in link</button>
           <button className="soundbtn" type="button" onClick={() => setMode('create')}>Back</button>
         </div>
         <p>{privacy}</p>

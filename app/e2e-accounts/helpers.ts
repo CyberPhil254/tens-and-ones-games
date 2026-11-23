@@ -73,6 +73,7 @@ export async function askForAccount(page: Page, email: string, code: string): Pr
   await page.getByTestId('acc-code').fill(code);
   await acc(page).getByRole('button', { name: 'Next' }).click();
   await page.getByTestId('acc-agree').check();
+  await page.getByTestId('acc-abroad').check();
   await acc(page).getByRole('button', { name: 'Send me the sign-in link' }).click();
   await expect(page.getByTestId('acc-sent')).toBeVisible();
 }

@@ -21,7 +21,7 @@ export function Pieces() {
   const step = (d: number) => setN((v) => Math.max(0, Math.min(99, v + d)));
   return (
     <main className="pieces">
-      <h1>Tens and Ones</h1>
+      <h1>Pawstep</h1>
       <p className="sub">The shared pieces. <a href="#">Back to the app</a></p>
 
       <h2>Blocks</h2>
