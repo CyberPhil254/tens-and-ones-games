@@ -37,28 +37,29 @@ test('home is one screen: the garden, Oreo large in the middle, one big button, 
     expect(m.bw, what).toBeGreaterThanOrEqual(220);
     // And nothing else to tap.
     expect((await controls(page)).map((c) => c.replace(/^Amani.*/, 'who').replace(/^\d+ of \d+.*|.*paws?.*|.*Oreo.*/s, 'paws')).sort(), what).toEqual(
-      ['For grown-ups: progress, settings, and why the app teaches this way', 'Play today’s games', 'Sound on', 'paws', 'who'].sort());
+      ['For grown-ups: progress, settings, and why the app teaches this way', 'Play today’s games', 'Sound on', 'The path. Counting, stone 1 of 4', 'paws', 'who'].sort());
     await expect(page.getByTestId('garden')).toHaveCount(0);
     await expect(page.locator('.machine, .station, .stone, .whylink')).toHaveCount(0);
   }
   expect(errors).toEqual([]);
 });
 
-test('when today’s games are done, the same screen offers the path and playing together', async ({ page }) => {
+test('when today’s games are done, the same screen offers playing together, and the path as always', async ({ page }) => {
   await seed(page, { doneOn: day(), lessons: { 's1-see': mastered() }, rewards: { treasures: {}, tricks: {}, awards: {}, lastOn: day() } });
   for (const size of SIZES) {
     await page.setViewportSize(size);
     await page.goto('/');
     await expect(page.getByTestId('home')).toHaveAttribute('data-done', 'true');
     expect(await oneScreen(page), `${size.width} x ${size.height}`).toBe(true);
-    for (const name of ['The path', 'Play together', 'Play again anyway']) {
+    await expect(page.getByTestId('home-path')).toBeVisible();
+    for (const name of ['Play together', 'Play again anyway']) {
       const b = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
       expect(b.y + b.height, `${name} at ${size.width} x ${size.height}`).toBeLessThanOrEqual(size.height);
       expect(b.height).toBeGreaterThanOrEqual(72);
     }
     await expect(page.getByRole('button', { name: 'Play today’s games' })).toHaveCount(0);
   }
-  await page.getByRole('button', { name: 'The path', exact: true }).click();
+  await page.getByTestId('home-path').click();
   await expect(page.getByTestId('garden')).toBeVisible();
   await backHome(page);
   await page.getByRole('button', { name: 'Play together' }).click();
@@ -239,4 +240,66 @@ test('setting up: the pictures and the stage cards fill the width in an even gri
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
+});
+
+test('home always shows where she is on the path: her stone with Oreo’s paw, the next two, the part and how far along', async ({ page }) => {
+  // Stage 2, in the middle of a part: one stone done, on the second of four.
+  await seed(page, { stage: 2, lessons: { 's2-count': mastered() } });
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    const what = `${size.width} x ${size.height}`;
+    const strip = page.getByTestId('home-path');
+    await expect(strip).toBeVisible();
+    await expect(strip).toHaveAccessibleName('The path. Tens and ones, stone 2 of 4');
+    await expect(strip.locator('.pathwhere strong')).toHaveText('Tens and ones');
+    await expect(strip.locator('.pathwhere span')).toHaveText('stone 2 of 4');
+    // Her stone, with the paw on it, and the next two.
+    await expect(strip.locator('.mini')).toHaveCount(3);
+    await expect(strip.locator('.mini.here .ic')).toHaveCount(1);
+    await expect(strip.locator('.mini:not(.here) .ic')).toHaveCount(0);
+    await expect.poll(() => strip.locator('img').evaluateAll((all) => all.every((i) => (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
+    const m = await strip.evaluate((el) => { const r = el.getBoundingClientRect(), h = el.querySelector('.mini.here')!.getBoundingClientRect(), o = el.querySelector('.mini:not(.here)')!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: r.height, here: h.width, other: o.width }; });
+    expect(m.here, what).toBeGreaterThan(m.other); // her stone is the big one
+    expect(m.top, what).toBeGreaterThanOrEqual(0);
+    expect(m.bottom, what).toBeLessThanOrEqual(size.height);
+    expect(m.left, what).toBeGreaterThanOrEqual(0);
+    expect(m.right, what).toBeLessThanOrEqual(size.width);
+    expect(m.h, what).toBeGreaterThanOrEqual(56);
+    // It covers neither Oreo nor the button, and home is still one screen.
+    const over = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const s = box('[data-testid=home-path]'), hit = (b: DOMRect) => !(b.left >= s.right || b.right <= s.left || b.top >= s.bottom || b.bottom <= s.top);
+      return [hit(box('.bigpup')), hit(box('.next.big')), hit(box('.hometop .whoami')), hit(box('[data-testid=home-goal]'))];
+    });
+    expect(over, what).toEqual([false, false, false, false]);
+    expect(await oneScreen(page), what).toBe(true);
+  }
+  // A tap opens the path, before today's games are done: it can be looked at, and nothing on it can be played yet.
+  await page.getByTestId('home-path').click();
+  const garden = page.getByTestId('garden');
+  await expect(garden).toBeVisible();
+  await expect(garden.locator('.plot[data-here=true] > summary')).toContainText('Tens and ones: 4 stones');
+  await expect(garden.locator('.plot[data-here=true] .stone[data-next]')).toHaveCount(1);
+  expect(await garden.locator('.plot[data-here=true] .stone').evaluateAll((all) => all.filter((s) => !(s as HTMLButtonElement).disabled && !(s as HTMLElement).dataset.locked).length)).toBe(0);
+  await backHome(page);
+});
+
+test('the strip at the end of a part shows the stones that are left, and after today’s games it is still there', async ({ page }) => {
+  const first = UNITS.find((u) => u.stage === 1)!;
+  // On the last stone of the first part: no stone of this part comes after it.
+  await seed(page, { doneOn: day(), lessons: Object.fromEntries(first.lessons.slice(0, -1).map((l) => [l.id, mastered()])), rewards: { treasures: { welcome: 'bowl' }, tricks: {}, awards: {}, lastOn: day() } });
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    await expect(page.getByTestId('home')).toHaveAttribute('data-done', 'true');
+    const strip = page.getByTestId('home-path'), n = first.lessons.length;
+    await expect(strip.locator('.pathwhere span')).toHaveText(`stone ${n} of ${n}`);
+    await expect(strip.locator('.pathwhere strong')).toHaveText(first.title);
+    await expect(strip.locator('.mini')).toHaveCount(1);
+    expect(await oneScreen(page), `${size.width} x ${size.height}`).toBe(true);
+  }
+  // After today's games the stones she has passed can be played from the path.
+  await page.getByTestId('home-path').click();
+  await expect(page.getByTestId('garden').locator(`[data-lesson=${first.lessons[0]!.id}]`)).toBeEnabled();
 });

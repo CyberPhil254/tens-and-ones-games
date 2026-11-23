@@ -4,6 +4,7 @@ import { NumberPad } from '../play/NumberPad';
 import { Choices, Flash, Prompt, Stage, useWait } from '../play/parts';
 import type { RoundApi } from '../play/round';
 import { SP } from '../speech/script';
+import { Frames } from '../ui/Frames';
 import { Box, Num } from '../ui/Num';
 import { Bone } from '../ui/Oreo';
 import type { GameProps } from './registry';
@@ -83,6 +84,8 @@ export function CountAndGuess({ q, level, round, first }: GameProps<'count'>) {
         <Stage>
           {!picture ? (
             !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
+          ) : q.kind === 'zero' ? (
+            <ZeroSum a={Number(m![1])} op={m![2] as '+' | '−'} b={Number(m![3])} />
           ) : (
             <div className="plate big" role="img" aria-label={`a plate with ${bones(q.ans)}`} data-testid="plate">
               {Array.from({ length: q.ans }, (_, i) => <Bone key={i} />)}
@@ -112,10 +115,43 @@ export function CountAndGuess({ q, level, round, first }: GameProps<'count'>) {
   );
 }
 
-/** Where bone `i` of a heap goes when it is packed: tens stand side by side, ten bones high, and the ones that are left stand apart. */
+/**
+ * A sum with zero in it, on a ten frame, so that she sees what happened and not only what is left.
+ * 5 − 5: the five counters, then all five crossed out, still in their places: all taken away.
+ * 5 + 0 and 0 + 5: the five counters, and beside them an empty place for the nothing that is added.
+ */
+function ZeroSum({ a, op, b }: { a: number; op: '+' | '−'; b: number }) {
+  const wait = useWait();
+  const [gone, setGone] = useState(0);
+  useEffect(() => {
+    if (op !== '−') return;
+    void (async () => { await wait(900); setGone(b); })();
+  }, [op, b, wait]);
+  if (op === '−') {
+    return (
+      <div className="zerosum" data-testid="zerosum" data-kind="take" data-gone={gone}>
+        <Frames blue={a} gone={gone} />
+        <p className="sub" data-testid="zeronote">{gone === a ? `All ${a} taken away.` : '\u00a0'}</p>
+      </div>
+    );
+  }
+  const none = <span className="nonebox" role="img" aria-label="nothing: zero"><Num n={0} /></span>;
+  return (
+    <div className="zerosum adding" data-testid="zerosum" data-kind="add">
+      {a === 0 ? none : <Frames blue={a} />}
+      <span className="plus">+</span>
+      {b === 0 ? none : <Frames blue={0} sun={b} />}
+    </div>
+  );
+}
+
+/**
+ * Where bone `i` of a heap goes when it is packed: tens stand side by side, ten bones high, and the ones that are left stand apart.
+ * Every column stands in fives, with a clear gap after the fifth bone, as the rods of ten stand in groups of five.
+ */
 function packedAt(i: number, n: number, many: boolean) {
   const tens = Math.floor(n / 10), col = Math.floor(i / 10), k = i % 10, across = many ? 9.4 : 3.4;
-  return { left: `${((col + 0.5 + (col >= tens ? 0.4 : 0)) / across) * 100}%`, top: `${7 + (9 - k) * 9.55}%` };
+  return { left: `${((col + 0.5 + (col >= tens ? 0.4 : 0)) / across) * 100}%`, top: `${6.5 + (9 - k + (k < 5 ? 0.9 : 0)) * 8.8}%` };
 }
 
 /**

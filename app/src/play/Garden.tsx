@@ -66,18 +66,50 @@ const stones = (n: number) => `${n} ${n === 1 ? 'stone' : 'stones'}`;
  * Stones she has passed show their steps, then a paw when the lesson is mastered. Tapping a stone further
  * along makes Oreo point at the stone that opens it.
  */
-export function Garden({ data, today, open, soundOff, onLesson, onHome }: GardenProps) {
-  const root = useRef<HTMLDivElement>(null);
-  /** Oreo is pointing at the next stone, after a locked one was tapped. Counted, so that every tap is answered. */
-  const [pointing, setPointing] = useState(0);
-  const nextLesson = opens(data.child);
-  const child = data.child, order = pathFor(child);
+/**
+ * Where she is on the path: her next stone, the part it is in, and the parts in their order.
+ * The path screen and the strip on the home screen both read it from here, so they always agree.
+ */
+export function whereOnPath(data: ProfileData) {
+  const child = data.child, order = pathFor(child), nextLesson = opens(child);
   // A child who started in Stage 2 sees the Stage 2 path. Stage 1 is folded away under one banner that a parent can open.
   const below = data.profile.stage === 2 ? UNITS.filter((u) => u.stage === 1 && !u.stretch) : [];
   const onPath = UNITS.filter((u) => !below.includes(u));
   const lessonsOf = (u: Unit) => order.filter((l) => plotOf(child, l) === u);
   /** The part she is in: where her next stone is, or the last part once everything is done. */
   const here = (nextLesson && onPath.find((u) => lessonsOf(u).some((l) => l.id === nextLesson.id))) ?? onPath.filter((u) => lessonsOf(u).length).pop();
+  return { nextLesson, below, onPath, lessonsOf, here };
+}
+
+/**
+ * The path, small, for the home screen: the stone she is on with Oreo's paw on it, the next two stones,
+ * the name of the part she is in and how far along she is in it. One tap opens the path.
+ */
+export function PathStrip({ data, onPath: open }: { data: ProfileData; onPath: () => void }) {
+  const { nextLesson, lessonsOf, here } = whereOnPath(data);
+  if (!here) return null;
+  const stones = lessonsOf(here), at = nextLesson ? stones.findIndex((l) => l.id === nextLesson.id) : stones.length - 1;
+  // The next two stones of her part; at its end there are fewer, and the strip says so by showing fewer.
+  const ahead = nextLesson ? Math.min(2, stones.length - 1 - at) : 0;
+  const where = `stone ${at + 1} of ${stones.length}`;
+  return (
+    <button className="pathstrip" type="button" onClick={open} data-testid="home-path" data-part={here.id} data-stone={at + 1} data-stones={stones.length} aria-label={`The path. ${here.title}, ${where}`}>
+      <span className="ministones" aria-hidden="true">
+        <span className="mini here"><img src={stone} alt="" draggable={false} /><Paw /></span>
+        {Array.from({ length: ahead }, (_, i) => <span key={i} className="mini"><img src={stone} alt="" draggable={false} /></span>)}
+      </span>
+      <span className="pathwhere"><strong>{here.title}</strong><span>{where}</span></span>
+      <span className="go" aria-hidden="true">›</span>
+    </button>
+  );
+}
+
+export function Garden({ data, today, open, soundOff, onLesson, onHome }: GardenProps) {
+  const root = useRef<HTMLDivElement>(null);
+  /** Oreo is pointing at the next stone, after a locked one was tapped. Counted, so that every tap is answered. */
+  const [pointing, setPointing] = useState(0);
+  const child = data.child;
+  const { nextLesson, below, onPath, lessonsOf, here } = whereOnPath(data);
   /** The parts that stand open. Hers to begin with; any other opens and folds on a tap. */
   const [shown, setShown] = useState<ReadonlySet<string>>(() => new Set(here ? [here.id] : []));
   const fold = (id: string, isOpen: boolean) => setShown((s) => {

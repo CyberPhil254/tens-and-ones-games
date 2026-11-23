@@ -1,3 +1,4 @@
+import { PathStrip } from './Garden';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { ProfileData, Settings } from '../data/profile';
 import { doneToday } from '../engine/apply';
@@ -48,8 +49,9 @@ function todayText(data: ProfileData, today: Day, done: boolean): ReactNode {
 
 /**
  * Home: one screen, no scrolling. The garden fills it, Oreo stands in the middle, and there is one
- * thing to do: play today's games. Under the button, the paws towards the next reward; they open
- * "Oreo's things". When today's games are done, the same screen offers the path and playing together.
+ * thing to do: play today's games. Above Oreo a small strip always shows where she is on the path; it
+ * opens the path, which can be looked at at any time. Under the button, the paws towards the next reward;
+ * they open "Oreo's things". When today's games are done, the same screen offers playing together.
  * The child's picture and name, the sound and the grown-ups' door are small, in the corners.
  */
 export function Home({ data, settings, today, shared, onSettings, onToday, onPath, onThings, onTogether, onSwitch, onParents }: HomeProps) {
@@ -88,6 +90,8 @@ export function Home({ data, settings, today, shared, onSettings, onToday, onPat
         </div>
       </div>
 
+      <PathStrip data={data} onPath={onPath} />
+
       <div className="homeoreo">
         {done ? <Oreo pose="sleeping" className="bigpup" /> : <OreoAnim name="wave-hello" className="bigpup" still={!greet} />}
       </div>
@@ -96,10 +100,9 @@ export function Home({ data, settings, today, shared, onSettings, onToday, onPat
         {done ? (
           <>
             <div className="homepair">
-              <button className="next" type="button" onClick={onPath}>The path</button>
               <button className="next" type="button" onClick={onTogether}>Play together</button>
+              <button className="next quiet" type="button" onClick={onToday}>Play again anyway</button>
             </div>
-            <button className="next quiet" type="button" onClick={onToday}>Play again anyway</button>
           </>
         ) : (
           <button className="next big" type="button" onClick={onToday} aria-describedby="today-text">Play today’s games</button>

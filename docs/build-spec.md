@@ -152,7 +152,7 @@ On first run the parent picks the stage, and **that stage is where new learning 
 
 ## 4. The game around it
 
-- **Home is one screen** (redesign of 2026-11-24): the garden scene edge to edge, Oreo large in the middle, one button "Play today's games", the row of paws with the next reward, her picture and name small at the top, sound and "For grown-ups" as corner controls. Nothing else. When today's games are done the same screen offers the path and playing together.
+- **Home is one screen** (redesign of 2026-11-24): the garden scene edge to edge, Oreo large in the middle, one button "Play today's games", the row of paws with the next reward, her picture and name small at the top, sound and "For grown-ups" as corner controls, and a small strip that always shows where she is on the path (her stone, the next two, the part and "stone 3 of 7") and opens it. Nothing else. When today's games are done the same screen offers playing together.
 - **The path** is its own screen, reached from home. It is a garden walk: one stepping stone per lesson, one part per unit, built in code from `art/props/` so stones can change as lessons are mastered. The part she is in is open; every other part, finished or still to come, is one line ("Counting in steps: 3 stones") that opens on a tap. It is a path, not a field of open stones:
   - The next stone is unmistakable: larger, gently lit, with Oreo standing on it. At most one more stone is open beside it.
   - A locked stone shows a padlock. Tapping it opens nothing: Oreo points at the stone that opens it and says "First finish this one."

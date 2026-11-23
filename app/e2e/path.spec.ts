@@ -96,8 +96,7 @@ test('free play after today’s games is only for stones she has passed, never f
   // Before today's games: nothing on the path can be played.
   await seed(page, { soundOff: true, lessons });
   await page.goto('/');
-  // Home does not offer the path yet: one thing to do.
-  await expect(page.getByRole('button', { name: 'The path', exact: true })).toHaveCount(0);
+  // The path can be looked at from home at any time; nothing on it can be played yet.
   await openPath(page);
   for (const id of ['s1-count', 's1-see', 's1-zero', 's1-estimate']) await expect(stone(page, id)).toBeDisabled();
 
@@ -106,8 +105,7 @@ test('free play after today’s games is only for stones she has passed, never f
   await page.goto('/');
   await page.reload();
   await collect(page); // today's games finished for the first time: the welcome treasure
-  await page.getByRole('button', { name: 'The path', exact: true }).click(); // now home offers it
-  await garden(page).locator('details').evaluateAll((all) => all.forEach((d) => { (d as HTMLDetailsElement).open = true; }));
+  await openPath(page);
   await expect(stone(page, 's1-count')).toBeEnabled(); // mastered
   await expect(stone(page, 's1-see')).toBeEnabled(); // passed once
   await expect(stone(page, 's1-zero')).toBeDisabled(); // the next stone: ahead

@@ -4,6 +4,55 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## Four fixes after the redesign preview (2026-11-24, pull request 65)
+
+**Database: no change. Engine, lessons, what is saved: no change. Spoken sentences: none added or changed, no clip needs recording.** One recorded sentence is no longer used ("The dark blue ones are 5. How many more are there?"). Nothing is half done.
+
+Before and after pictures are in `docs/fixes-65/` and in the pull request.
+
+### 1. Ten or more things stand in fives
+
+A new test opens every level of every game, before and after an answer, at phone and laptop width, and measures every row or column of ten or more like things for a clear gap after each fifth. What it found, and what was changed:
+
+| Where | Before | Now |
+|---|---|---|
+| About how many? (the bones packed into tens) | a column of ten bones, evenly spaced | two fives with a gap, in every column, the ones left over too |
+| Which place? (queue of 20), on a laptop | two rows of ten | each row in two fives |
+| Equal groups, arrays with ten rows | ten rows evenly spaced | a gap after the fifth row |
+| Fair shares, "How many groups?" before grouping | bones in one wrapped line | rows of ten, each in two fives |
+| Fair shares, the bones still to share, and a bowl with more than five | wrapped line; an even column | rows of ten in two fives; a gap after the fifth bone |
+
+Already in fives, checked by the same test: the rods, the loose blue ones, ten frames, the two rows for doubles, the dots of an array row, the fingers, the dots for "take away 9". Left as they are: the marks of a number line and the bar on Oreo's number line (lengths to scale, not things to count).
+
+### 2. The rule of the pictures
+
+In `docs/decisions.md`: numbers up to 20 on ten frames; above 20, and every question about tens and ones, red tens and blue ones; taking away through ten keeps the blocks.
+
+Every place where a game showed the other picture, and what changed:
+
+| Game | It showed | Now |
+|---|---|---|
+| See how many (High Five), steps 1 and 2 | 1 to 10 as a tower of blue ones | a ten frame; the hint is "The top row is 5. How many more are there?" |
+| Which is more / less, to 20 | both numbers as blocks | both on small ten frames, the numeral under each after her answer |
+| Oreo's Stories, "wants 10, has 4" | 4 as blue ones, "Show the blocks" | a ten frame, "Show a picture"; her answer fills the empty places in yellow |
+| Zero in her head (5 − 5, 5 + 0) | a plate with what is left | ten frames (see 3) |
+
+Looked at and left, with the reason in `docs/decisions.md`: the games whose question is about tens and ones even below 20 (Ten and some more, Pack ten, Fill the ten, the step-by-step 13 + ? = 20, and the others listed there); Sums to 20, Friends of ten and Friends of 20, which were on ten frames already; and the pictures that show a relation (two rows, number line, hundred square, bar model, fingers).
+
+**For the planning chat:** steps 2 and 3 of "See how many" are now the same exercise (a ten frame for a moment). Step 3 was the more abstract picture after the tower. Decide whether it should become something else.
+
+### 3. Sums with zero
+
+- 5 − 5: five counters on a ten frame, then all five crossed out and still in their places, with "All 5 taken away." under the frame. So after "Show a picture", and after a wrong answer.
+- 5 + 0 and 0 + 5: the counters, a plus sign, and a dashed empty box with 0, in the order of the sum.
+- Checked every taking-away picture, hint and after-answer picture: the only sums that can end at zero or add zero are in "Zero in her head". Sums to 20 never takes everything away (the question maker keeps the number taken smaller) and crosses counters out instead of removing them; a test holds that. The plate stays in "How many on the plate?", where an empty plate is the lesson.
+
+### 4. Home shows where she is on the path
+
+A strip under her name: her stone with a paw on it, the next two stones of her part, the part's name and "stone 3 of 7". Always there, also before today's games; a tap opens the path, which can always be looked at. What can be played is unchanged. Home is still one screen at 375 x 667, 375 x 812 and on a laptop; Oreo is a little smaller. When today's games are done, home offers "Play together" and "Play again anyway"; the separate "The path" button is gone because the strip is always there.
+
+To confirm (in `docs/decisions.md`, dated 2026-11-24): fourteen lines.
+
 ## Creating an account from the very first screen (2026-11-24, pull request 64)
 
 **Database: no change. No spoken sentence added or changed.** Nothing is half done.

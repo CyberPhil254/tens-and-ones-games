@@ -47,9 +47,9 @@ test('Fair shares, step 2: groups of a size; a miss rings the groups and counts 
   const pic = page.getByTestId('grouping');
   await expect(pic.locator('.ic')).toHaveCount(q.n);
   await expect(pic).not.toHaveClass(/ringed/);
-  // Before she answers the bones are one plain row: nothing shows the groups.
-  expect(await pic.locator('.grp').first().evaluate((e) => getComputedStyle(e).display)).toBe('contents');
-  await expect(pic.locator('.running').first()).toBeHidden();
+  // Before she answers the bones lie in plain rows, in fives: nothing shows the groups.
+  await expect(pic.locator('.grp, .running')).toHaveCount(0);
+  await expect(pic).toHaveClass(/infives/);
   await wrongChoice(page, q.ans).click();
   await expect(feedback(page)).toHaveText('Make the groups, then count the groups.');
   await expect(pic).toHaveClass(/ringed/);

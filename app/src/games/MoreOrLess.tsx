@@ -3,6 +3,7 @@ import { nth, ordinal } from '../maths/words';
 import { NumberPad } from '../play/NumberPad';
 import { Prompt, Stage } from '../play/parts';
 import { Blocks } from '../ui/Blocks';
+import { Frames } from '../ui/Frames';
 import { Num } from '../ui/Num';
 import type { GameProps } from './registry';
 
@@ -57,7 +58,10 @@ export function MoreOrLess({ q, level, round }: GameProps<'more'>) {
         <Prompt round={round} say={q.say}>{q.ask === 'more' ? 'Which is more?' : 'Which is less?'}</Prompt>
         <Stage>
           <div className="twonums apart" data-testid="twonums">
-            {[a, b].map((n) => <Blocks key={n} tens={Math.floor(n / 10)} ones={n % 10} small counted={line} />)}
+            {/* Numbers to 20 stand on ten frames; bigger ones are red tens and blue ones. */}
+            {[a, b].map((n) => (q.top === 20
+              ? <div key={n} className="framed"><Frames blue={n} small />{line && <span className="under"><Num n={n} /></span>}</div>
+              : <Blocks key={n} tens={Math.floor(n / 10)} ones={n % 10} small counted={line} />))}
           </div>
           {line && <MarkLine marks={[a, b]} ends={q.top === 20 ? [0, 20] : undefined} />}
         </Stage>

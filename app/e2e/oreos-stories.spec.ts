@@ -38,8 +38,9 @@ for (const level of [1, 2, 3]) {
     await next(page);
     const r = await story(page);
     kinds.add(r.kind);
-    await page.getByRole('button', { name: 'Show the blocks' }).click();
-    await expect(page.locator('.stage .blocks')).toBeVisible();
+    // A story about a number below ten and its friend shows a ten frame; every other story shows tens and ones.
+    await page.getByRole('button', { name: /^Show (the blocks|a picture)$/ }).click();
+    await expect(page.locator(/ = 10$/.test(r.eq) || /\? = 10/.test(r.eq) ? '.stage .frame, .stage .blocks' : '.stage .blocks')).toBeVisible();
     await choice(page, r.ans).click();
     await expect(feedback(page)).toHaveText(`Woof! ${r.eq}.`);
     await expect(bones(page)).toHaveCount(1);

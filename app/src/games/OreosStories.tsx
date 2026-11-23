@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react';
 import { Choices, Prompt, Stage } from '../play/parts';
 import { Blocks } from '../ui/Blocks';
 import { Box, Num } from '../ui/Num';
+import { TenFrame } from '../ui/TenFrame';
 import type { GameProps } from './registry';
 
 /** Text with every number in it shown in tens-and-ones colours; a "?" becomes the box. */
@@ -23,6 +24,8 @@ export function OreosStories({ q, round }: GameProps<'story'>) {
   const [blocks, setBlocks] = useState(false);
   const [done, setDone] = useState(false);
   const missing = q.eq.includes('?');
+  /** "She has 4, she wants 10": a number below ten and its friend. Shown on a ten frame, where the empty places are the answer. */
+  const toTen = q.a < 10 && / = 10$/.test(q.eq);
   return (
     <>
       <Prompt round={round} say={q.say}>
@@ -30,9 +33,9 @@ export function OreosStories({ q, round }: GameProps<'story'>) {
       </Prompt>
       <Stage>
         {blocks ? (
-          <Blocks tens={Math.floor(q.a / 10)} ones={q.a % 10} counted />
+          toTen ? <TenFrame n={q.a} added={done ? q.ans : 0} /> : <Blocks tens={Math.floor(q.a / 10)} ones={q.a % 10} counted />
         ) : (
-          !round.over && <button type="button" className="ghostbtn" onClick={() => setBlocks(true)}>Show the blocks</button>
+          !round.over && <button type="button" className="ghostbtn" onClick={() => setBlocks(true)}>{toTen ? 'Show a picture' : 'Show the blocks'}</button>
         )}
         {done && (
           <p className="eqline" data-testid="equation">

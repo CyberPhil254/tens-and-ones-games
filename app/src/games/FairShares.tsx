@@ -49,15 +49,16 @@ export function FairShares({ q, level, round }: GameProps<'share'>) {
           !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
         ) : q.kind === 'share' ? (
           <div className="sharing" data-testid="sharing">
-            <div className="heap" role="img" aria-label={`${left} bones still to share`} data-left={left}>{Array.from({ length: left }, (_, i) => <Bone key={i} />)}</div>
+            <div className="heap infives" role="img" aria-label={`${left} bones still to share`} data-left={left}>{Array.from({ length: left }, (_, i) => <Bone key={i} />)}</div>
             <div className={q.by > 5 ? 'bowls many' : 'bowls'} role="img" aria-label={`${q.by} bowls with ${rounds} bones in each`}>
               {Array.from({ length: q.by }, (_, b) => <div key={b} className="bowl">{Array.from({ length: rounds }, (_, i) => <Bone key={i} />)}</div>)}
             </div>
             {(missed || done) && <p className="sub" data-testid="each">{rounds} in each bowl</p>}
           </div>
         ) : (
-          <div className={grouped ? 'grouping ringed' : 'grouping'} role="img" aria-label={`${q.n} bones${grouped ? ` in ${q.ans} groups of ${q.by}` : ''}`} data-testid="grouping">
-            {Array.from({ length: q.ans }, (_, g) => (
+          <div className={grouped ? 'grouping ringed' : 'grouping infives'} role="img" aria-label={`${q.n} bones${grouped ? ` in ${q.ans} groups of ${q.by}` : ''}`} data-testid="grouping">
+            {/* Before they are grouped the bones lie in rows of ten, each row in two fives. */}
+            {!grouped ? Array.from({ length: q.n }, (_, i) => <Bone key={i} />) : Array.from({ length: q.ans }, (_, g) => (
               <div key={g} className="grp">
                 <span className="grpbones">{Array.from({ length: q.by }, (_, i) => <Bone key={i} />)}</span>
                 <span className="running">{grouped ? g + 1 : ''}</span>
