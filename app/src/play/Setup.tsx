@@ -4,12 +4,14 @@ import { FriendPicture } from '../ui/FriendPicture';
 import { Oreo } from '../ui/Oreo';
 
 /** For a grown-up: add a child. A nickname, an animal and the stage, nothing else. */
-export function AddChild({ first, onAdd, onCancel, onAccount, signedIn }: {
+export function AddChild({ first, onAdd, onCancel, onAccount, onInvite, signedIn }: {
   first: boolean;
   onAdd: (nickname: string, picture: Friend, stage: 1 | 2) => void;
   onCancel?: () => void;
   /** In a build with accounts, on a device with no child yet: a parent who has an account signs in to fetch her children. */
   onAccount?: () => void;
+  /** The same, for a parent who was given an invite code: she creates her account before adding a child. */
+  onInvite?: () => void;
   /** A parent is signed in on this device: the new child goes to her account. */
   signedIn?: boolean;
 }) {
@@ -31,6 +33,7 @@ export function AddChild({ first, onAdd, onCancel, onAccount, signedIn }: {
         }}
       >
         <h2>{first ? 'For a grown-up: who is going to play?' : 'For a grown-up: add a child'}</h2>
+        {first && signedIn && <p className="h2note" role="status" data-testid="add-signed-in">You are signed in. Now add your first child.</p>}
         <label className="field">
           <span>A nickname</span>
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} autoComplete="off" placeholder="For example Amani" />
@@ -66,7 +69,12 @@ export function AddChild({ first, onAdd, onCancel, onAccount, signedIn }: {
           {onCancel && <button className="soundbtn" type="button" onClick={onCancel}>Cancel</button>}
         </div>
       </form>
-          {onAccount && <p className="haveaccount"><button className="linkbtn" type="button" data-testid="have-account" onClick={onAccount}>For a grown-up: I have an account, sign in</button></p>}
+      {(onAccount || onInvite) && (
+        <p className="haveaccount">
+          {onInvite && <button className="linkbtn" type="button" data-testid="have-invite" onClick={onInvite}>For a grown-up: I have an invite code, create an account</button>}
+          {onAccount && <button className="linkbtn" type="button" data-testid="have-account" onClick={onAccount}>For a grown-up: I have an account, sign in</button>}
+        </p>
+      )}
     </section>
   );
 }

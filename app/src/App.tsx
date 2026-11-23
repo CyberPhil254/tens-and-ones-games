@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccountMaybe } from './account/account';
 import { AccountPanel } from './account/AccountPanel';
 import { Privacy } from './account/Privacy';
@@ -43,9 +43,9 @@ type Screen =
   | { at: 'things' }
   | { at: 'together' }
   /** The parents' area: first its check, then the area, and the page about the approach. */
-  | { at: 'gate'; to?: 'account' }
+  | { at: 'gate'; to?: 'account'; start?: 'create' }
   /** The parent's account by itself: after the emailed link, or to sign in on a device with no child yet. */
-  | { at: 'account' }
+  | { at: 'account'; start?: 'create' }
   | { at: 'privacy'; back: 'parents' | 'account' }
   | { at: 'parents' }
   /** The page about the approach, from the parents' area. */
@@ -62,6 +62,18 @@ const asRound = (p: Part): Round => (p.kind === 'warm' ? p : p.kind === 'new' ? 
  * The tester's door: "#try=friends.2" plays one round of a game level straight away, as free play.
  * It is for looking at a level, and for the browser tests; nothing in the app links to it.
  */
+/** From the emailed link on to adding the first child, once the store itself says that no child is saved. */
+function GoOn({ ask, go }: { ask: () => Promise<number>; go: () => void }) {
+  const goNow = useRef(go);
+  useEffect(() => { goNow.current = go; });
+  useEffect(() => {
+    let alive = true;
+    void ask().then((n) => { if (alive && !n) goNow.current(); });
+    return () => { alive = false; };
+  }, [ask]);
+  return null;
+}
+
 function tryFromHash(hash: string): Activity | null {
   const m = /^#try=([a-z]+)\.(\d{1,2})(?:\.(\d))?$/.exec(hash);
   if (!m || !(ALL_GAMES as readonly string[]).includes(m[1]!)) return null;
@@ -112,17 +124,20 @@ export function App() {
   // A parent who comes back from the emailed link sees her account first, whatever the device was showing.
   if (data.account && (screen.at === 'account' || account?.fromLink)) {
     const acc = data.account;
+    // The link was opened on a device with no child yet, and her account has none either: on to adding the first child.
+    const goOn = !!account?.fromLink && account.status === 'in' && !data.profiles.length && account.sync.phase === 'ok' && !account.sync.ask.length;
     return (
       <main>
         <section className="parents" data-testid="account-screen">
           <div className="gbar"><button className="back" type="button" onClick={() => { acc.seenLink(); home(); }}>← {data.profiles.length ? 'Home' : 'Back'}</button></div>
           <h1 className="ptitle">For grown-ups</h1>
-          <AccountPanel account={acc} onPrivacy={() => { acc.seenLink(); setScreen({ at: 'privacy', back: 'account' }); }} />
+          {goOn && <GoOn ask={data.countSaved} go={() => { acc.seenLink(); home(); }} />}
+          <AccountPanel account={acc} start={screen.at === 'account' ? screen.start : undefined} onPrivacy={() => { acc.seenLink(); setScreen({ at: 'privacy', back: 'account' }); }} />
         </section>
       </main>
     );
   }
-  if (screen.at === 'gate' && screen.to === 'account') return <main><Gate onOpen={() => setScreen({ at: 'account' })} onHome={home} /></main>;
+  if (screen.at === 'gate' && screen.to === 'account') { const start = screen.start; return <main><Gate onOpen={() => setScreen({ at: 'account', start })} onHome={home} /></main>; }
 
   const tryAct = tryFromHash(hash);
   if (tryAct) {
@@ -146,6 +161,7 @@ export function App() {
           onAdd={(n, p, s) => { data.create(n, p, s); home(); }}
           onCancel={data.profiles.length ? home : undefined}
           onAccount={data.account && !data.profiles.length && account?.status !== 'in' ? () => setScreen({ at: 'gate', to: 'account' }) : undefined}
+          onInvite={data.account && !data.profiles.length && account?.status !== 'in' ? () => setScreen({ at: 'gate', to: 'account', start: 'create' }) : undefined}
           signedIn={account?.status === 'in'}
         />
       </main>
