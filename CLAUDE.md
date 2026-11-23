@@ -6,6 +6,7 @@ A maths practice app for primary school children following the Cambridge Primary
 
 - `docs/product-plan.md`: where this is going, in phases
 - `docs/build-spec.md`: what to build now, the full build for Stages 1 and 2 Number
+- `docs/accounts-spec.md`: accounts and sync, the next thing to build
 - `docs/skill-map.md` and `docs/game-skills.md`: the skills, and what the existing games ask
 - `docs/decisions.md`: decisions already made, and open questions
 - `docs/research.md`: the learning research the design rests on
@@ -16,7 +17,7 @@ A maths practice app for primary school children following the Cambridge Primary
 Strategy and product decisions are made by Philipp, usually in a separate planning chat, and land in `docs/`. Your job here is to implement and build.
 
 - Do not change scope, pedagogy or product direction yourself.
-- During the full build, do not stop to ask. If the docs don't answer something, choose the option that best fits `docs/build-spec.md` and `docs/research.md`, record it in `docs/decisions.md` under "Decided during the build, to confirm", and carry on. Stop and ask only before: collecting any child data beyond nickname, picture, stage and progress; adding accounts, payments or any third-party service; changing anything at the repository root that the live game uses; or using Cambridge's wording or name beyond what the docs allow.
+- During the full build, do not stop to ask. If the docs don't answer something, choose the option that best fits `docs/build-spec.md` and `docs/research.md`, record it in `docs/decisions.md` under "Decided during the build, to confirm", and carry on. Stop and ask only before: collecting any data beyond what `docs/accounts-spec.md` lists; adding payments or any third-party service other than Supabase as specified there; changing anything at the repository root that the live game uses; or using Cambridge's wording or name beyond what the docs allow.
 - You may merge your own pull requests during the full build when all of these hold: CI is green, you have played the change on its preview, and it touches only `app/`, `docs/`, `tools/` and `art/`.
 - After each working session, update `docs/status.md`: what was built, what is half done, what you need decided. The planning chat reads this file.
 - Small commits with clear messages. Never commit secrets; keys go in `.env.local` (git-ignored) or the host's environment settings.
@@ -37,7 +38,7 @@ Strategy and product decisions are made by Philipp, usually in a separate planni
 - No timers or countdowns visible to the child. Response time is recorded silently.
 - The mascot and all illustrations are in `art/` (read `art/README.md` first). Use those pictures, shrunk for phones; do not draw a new puppy and do not use any picture for things the child counts.
 - Decoration must not compete with the maths. The puppy reacts to answers; it does not move while the child is thinking.
-- Child data: collect the minimum (nickname, stage, progress). No child email, no free text from children, no third-party analytics or ads.
+- Child data: collect the minimum (nickname, picture, stage, progress). With an account, the server also holds the parent's email and nothing more: see `docs/accounts-spec.md`. No child email, no real names asked for, no free text from children, no third-party analytics or ads.
 - Do not use the Cambridge logo or the word "endorsed". Write learning objectives in our own words; do not copy text from the framework.
 - Every instruction and hint says what to do, never only what not to do: "Look at the whole heap", not "Do not count"; "Try the bigger one", not "Not that one". A test fails if a sentence the app says or shows begins with "Don't", "Do not" or "No ".
 - All spoken text must come from recorded clips, as whole sentences. If you add or change a sentence, add it to the speech script and say in `docs/status.md` that clips need recording.
