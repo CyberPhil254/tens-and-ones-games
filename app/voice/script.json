@@ -407,6 +407,27 @@
    "pack": "games"
   },
   {
+   "id": "tap-the-red-ten",
+   "text": "Tap the red ten.",
+   "key": "Tap the red ten.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "look-at-oreos-bowl-see-how",
+   "text": "Look at Oreo's bowl. See how many places are still empty.",
+   "key": "Look at Oreo's bowl. See how many places are still empty.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "look-at-what-is-left-of",
+   "text": "Look at what is left of the ten. How many are there?",
+   "key": "Look at what is left of the ten. How many are there?",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
    "id": "the-dark-blue-ones-are-5",
    "text": "The dark blue ones are 5. How many more are there?",
    "key": "The dark blue ones are 5. How many more are there?",

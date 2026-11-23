@@ -146,7 +146,8 @@ test('the rule of the pictures: numbers to 20 on ten frames, bigger numbers and 
   await expect(page.locator('.stage .frame')).not.toHaveCount(0);
   await expect(page.locator('.stage .blocks')).toHaveCount(0);
   await open(page, 'sums.10');
-  await expect(page.getByTestId('downten').locator('.blocks')).toHaveCount(1);
+  await expect(page.getByTestId('thru').locator('.has .fives.ten')).toHaveCount(1); // a red ten and blue ones, not ten frames
+  await expect(page.locator('.stage .frame')).toHaveCount(0);
 });
 
 test('a sum with zero shows what happened: all the counters crossed out, or nothing added', async ({ page }) => {

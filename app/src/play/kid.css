@@ -192,3 +192,14 @@ body.kid:has(.kidpage) { background-color: #dce9b8; }
 .kid .seqchip { border-color: var(--wood-deep); }
 .kid .seqchip.hole { border-color: var(--amber); }
 .kid .card.game .fiverow + .controls, .kid .card.game .stage + .controls { margin-top: 14px; }
+/* Taking away through ten on a short phone: the picture's three areas and the answer keys share one screen. */
+@media (max-height: 720px) {
+  .kid .card.game:has(.thruwrap) > .prompt:first-of-type { font-size: clamp(24px, 6.4vw, 34px); }
+  .kid .card.game:has(.thruwrap) .prompt .storytxt { font-size: 16px; line-height: 1.28; margin-bottom: 2px; }
+  .kid .card.game:has(.thruwrap) > .prompt:first-of-type:has(.storytxt) { padding-top: 0; }
+  .kid .card.game:has(.thruwrap) .stage { margin: 2px 0 0; gap: 2px; }
+  .kid .card.game:has(.thruwrap) > .cheer { min-height: 50px; margin-top: 2px; }
+  .kid .card.game:has(.thruwrap) > .cheer .pup { width: 48px; height: 48px; --box: 48px; }
+  .kid .card.game:has(.thruwrap) > .cheer .fb { font-size: 16px; padding: 6px 10px; }
+  .kid .card.game:has(.thruwrap) .typed { min-height: 36px; line-height: 32px; font-size: 26px; margin-bottom: 4px; }
+}

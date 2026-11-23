@@ -208,7 +208,8 @@ export async function answerRight(page: Page): Promise<void> {
   if (await card.getByRole('button', { name: /^Take away the (one|\d ones)$/ }).count()) {
     await card.getByRole('button', { name: /^Take away the (one|\d ones)$/ }).click();
     await one((q.via as { rest: number }).rest).click();
-    await expect(card.getByTestId('downten')).toHaveAttribute('data-step', '2');
+    await card.getByRole('button', { name: /^Take \d from the ten$/ }).click();
+    await expect(card.getByTestId('thru')).toHaveAttribute('data-stage', '2');
   }
   // Half of a number with a ten and ones: part the ten, share the ones, the two small halves, then the whole.
   if (await card.getByTestId('halfsteps').count()) {
