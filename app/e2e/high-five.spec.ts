@@ -28,8 +28,10 @@ async function answer(page: Page, missFirst = false): Promise<number> {
     await wrong.click();
     await expect(wrong).toBeDisabled();
   }
+  // In pairs (the last step) there is no row of five to point at: she saw how many.
+  const pairs = (await page.locator('.fiverow .frame').last().getAttribute('data-fill')) === 'pairs';
   await choice(page, n).click();
-  await expect(page.getByTestId('feedback')).toHaveText(`Woof! ${explains(n)}`);
+  await expect(page.getByTestId('feedback')).toHaveText(pairs ? `Woof! ${n}. You just saw it!` : `Woof! ${explains(n)}`);
   return n;
 }
 const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)$/ }).click();
@@ -110,7 +112,7 @@ test("today's games for a new child: two rounds of See how many, a step up, bone
   // Nothing is handed over in the middle of today's games.
   expect(await collect(page)).toEqual([]);
 
-  // Round 2, the last step: a ten frame, seen for a moment. One miss, so five bones and a paw: passed.
+  // Round 2, the last step: a ten frame filled in pairs, seen for a moment. One miss, so five bones and a paw: passed.
   await expect(game(page)).toHaveAttribute('data-step', '2');
   for (let i = 0; i < 6; i++) {
     await expect(page.locator('.fiverow .frame')).toBeVisible();
@@ -329,12 +331,13 @@ test('every step, right and wrong: the picture, the hint', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Peek again' })).toHaveCount(0);
   await expect(page.locator('.fiverow .hands')).toBeVisible();
 
-  // Step 3: a ten frame, and the hint that goes with it.
+  // Step 3: a ten frame filled in pairs, and the hint that goes with it.
   await tryLevel(page, 3);
   await expect(page.locator('.fiverow .frame')).toBeVisible();
+  await expect(page.locator('.fiverow .frame')).toHaveAttribute('data-fill', 'pairs');
   const n3 = await shown(page);
   await page.locator('.choice').filter({ hasNotText: new RegExp(`^${n3}$`) }).first().click();
-  await expect(page.getByTestId('feedback')).toHaveText('The top row is 5. How many more are there?');
+  await expect(page.getByTestId('feedback')).toHaveText('Count the pairs in twos. Then see if one is left over.');
   await expect(page.locator('.cheer .pup[data-pose=not-yet]')).toBeVisible();
   await answer(page);
   await expect(page.locator('.fiverow .hands')).toBeVisible(); // the fingers come back with the answer

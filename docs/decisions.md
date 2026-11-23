@@ -57,6 +57,8 @@ Rows marked "proposed" are recommendations from the planning chat that Philipp h
 | 2026-11-24 | Ten or more things to count in a row or a column always stand in fives, with a clear gap after the fifth, as the rods stand in groups of five | Philipp. A ten that can be seen as two fives is not counted one by one |
 | 2026-11-24 | A sum with zero shows what happened, never only what is left: 5 − 5 is five counters, all crossed out and still in their places | Philipp. An empty plate by itself is not an explanation |
 | 2026-11-24 | Home always shows where she is on the path, in a small strip that opens the path. The path can always be looked at; what can be played is unchanged | Philipp |
+| 2026-11-24 | Confirmed from pull request 65: no "The path" button on the done-state home (the strip is always there); the strip shows only the stones of her current part; number-line marks and the bar on Oreo's number line stay ungrouped; the clip "The dark blue ones are 5. How many more are there?" stays unused | Philipp |
+| 2026-11-24 | "See how many", step 3: still a ten frame seen for a moment, but filled in pairs (the top and bottom of each column, left to right; an odd number has one single at the end) instead of along the top row. The hint points at the pairs and says what to do. A child already past step 3 is left where she is | Philipp. Steps 2 and 3 had become the same exercise; pairs are a second way of seeing a number without counting |
 
 ## Open questions (need Philipp)
 
@@ -330,3 +332,7 @@ Claude Code adds a line here for every detail it had to decide itself: the date,
 | 2026-11-24 | On the strip her stone carries a paw print; on the path screen Oreo herself stands on it and a paw marks a mastered stone | Philipp asked for the paw on the strip; Oreo at that size cannot be recognised |
 | 2026-11-24 | When today's games are done home offers "Play together" and "Play again anyway" side by side; the button "The path" is gone because the strip is always there | Two ways to the same screen, and no room for both at 375 x 667 |
 | 2026-11-24 | Oreo on home is a little smaller (31 % of the screen's height, was 36 %) | Room for the strip; allowed by the request |
+| 2026-11-24 | The hint at step 3 of "See how many" is "Count the pairs in twos. Then see if one is left over." Recorded with the same voice as the other clips | Philipp: it points at the pairs and says what to do. One sentence serves even and odd numbers |
+| 2026-11-24 | At step 3 the praise is "7. You just saw it!" for every number, not "5 and 2 make 7." | In pairs there is no row of five on the screen to point at. Both parts are recorded already; no other new clip |
+| 2026-11-24 | The single counter of an odd number stands on top of its column | The frame fills from the top, as it does along the rows |
+| 2026-11-24 | Nothing is changed in what is saved: a child past step 3, or with the lesson mastered, keeps her place; she meets the pairs when the lesson comes back in a warm-up | Philipp: she is left where she is |

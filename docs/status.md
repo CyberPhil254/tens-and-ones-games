@@ -4,6 +4,18 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## "See how many", step 3 in pairs (2026-11-24, pull request 66)
+
+**Database: no change. What is saved: no change.** Nothing is half done.
+
+- Step 3 of "See how many" is still a ten frame seen for a moment, now filled in pairs: the top and the bottom of each column, from the left; an odd number has one single at the end. Steps 1 and 2 fill along the top row as before.
+- **One new sentence, recorded** with the same voice (Kokoro, `af_heart`) and committed in `app/voice/clips/`: "Count the pairs in twos. Then see if one is left over." It is the hint at step 3. **No clip is waiting to be recorded.** If you want it in another voice later, it is in `docs/voice-script.md` like every other sentence.
+- At step 3 a right answer is praised with "7. You just saw it!" (already recorded), because there is no row of five to point at.
+- A child already past step 3 is left where she is.
+- The decisions on pull request 65 are written into `docs/decisions.md` as confirmed.
+
+To confirm (in `docs/decisions.md`, dated 2026-11-24): four lines, about the wording of the hint, the praise at step 3, where the single counter stands, and that nothing saved is touched.
+
 ## Four fixes after the redesign preview (2026-11-24, pull request 65)
 
 **Database: no change. Engine, lessons, what is saved: no change. Spoken sentences: none added or changed, no clip needs recording.** One recorded sentence is no longer used ("The dark blue ones are 5. How many more are there?"). Nothing is half done.
@@ -40,7 +52,7 @@ Every place where a game showed the other picture, and what changed:
 
 Looked at and left, with the reason in `docs/decisions.md`: the games whose question is about tens and ones even below 20 (Ten and some more, Pack ten, Fill the ten, the step-by-step 13 + ? = 20, and the others listed there); Sums to 20, Friends of ten and Friends of 20, which were on ten frames already; and the pictures that show a relation (two rows, number line, hundred square, bar model, fingers).
 
-**For the planning chat:** steps 2 and 3 of "See how many" are now the same exercise (a ten frame for a moment). Step 3 was the more abstract picture after the tower. Decide whether it should become something else.
+Steps 2 and 3 of "See how many" had become the same exercise; decided since then: step 3 fills the frame in pairs (pull request 66, above).
 
 ### 3. Sums with zero
 
