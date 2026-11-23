@@ -112,7 +112,8 @@ test('the rule of the pictures: numbers to 20 on ten frames, bigger numbers and 
   // See how many (to 10): a ten frame at every step, never the tower of ones.
   for (const level of [1, 2, 3]) {
     await open(page, `five.${level}`);
-    await expect(page.locator('.stage .frame')).toHaveCount(1);
+    // Steps 1 and 2: the ten frame. Step 3: the frame, the hands or a row of ones, all as five and some more.
+    await expect(page.locator(level < 3 ? '.stage .frame' : '.stage .frame, .stage .flash .hands, .stage .onesrow')).toHaveCount(1);
     await expect(page.locator('.stage .blocks')).toHaveCount(0);
   }
   // Which is more, to 20: each number on its ten frames, with its empty places.
