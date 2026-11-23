@@ -57,6 +57,7 @@ A privacy page says the same in full and names who runs the app and how to reach
 - The app uses only the public (anon) key. The service key is never in the repository, the app or the build.
 - Keys come from the build environment (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`). Philipp enters them in Cloudflare himself. Without them the app builds and runs device-only, so previews and tests need no backend.
 - Database changes are SQL files in the repository under `supabase/`, so the setup can be repeated.
+- The project, the tables, the security rules and the invite check exist since 23 November 2026: see `docs/supabase-setup.md` for what is there and how the app calls it. Build against that; a change to the database is a new file in `supabase/migrations/`, flagged in `status.md` so it can be applied to the live project.
 
 ## Checks
 

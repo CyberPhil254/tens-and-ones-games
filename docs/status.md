@@ -4,6 +4,10 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## From the planning chat: the Supabase backend exists (2026-11-23)
+
+The project, tables, row-level security, invite check and account deletion are live and tested (21 of 21 in `supabase/tests/two_accounts.sql`). What is there and how to call it: `docs/supabase-setup.md`. The app side of `docs/accounts-spec.md` is not started. Not yet done by Philipp: the sign-in address in the dashboard, the two build variables in Cloudflare, an email sender.
+
 ## Two concepts she had not understood: step-by-step exercises (2026-11-21, pull request 59)
 
 From Philipp's work with his daughter: she gets sums like 17 − 9 and 13 + ? = 20 right only by counting on her fingers, and the pictures did not show her a way. Nothing is half done. Six new sentences, all recorded.

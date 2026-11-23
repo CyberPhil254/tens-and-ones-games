@@ -40,6 +40,7 @@ Rows marked "proposed" are recommendations from the planning chat that Philipp h
 | 2026-11-15 | The full build is specified in `docs/build-spec.md`: all of Stages 1 and 2 Number as stage, unit, lesson and step; the adaptive engine; the garden path; rewards by mastery; parent notes on why each lesson works. It replaces `phase-1-spec.md` | Philipp asked for one full build; the planning chat researched and wrote it |
 | 2026-11-15 | The child cannot skip. She is offered choices sometimes, but every option is something the engine has already chosen for her (order, which open lesson first, the story, the reward). Her choice is always honoured; there is no option that means less or easier work | Philipp: the feeling of choosing matters, the learning must not depend on it. Choice raises motivation most when it does not change the teaching (Patall et al. 2008) |
 | 2026-11-23 | Accounts and sync are built now, for testing with other families: parent sign-in by emailed link, by invitation, with Supabase. The server holds the parent's email, each child's nickname, picture, stage and progress, and the consent. Specified in `docs/accounts-spec.md` | Philipp wants to share the app for testing with progress kept in a database. This reverses the row below |
+| 2026-11-23 | The Supabase project is `tens-and-ones` in Frankfurt (EU), free plan, set up from the planning chat; tables, security rules and the invite check are in `supabase/migrations/` | Philipp agreed organization and region. No African region exists; the EU is the easiest to explain to parents |
 | 2026-11-15 | Accounts and sync are not part of the full build. Progress is stored on the device behind one interface, with a save and load code for moving it | Keeps the build free of outside services and of child data on a server until the legal check is done |
 | 2026-11-15 | New and changed sentences are recorded with the existing Kokoro voice so nothing is silent. A better voice engine can replace all clips later from the same script | The voice engine choice needs an account and key from Philipp and should not hold up the build |
 | 2026-11-15 | The app says "Oreo", not "the puppy", in writing and in speech | Answers Claude Code's question in `status.md` |
@@ -68,7 +69,7 @@ Questions 8 to 14 were raised by Claude Code on 15 November 2026 and answered by
 9. Answered: record nothing. Equations stay stitched from number clips; only instructions and feedback become whole sentences in voice v2.
 10. Answered: a second Netlify site built from `app/`.
 11. Answered: import the existing progress. Open: the transfer mechanism between the two sites, to be proposed by Claude Code at work package 5.
-12. Answered: emailed link. Open: the Supabase region, decided at work package 5.
+12. Answered: emailed link, and the region: Frankfurt (23 November 2026).
 13. Answered: Claude Code writes `docs/game-skills.md`, not curriculum content.
 14. Answered: keep the 702 clips behind sentence ids.
 
