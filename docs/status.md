@@ -4,6 +4,17 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## Creating an account from the very first screen (2026-11-24, pull request 64)
+
+**Database: no change. No spoken sentence added or changed.** Nothing is half done.
+
+- On the first screen (a device with no child yet, in a build with accounts) there are now two lines under the form: "For a grown-up: I have an invite code, create an account" and, as before, "For a grown-up: I have an account, sign in". Starting without an account is still the default: the form with "Start" comes first.
+- The new line is behind the same sum as the grown-ups' area and opens the same create flow (email and invite code, then the consent with its two boxes, then the emailed link).
+- When the emailed link is opened on a device with no child, and the account has none either, the app goes straight on to adding the first child, with the line "You are signed in. Now add your first child." A parent whose account already has children sees her account as before.
+- Tests: a new browser test against the local Supabase plays the whole way (first screen, sum, create, link, first child stored in the account); the device-only build is checked to show neither line.
+
+To confirm (in `docs/decisions.md`, dated 2026-11-24).
+
 ## The child's home and the path, redesigned (2026-11-24, pull request 63)
 
 **Database: no change. Engine, lessons, what is saved: no change. Spoken sentences: none added or changed, no clip needs recording.** Nothing is half done.
