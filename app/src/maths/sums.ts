@@ -62,10 +62,11 @@ const HINT = {
 } satisfies Record<string, { hint: string; sayHint: Piece[] }>;
 
 function add(d: Dice, a: number, b: number, pad: boolean, how?: { hint: string; sayHint: Piece[] }): SumsQ {
-  const ans = a + b, through = a < 10 && ans > 10;
+  // Through ten starts from the bigger number, whichever comes first: 4 + 9 is 9 + 1 = 10, then 3 more.
+  const ans = a + b, big = Math.max(a, b), small = Math.min(a, b), through = big < 10 && ans > 10;
   return {
     kind: 'add', a, b, ans,
-    ...(through ? { via: { first: 10 - a, rest: b - (10 - a) } } : {}),
+    ...(through ? { via: { first: 10 - big, rest: small - (10 - big) } } : {}),
     ...(pad ? {} : { opts: choices(d, ans, [ans + 1, ans - 1, ans + 2, ans - 2, a, ...(through ? [ans - 10, 10] : [])]) }),
     eq: `${a} + ${b} = ${ans}`,
     say: [a, 'frag.plus', b, ALTOGETHER],

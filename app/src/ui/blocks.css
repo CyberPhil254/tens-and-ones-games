@@ -284,5 +284,19 @@
 .thru .tline .at { fill: var(--sun); stroke: var(--ink); stroke-width: 2.5; transition: cx 0.5s ease-in-out; }
 .thruwrap .steplines { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; min-height: 26px; font-family: var(--display); font-size: 20px; line-height: 1.25; }
 .thruwrap .steplines .q { display: inline-block; min-width: 1.2em; padding: 0 4px; border: 2px dashed var(--ink); border-radius: 6px; background: var(--sun); text-align: center; }
+/* Adding through ten: the mirror picture. Ten places in two fives, the smaller number beside them, no bowl. */
+.thru.addthru { grid-template-columns: auto 72px; }
+.addthru .addcol { display: grid; justify-items: center; gap: 2px; }
+.addthru .addnum { font-family: var(--display); font-weight: 600; font-size: calc(var(--u) * 2); line-height: 1; height: calc(var(--u) * 2); animation: blocks-pop 0.28s ease-out; letter-spacing: calc(var(--u) * 0.9); }
+.addthru .has { gap: calc(var(--u) * 0.7); align-items: flex-end; }
+.addthru .has i.place { border: 2px dashed var(--ink); background: #fff; }
+.addthru .has i.came { animation: add-arrive 0.5s ease-out; }
+.addthru .fives.packed { animation: add-pack 0.45s ease-out; }
+.addthru .plus { font-family: var(--display); font-weight: 600; font-size: calc(var(--u) * 1.5); line-height: 1; align-self: center; }
+.addthru .loose.beside { animation: add-beside 0.5s ease-out; }
+@keyframes add-arrive { from { transform: translateX(calc(var(--u) * 5)) translateY(calc(var(--u) * 1)); opacity: 0.5; } }
+@keyframes add-pack { from { transform: scale(1.12); filter: brightness(1.25); } }
+@keyframes add-beside { from { transform: translateX(calc(var(--u) * 2.4)); } }
+@media (prefers-reduced-motion: reduce) { .addthru .has i.came, .addthru .fives.packed, .addthru .loose.beside { animation: none; } }
 @media (max-height: 720px) { .thru { --u: clamp(10px, 2.9vw, 12px); } .thruwrap .steplines { font-size: 18px; min-height: 24px; } }
 @media (prefers-reduced-motion: reduce) { .thru .obowl i.in, .thru .fives.ten.crack { animation: none; } .thru .tline .at { transition: none; } }

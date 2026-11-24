@@ -12,7 +12,7 @@ import { nextEarned, nextGoal, paws, type Goal } from '../engine/rewards';
 import { GAMES, type GameProps } from '../games/registry';
 import { goalLine, PawRow } from './Reward';
 import { makeQuestion, type GameId } from '../maths/questions';
-import { dice } from '../maths/random';
+import { dice, seededRng } from '../maths/random';
 import { wording } from '../speech/catalogue';
 import { chime } from '../speech/chime';
 import type { Piece } from '../speech/script';
@@ -35,7 +35,7 @@ export type Round =
   /** Free play of a lesson step. It moves the rating and nothing else. */
   | { kind: 'free'; n: number; slot: Slot }
   /** Questions straight from game levels: Quick Paws, and the tester's door. */
-  | { kind: 'quick' | 'try'; n: number; from: Activity[]; /** The lesson step being tried, when it is one. */ at?: Slot };
+  | { kind: 'quick' | 'try'; n: number; from: Activity[]; /** The lesson step being tried, when it is one. */ at?: Slot; /** Picks the first question, to show one example. */ seed?: number };
 
 interface Asked {
   lesson: string;
@@ -66,7 +66,8 @@ function draw(round: Round, last: Asked | null, no: number): Asked {
     ({ lesson, step } = slot);
     act = d.pick(LESSON.get(lesson)!.steps[step]!.from);
   }
-  return { lesson, step, act, no, q: makeQuestion(act.game, act.level, Math.random, act.variant) };
+  const rng = no === 0 && 'seed' in round && round.seed !== undefined ? seededRng(round.seed) : Math.random;
+  return { lesson, step, act, no, q: makeQuestion(act.game, act.level, rng, act.variant) };
 }
 
 /** What a remark under the question is: the reaction to an answer, or an explanation along the way. */

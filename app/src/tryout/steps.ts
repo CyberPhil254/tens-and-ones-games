@@ -5,6 +5,7 @@
  *   #try                 the list
  *   #try=s1-add.2        the second step of a lesson
  *   #try=friends.2       one game level by itself (the older form, which the browser tests use)
+ *   #try=s1-calc20.4@41  the same step, starting with one fixed question (the number picks it), to show one example
  *   …#review             the same, with a note and a thumb for each step, kept on this device
  */
 import { LESSON, PATH, type Activity, type Lesson, type StepKind } from '../engine/curriculum';
@@ -29,12 +30,14 @@ export const stepName = (s: TryStep) => `${s.lesson.title}, step ${s.step + 1} o
 
 export type Tried =
   | { what: 'list'; review: boolean }
-  | { what: 'step'; review: boolean; address: string; from: Activity[]; at: TryStep | null };
+  | { what: 'step'; review: boolean; address: string; from: Activity[]; at: TryStep | null; /** Picks the first question. */ seed?: number };
 
 /** What a "#try…" address asks for, or null when the address is something else. */
 export function parseTry(hash: string): Tried | null {
   const review = hash.endsWith('#review');
-  const h = review ? hash.slice(0, -'#review'.length) : hash;
+  const whole = review ? hash.slice(0, -'#review'.length) : hash;
+  const pinned = /@(\d{1,7})$/.exec(whole);
+  const h = pinned ? whole.slice(0, pinned.index) : whole, seed = pinned ? { seed: Number(pinned[1]) } : {};
   if (h === '#try') return { what: 'list', review };
   const m = /^#try=([a-z0-9-]+)\.(\d{1,2})(?:\.(\d))?$/.exec(h);
   if (!m) return null;
@@ -42,10 +45,10 @@ export function parseTry(hash: string): Tried | null {
   const lesson = LESSON.get(m[1]!);
   if (lesson) {
     if (m[3] !== undefined || n < 1 || n > lesson.steps.length) return null;
-    return { what: 'step', review, address: h, from: lesson.steps[n - 1]!.from, at: { lesson, step: n - 1, address: h } };
+    return { what: 'step', review, address: h, from: lesson.steps[n - 1]!.from, at: { lesson, step: n - 1, address: h }, ...seed };
   }
   if (!(ALL_GAMES as readonly string[]).includes(m[1]!)) return null;
   const game = m[1] as GameId;
   if (n < 1 || n > LEVELS_OF[game]) return null;
-  return { what: 'step', review, address: h, from: [{ game, level: n, ...(m[3] === undefined ? {} : { variant: Number(m[3]) }) }], at: null };
+  return { what: 'step', review, address: h, from: [{ game, level: n, ...(m[3] === undefined ? {} : { variant: Number(m[3]) }) }], at: null, ...seed };
 }

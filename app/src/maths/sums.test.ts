@@ -60,9 +60,10 @@ describe('Sums to 20: every question the maker can make', () => {
   it('through ten: the first part reaches ten exactly, and something is left to do after it', () => {
     for (const q of many(9)) {
       expect(q.via).toBeDefined();
-      expect(q.a + q.via!.first).toBe(10);
+      // Adding starts from the bigger number, whichever comes first: 4 + 9 is 9 + 1 = 10, then 3 more.
+      expect(Math.max(q.a, q.b) + q.via!.first).toBe(10);
       expect(q.via!.rest).toBeGreaterThanOrEqual(1);
-      expect(q.via!.first + q.via!.rest).toBe(q.b);
+      expect(q.via!.first + q.via!.rest).toBe(Math.min(q.a, q.b));
       expect(q.hint).toBe('Fill the ten first. Then add the rest.');
     }
     for (const q of many(10)) {

@@ -27,7 +27,10 @@ const type = async (page: Page, n: number) => {
   await expect(page.getByTestId('typed')).toHaveText(String(n));
   await page.getByRole('button', { name: 'That is my answer' }).click();
 };
-const through = (s: Sum) => (s.op === '+' ? s.a < 10 && s.ans > 10 : s.op === '−' && s.a > 10 && s.ans < 10);
+/** Adding goes through ten from the bigger number, whichever comes first. */
+const through = (s: Sum) => (s.op === '+' ? Math.max(s.a, s.b) < 10 && s.ans > 10 : s.op === '−' && s.a > 10 && s.ans < 10);
+/** The picture a sum gets: ten frames, or tens and ones where it goes through ten (packing a ten, or unpacking one). */
+const pictureOf = (s: Sum) => (!through(s) ? '.frames' : s.op === '−' ? '[data-testid=thru]' : '[data-testid=addthru]');
 const hintFor = (s: Sum) =>
   through(s) ? (s.op === '+' ? 'Fill the ten first. Then add the rest.' : 'Go down to ten first. Then take away the rest.')
   : s.op === '+' ? 'Count on from the blue ones. The yellow ones come next.'
@@ -198,29 +201,79 @@ test.describe('Doubles', () => {
 });
 
 test.describe('Sums to 20', () => {
-  test('step 1: adding through ten fills the first frame; a miss replays the move', async ({ page }) => {
+  test('step 1: adding through ten packs a ten, from the bigger number; she makes the two moves, and a miss replays them', async ({ page }) => {
     const errors = watch(page);
     await openGame(page, 'sums', 9);
     await expect(page.getByTestId('title')).toHaveText('Sums to 20');
     const s = await sum(page);
     expect(through(s)).toBe(true);
-    const frames = page.locator('.frames');
-    await expect(frames.locator('.frame')).toHaveCount(2);
-    // The first frame is full: the blue ones and the yellow ones that went across. The rest are in the second.
-    await expect(frames.locator('.frame').first().locator('.dot')).toHaveCount(10);
-    await expect(frames.locator('.frame').first().locator('.dot.sun')).toHaveCount(10 - s.a);
-    await expect(frames.locator('.frame').nth(1).locator('.dot.sun')).toHaveCount(s.ans - 10);
+    const big = Math.max(s.a, s.b), small = Math.min(s.a, s.b), first = 10 - big, rest = small - first;
+    const pic = page.getByTestId('addthru'), has = page.getByTestId('addthru-has');
+    // Tens and ones, not ten frames. The bigger number stands as ones in two fives with its empty places up to ten.
+    await expect(page.locator('.frames')).toHaveCount(0);
+    await expect(pic).toHaveAttribute('data-stage', '0');
+    await expect(has.locator('[data-testid=addthru-ten] i.dark, [data-testid=addthru-ten] i.light')).toHaveCount(big);
+    await expect(has.locator('[data-testid=addthru-ten] i.place')).toHaveCount(first);
+    await expect(page.getByTestId('addthru-ones').locator('i.dark, i.light')).toHaveCount(small);
+    await expect(page.getByTestId('addthru-line')).toHaveAttribute('data-at', String(big));
+    await expect(page.getByTestId('steplines').locator('li')).toHaveCount(0);
+    // Move 1, on her tap: the places are filled, and the ten ones pack into one red ten.
+    await page.getByRole('button', { name: 'Fill the ten' }).click();
+    await expect(pic).toHaveAttribute('data-stage', '1');
+    await expect(has).toHaveAttribute('data-tens', '1');
+    await expect(has.locator('.fives.ten i.red')).toHaveCount(10);
+    await expect(page.getByTestId('steplines')).toHaveText(`${big} + ${first} = 10`);
+    await expect(page.getByTestId('addthru-line').locator('.hop')).toHaveCount(1);
+    await expect(page.getByTestId('addthru-line')).toHaveAttribute('data-at', '10');
+    // Move 2: the rest stands beside the ten. The answer is nowhere as a digit.
+    await page.getByRole('button', { name: 'Put the rest beside the ten' }).click();
+    await expect(pic).toHaveAttribute('data-stage', '2');
+    await expect(page.getByTestId('addthru-ones').locator('i.dark, i.light')).toHaveCount(rest);
+    await expect(page.getByTestId('steplines').locator('li').nth(1)).toHaveText(`10 + ${rest} = ?`);
+    await expect(page.getByTestId('addthru-line').locator('.hop')).toHaveCount(2);
+    await expect(page.getByTestId('addthru-num')).toHaveCount(0);
+    expect(await pic.innerText()).not.toMatch(new RegExp(`\\b${s.ans}\\b`));
+    // A miss: told what to do, and the picture plays itself again from the start.
     await wrongChoice(page, s.ans).click();
     await expect(feedback(page)).toHaveText('Fill the ten first. Then add the rest.');
-    // The replay: the yellow ones go back and come again, the ten first.
-    await expect(frames).toHaveAttribute('data-sun', '0');
-    await expect(frames).toHaveAttribute('data-sun', String(10 - s.a));
-    await expect(frames).toHaveAttribute('data-sun', String(s.b), { timeout: 8000 });
+    await expect(pic).toHaveAttribute('data-stage', '0');
+    await expect(pic).toHaveAttribute('data-stage', '2', { timeout: 8000 });
     await choice(page, s.ans).click();
-    const first = 10 - s.a;
-    await expect(feedback(page)).toHaveText(`Woof! ${first} ${first === 1 ? 'fills' : 'fill'} the ten. 10 and ${s.ans - 10} make ${s.ans}.`);
+    await expect(feedback(page)).toHaveText(`Woof! ${first} ${first === 1 ? 'fills' : 'fill'} the ten. 10 and ${rest} make ${s.ans}.`);
+    // The end: one red ten and the blue ones, with the number above them, its tens digit red and its ones digit blue.
+    await expect(page.getByTestId('addthru-num')).toHaveText(String(s.ans));
+    await expect(page.getByTestId('steplines').locator('li').nth(1)).toHaveText(`10 + ${rest} = ${s.ans}`);
     await fitsTheScreen(page);
     expect(errors).toEqual([]);
+  });
+
+  test('the example of 24 November: the story of 4 + 9 starts from the 9, plays itself when the picture is asked for, and its keys stay on a 375 x 667 screen', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/#try=s1-calc20.4@282');
+    await expect(page.getByTestId('prompt')).toContainText('Oreo has 4 bones. She finds 9 more.');
+    await page.getByRole('button', { name: 'Show a picture' }).click();
+    const pic = page.getByTestId('addthru');
+    // Nine ones as five and four with one empty place, and the four beside them. Then it plays by itself.
+    await expect(pic).toHaveAttribute('data-stage', '0');
+    await expect(page.getByTestId('addthru-ten').locator('.col').first().locator('i.dark')).toHaveCount(5);
+    await expect(page.getByTestId('addthru-ten').locator('.col').nth(1).locator('i.light')).toHaveCount(4);
+    await expect(page.getByTestId('addthru-ten').locator('i.place')).toHaveCount(1);
+    await expect(page.getByTestId('addthru-ones').locator('i.dark')).toHaveCount(4);
+    await expect(pic).toHaveAttribute('data-stage', '1', { timeout: 6000 });
+    await expect(page.getByTestId('steplines')).toHaveText('9 + 1 = 10');
+    await expect(page.getByTestId('addthru-line').locator('.hop').first()).toHaveAttribute('data-to', '10');
+    await expect(pic).toHaveAttribute('data-stage', '2', { timeout: 6000 });
+    await expect(page.getByTestId('steplines').locator('li').nth(1)).toHaveText('10 + 3 = ?');
+    await expect(page.getByTestId('addthru-line').locator('.hop').nth(1)).toHaveAttribute('data-to', '13');
+    await expect(page.getByTestId('addthru-ones').locator('i.dark')).toHaveCount(3);
+    // Everything she needs is on the screen at once: the picture and every key of the number pad.
+    const keys = await page.getByTestId('numpad').boundingBox();
+    expect(keys!.y + keys!.height).toBeLessThanOrEqual(667);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await type(page, 13);
+    await expect(page.getByTestId('addthru-num')).toHaveText('13');
+    await expect(page.getByTestId('addthru-num').locator('.t')).toHaveText('1');
+    await expect(page.getByTestId('addthru-num').locator('.o')).toHaveText('3');
   });
 
   /** What the picture of taking away through ten shows now. */
@@ -383,12 +436,12 @@ test.describe('Sums to 20', () => {
     await openGame(page, 'sums', 11);
     for (let i = 0; i < 6; i++) {
       const s = await sum(page);
-      await expect(page.locator('.frames, [data-testid=thru]')).toHaveCount(0);
+      await expect(page.locator('.frames, [data-testid=thru], [data-testid=addthru]')).toHaveCount(0);
       if (i % 2 === 0) {
         await type(page, s.ans === 20 ? 19 : s.ans + 1);
         await expect(feedback(page)).toHaveText(hintFor(s));
-        // The picture comes back: ten frames, or her own picture of taking away through ten.
-        await expect(page.locator(s.op === '−' && through(s) ? '[data-testid=thru]' : '.frames')).toBeVisible();
+        // The picture comes back: ten frames, or tens and ones for a sum that goes through ten.
+        await expect(page.locator(pictureOf(s))).toBeVisible();
       }
       await type(page, s.ans);
       await expect(feedback(page)).toContainText('Woof!');
@@ -407,8 +460,8 @@ test.describe('Sums to 20', () => {
     await expect(page.getByTestId('prompt')).toContainText(s.op === '+' ? 'How many bones does she have now?' : 'How many bones are left?');
     await type(page, s.ans === 20 ? 19 : s.ans + 1);
     await expect(feedback(page)).toHaveText(hintFor(s));
-    // The picture comes back: ten frames, or her own picture of taking away through ten.
-    await expect(page.locator(s.op === '−' && through(s) ? '[data-testid=thru]' : '.frames')).toBeVisible();
+    // The picture comes back: ten frames, or tens and ones for a sum that goes through ten.
+    await expect(page.locator(pictureOf(s))).toBeVisible();
     await type(page, s.ans);
     await expect(page.getByTestId('equation')).toHaveText(`${s.a} ${s.op} ${s.b} = ${s.ans}`);
     await fitsTheScreen(page);
