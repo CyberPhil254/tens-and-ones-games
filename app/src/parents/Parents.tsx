@@ -114,13 +114,15 @@ export interface ParentsProps {
   onChoose: (id: string) => void;
   onAdd: () => void;
   onApproach: () => void;
+  /** Opens "Try every game". */
+  onTry: () => void;
   onHome: () => void;
   /** The parent's account, in a build that has accounts. */
   account: Account | null;
   onPrivacy: () => void;
 }
 
-export function Parents({ data, profiles, settings, today, onSettings, onSave, onAdopt, onRemove, onChoose, onAdd, onApproach, onHome, account, onPrivacy }: ParentsProps) {
+export function Parents({ data, profiles, settings, today, onSettings, onSave, onAdopt, onRemove, onChoose, onAdd, onApproach, onTry, onHome, account, onPrivacy }: ParentsProps) {
   const signedIn = useAccountMaybe(account)?.status === 'in';
   const name = data.profile.nickname;
   const sk = skills(data);
@@ -222,6 +224,12 @@ export function Parents({ data, profiles, settings, today, onSettings, onSave, o
           <li>Free play, Race to 100 and the number machine open when today’s games are done. Race to 100 is made for the two of you.</li>
         </ul>
         <button className="soundbtn" type="button" onClick={onApproach}>How this app teaches, and the sources</button>
+      </div>
+
+      <div className="pcard" data-testid="p-try">
+        <h2>Try every game</h2>
+        <p className="h2note">Every lesson and every step in the order of the path, to look through or to show someone. Playing there counts for nothing: {name}’s progress, bones and rewards stay as they are.</p>
+        <button type="button" className="ghostbtn" onClick={onTry}>Try every game</button>
       </div>
 
       <div className="pcard" data-testid="p-settings">

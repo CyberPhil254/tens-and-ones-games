@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Cut } from '../maths/parts';
 import { NumberPad } from '../play/NumberPad';
-import { Choices, Prompt, Stage } from '../play/parts';
+import { Choices, mark, Prompt, Stage } from '../play/parts';
 import type { Piece } from '../speech/script';
 import { wording } from '../speech/catalogue';
 import { HalfPicture } from '../ui/HalfPicture';
@@ -33,14 +33,14 @@ const Laid = ({ c }: { c: Cut }) => (
 );
 
 /** The bar from 0 to 1, cut into four. `yellow` parts are filled; with `onTap` the three cuts can be tapped. */
-function Bar({ yellow = 0, onTap, off, right, named }: { yellow?: number; onTap?: (k: number) => void; off?: number[]; right?: number; named: boolean }) {
+function Bar({ yellow = 0, onTap, off, right, named, ans }: { yellow?: number; onTap?: (k: number) => void; off?: number[]; right?: number; named: boolean; ans?: number }) {
   return (
     <div className="fbar" data-testid="bar" role="group" aria-label="a bar from 0 to 1, cut into four equal parts">
       <div className="fcells">{[0, 1, 2, 3].map((i) => <i key={i} className={i < yellow ? 'on' : undefined} />)}</div>
       <div className="fends"><span>0</span><span>1</span></div>
       {[1, 2, 3].map((k) => onTap
         ? <button key={k} type="button" className={['fpoint', right === k && 'yes', off?.includes(k) && 'no'].filter(Boolean).join(' ')} style={{ left: `${k * 25}%` }}
-            aria-label={`the cut after ${k} ${k === 1 ? 'part' : 'parts'}`} disabled={right !== undefined || off?.includes(k)} onClick={() => onTap(k)}>{named ? ['', '¼', '½', '¾'][k] : ''}</button>
+            aria-label={`the cut after ${k} ${k === 1 ? 'part' : 'parts'}`} disabled={right !== undefined || off?.includes(k)} {...mark(k === ans ? 'next' : 'wrong')} onClick={() => onTap(k)}>{named ? ['', '¼', '½', '¾'][k] : ''}</button>
         : named && <span key={k} className="fname" style={{ left: `${k * 25}%` }}>{['', '¼', '½', '¾'][k]}</span>)}
     </div>
   );
@@ -89,9 +89,9 @@ function HalfSteps({ q, round }: GameProps<'parts'>) {
         </div>
       </Stage>
       {step === 0 ? (
-        <div className="answers"><button type="button" className="ctl t" onClick={partTen} disabled={round.over}>Cut the ten in two</button></div>
+        <div className="answers"><button type="button" className="ctl t" {...mark('next')} onClick={partTen} disabled={round.over}>Cut the ten in two</button></div>
       ) : step === 1 ? (
-        <div className="answers"><button type="button" className="ctl o" onClick={shareOnes} disabled={round.over}>Share the {o} ones</button></div>
+        <div className="answers"><button type="button" className="ctl o" {...mark('next')} onClick={shareOnes} disabled={round.over}>Share the {o} ones</button></div>
       ) : step === 2 ? (
         <Choices key="ten" opts={q.steps!.tenOpts} ans={5} round={round} onRight={() => go(3, ['frag.half-of', o, 'how-many-is-that'])}
           onWrong={() => round.wrong(wording('a-ten-is-two-fives-half'), ['a-ten-is-two-fives-half'])} />
@@ -125,7 +125,7 @@ function Parts({ q, round }: GameProps<'parts'>) {
           <div className="cuts" data-testid="cuts">
             {q.shapes!.map((c, i) => (
               <button key={i} type="button" className={['cutbtn', done && i === q.ans && 'yes', tried.includes(i) && 'no'].filter(Boolean).join(' ')} aria-label={`shape ${i + 1}`}
-                disabled={round.over || tried.includes(i)}
+                disabled={round.over || tried.includes(i)} {...mark(i === q.ans ? 'next' : 'wrong')}
                 onClick={() => (i === q.ans ? win(q.into === 2 ? 'Two parts of the same size. Two halves make a whole.' : 'Four parts of the same size. Four quarters make a whole.') : miss(i))}>
                 <CutShape c={c} />
                 {shown && <Laid c={c} />}
@@ -146,7 +146,7 @@ function Parts({ q, round }: GameProps<'parts'>) {
         <Prompt round={round} say={q.say}>{OF[q.quarters]} <Num n={n} /> = <Box found={done ? q.ans : undefined} /></Prompt>
         <Stage>
           {!picture ? (
-            !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
+            !round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
           ) : q.quarters === 2 ? (
             // Half of a number: tens and ones, parted to two sides once she has answered or missed.
             <HalfPicture n={n} tens={shown} ones={shown} lines={shown ? 3 : 0} known={done} />
@@ -170,7 +170,7 @@ function Parts({ q, round }: GameProps<'parts'>) {
     return (
       <>
         <Prompt round={round} say={q.say}>Tap {WORD[q.quarters]}</Prompt>
-        <Stage><Bar onTap={(k) => (k === q.ans ? win(`That is ${WORD[q.quarters]}.`) : miss(k))} off={tried} right={done ? q.ans : undefined} named={shown} /></Stage>
+        <Stage><Bar ans={q.ans} onTap={(k) => (k === q.ans ? win(`That is ${WORD[q.quarters]}.`) : miss(k))} off={tried} right={done ? q.ans : undefined} named={shown} /></Stage>
       </>
     );
   }
@@ -181,7 +181,7 @@ function Parts({ q, round }: GameProps<'parts'>) {
       <Stage><Bar yellow={q.quarters} named={shown} /></Stage>
       <div className="answers"><div className="choices">
         {q.opts!.map((k) => (
-          <button key={k} type="button" className={['choice wordbtn', done && k === q.ans && 'yes', tried.includes(k) && 'no'].filter(Boolean).join(' ')} disabled={round.over || tried.includes(k)}
+          <button key={k} type="button" className={['choice wordbtn', done && k === q.ans && 'yes', tried.includes(k) && 'no'].filter(Boolean).join(' ')} disabled={round.over || tried.includes(k)} {...mark(k === q.ans ? 'next' : 'wrong')}
             onClick={() => (k === q.ans ? win(k === 2 ? 'Two quarters are the same as one half.' : `That is ${WORD[q.quarters]}.`) : miss(k))}>{WORD[k as 1 | 2 | 3]}</button>
         ))}
       </div></div>

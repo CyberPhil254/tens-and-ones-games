@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PAY } from '../maths/money';
-import { Choices, Prompt, Stage } from '../play/parts';
+import { Choices, mark, Prompt, Stage } from '../play/parts';
 import { Blocks } from '../ui/Blocks';
 import { Num } from '../ui/Num';
 import type { GameProps } from './registry';
@@ -32,7 +32,7 @@ export function Money({ q, round }: GameProps<'money'>) {
   const miss = (v: number) => { setMissed(true); setTried((t) => [...t, v]); round.wrong(q.hint, q.sayHint); };
   const tile = (key: number, body: React.ReactNode, right: boolean, tap: () => void, label: string) => (
     <button key={key} type="button" className={['moneybtn', done && right && 'yes', tried.includes(key) && 'no'].filter(Boolean).join(' ')} aria-label={label}
-      disabled={round.over || tried.includes(key)} onClick={tap}>{body}</button>
+      disabled={round.over || tried.includes(key)} {...mark(right ? 'next' : 'wrong')} onClick={tap}>{body}</button>
   );
 
   if (q.kind === 'name' || q.kind === 'worth') {
@@ -80,6 +80,8 @@ export function Money({ q, round }: GameProps<'money'>) {
 
   // Make an amount: she taps coins into her purse and takes them out again by tapping them there.
   const have = total(mine);
+  /** For "Try every game": the biggest coin that still fits. */
+  const nextCoin = [...PAY].sort((x, y) => y - x).find((c) => c <= q.ans - have);
   const check = () => {
     if (have === q.ans) return win(`${[...mine].sort((x, y) => y - x).join(' + ')} = ${q.ans}. You made ${sh(q.ans)}.`);
     setMissed(true);
@@ -99,8 +101,9 @@ export function Money({ q, round }: GameProps<'money'>) {
         {shown && <div className="twonums apart" data-testid="compare"><AsBlocks n={have} />{!done && <span className="plus">→</span>}{!done && <AsBlocks n={q.ans} />}</div>}
       </Stage>
       <div className="controls moneypad">
-        {PAY.map((v) => <button key={v} type="button" className="moneybtn pay" aria-label={`add ${sh(v)}`} disabled={round.over || mine.length >= 14} onClick={() => setMine((m) => [...m, v])}><Coin v={v} /></button>)}
-        <button className="ctl go" type="button" disabled={round.over || !mine.length} onClick={check}>Done</button>
+        {PAY.map((v) => <button key={v} type="button" className="moneybtn pay" aria-label={`add ${sh(v)}`} disabled={round.over || mine.length >= 14}
+          {...mark(v === nextCoin ? 'next' : !mine.length && v === PAY.find((c) => c !== q.ans) && 'towrong')} onClick={() => setMine((m) => [...m, v])}><Coin v={v} /></button>)}
+        <button className="ctl go" type="button" disabled={round.over || !mine.length} {...mark(have === q.ans ? 'next' : 'wrong')} onClick={check}>Done</button>
       </div>
     </>
   );

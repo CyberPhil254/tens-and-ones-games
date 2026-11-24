@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Choices, Flash, Prompt, Stage, useWait } from '../play/parts';
+import { Choices, Flash, mark, Prompt, Stage, useWait } from '../play/parts';
 import type { RoundApi } from '../play/round';
 import { SP } from '../speech/script';
 import { wording } from '../speech/catalogue';
@@ -110,7 +110,7 @@ function FiveDemo({ round, onDone }: { round: RoundApi; onDone: () => void }) {
           <TenFrame key={at.example} n={at.n} lit={at.n >= 5} moving />
         </div>
       </Stage>
-      <div className="controls"><button className="ctl go" type="button" disabled={!over} onClick={onDone}>Now you</button></div>
+      <div className="controls"><button className="ctl go" type="button" disabled={!over} {...mark('next')} onClick={onDone}>Now you</button></div>
     </>
   );
 }

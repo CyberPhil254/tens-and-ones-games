@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { onesW, tensW } from '../maths/words';
-import { Choices, Controls, Prompt, Stage, useWait } from '../play/parts';
+import { Choices, Controls, mark, Prompt, Stage, useWait } from '../play/parts';
 import { Blocks } from '../ui/Blocks';
 import { Num } from '../ui/Num';
 import type { GameProps } from './registry';
@@ -91,7 +91,7 @@ function Pack({ q, round }: GameProps<'pack'>) {
         />
       ) : (
         <Controls>
-          <button className="ctl go" type="button" onClick={() => void pack()} aria-disabled={busy}>Pack 10</button>
+          <button className="ctl go" type="button" {...mark('next')} onClick={() => void pack()} aria-disabled={busy}>Pack 10</button>
         </Controls>
       )}
     </>
@@ -141,10 +141,10 @@ function Build({ q, round }: GameProps<'pack'>) {
         <Blocks tens={b.tens} ones={b.ones} merging={b.merging} counted />
       </Stage>
       <Controls>
-        <button className="ctl t" type="button" onClick={addTen} disabled={round.over}>+ a ten</button>
-        <button className="ctl o" type="button" onClick={() => void addOne()} disabled={round.over}>+ a one</button>
+        <button className="ctl t" type="button" {...mark(!busy && b.tens < q.t && 'next')} onClick={addTen} disabled={round.over}>+ a ten</button>
+        <button className="ctl o" type="button" {...mark(!busy && b.tens === q.t && b.ones < q.o && 'next')} onClick={() => void addOne()} disabled={round.over}>+ a one</button>
         <button className="ctl brk" type="button" onClick={startAgain} disabled={round.over}>Start again</button>
-        <button className="ctl go" type="button" onClick={done} disabled={round.over}>Done</button>
+        <button className="ctl go" type="button" {...mark(!busy && (built === q.n ? 'next' : 'wrong'))} onClick={done} disabled={round.over}>Done</button>
       </Controls>
     </>
   );

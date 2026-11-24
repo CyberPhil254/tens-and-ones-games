@@ -35,7 +35,7 @@ export function OreosStories({ q, round }: GameProps<'story'>) {
         {blocks ? (
           toTen ? <TenFrame n={q.a} added={done ? q.ans : 0} /> : <Blocks tens={Math.floor(q.a / 10)} ones={q.a % 10} counted />
         ) : (
-          !round.over && <button type="button" className="ghostbtn" onClick={() => setBlocks(true)}>{toTen ? 'Show a picture' : 'Show the blocks'}</button>
+          !round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={() => setBlocks(true)}>{toTen ? 'Show a picture' : 'Show the blocks'}</button>
         )}
         {done && (
           <p className="eqline" data-testid="equation">

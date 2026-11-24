@@ -134,7 +134,7 @@ function InHerHead({ q, round }: GameProps<'fill'>) {
           </div>
         ) : (
           !round.over && (
-            <button type="button" className="ghostbtn" onClick={() => { round.helped(); setPicture(true); }}>Show a picture</button>
+            <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setPicture(true); }}>Show a picture</button>
           )
         )}
       </Stage>

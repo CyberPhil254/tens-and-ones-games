@@ -31,7 +31,7 @@ export function NumberPad({ ans, round, onRight, onWrong, digits = 2 }: {
       <output className={right ? 'typed yes' : 'typed'} data-testid="typed" aria-label={typed ? `You typed ${typed}` : 'Nothing typed yet'}>
         {typed ? <Num n={Number(typed)} /> : ' '}
       </output>
-      <div className="numpad" data-testid="numpad">
+      <div className="numpad" data-testid="numpad" data-auto-type={ans} data-auto-digits={digits}>
         {[1, 2, 3].map((d) => <Key key={d} d={d} off={closed} tap={key} />)}
         <button type="button" className="choice padkey" aria-label="Rub out" disabled={closed || !typed} onClick={() => setTyped((t) => t.slice(0, -1))}>⌫</button>
         {[4, 5, 6].map((d) => <Key key={d} d={d} off={closed} tap={key} />)}

@@ -6,11 +6,10 @@ import { today, useData } from './app/useData';
 import { newProfile, type ProfileData } from './data/profile';
 import { checkLessons, doneToday, finishToday, skipCheck } from './engine/apply';
 import { CONFIG } from './engine/config';
-import { UNITS, type Activity, type Lesson } from './engine/curriculum';
+import { UNITS, type Lesson } from './engine/curriculum';
 import { earnedKey, give, nextEarned } from './engine/rewards';
 import { lessonState } from './engine/state';
 import { choiceToday, nextPart, type Choice, type Part } from './engine/today';
-import { ALL_GAMES, LEVELS_OF, type GameId } from './maths/questions';
 import { Approach } from './parents/Approach';
 import { Gate, Parents } from './parents/Parents';
 import { Pieces } from './Pieces';
@@ -22,6 +21,8 @@ import { Race } from './play/Race';
 import { Reward, Things } from './play/Reward';
 import { AddChild, WhoIsPlaying, Welcome } from './play/Setup';
 import { ChoiceCard, StartCheck } from './play/Cards';
+import { parseTry } from './tryout/steps';
+import { TryAll, TryBar, TryReview } from './tryout/Try';
 import './play/app.css';
 import './play/kid.css';
 
@@ -59,8 +60,8 @@ type Screen =
 const asRound = (p: Part): Round => (p.kind === 'warm' ? p : p.kind === 'new' ? { ...p, counts: true } : p);
 
 /**
- * The tester's door: "#try=friends.2" plays one round of a game level straight away, as free play.
- * It is for looking at a level, and for the browser tests; nothing in the app links to it.
+ * "Try every game" (tryout/steps.ts): "#try" lists every step, "#try=s1-add.2" plays one, "#try=friends.2" plays
+ * one game level. For grown-ups looking through the games, and for the browser tests. Nothing played there is saved.
  */
 /** From the emailed link on to adding the first child, once the store itself says that no child is saved. */
 function GoOn({ ask, go }: { ask: () => Promise<number>; go: () => void }) {
@@ -74,19 +75,15 @@ function GoOn({ ask, go }: { ask: () => Promise<number>; go: () => void }) {
   return null;
 }
 
-function tryFromHash(hash: string): Activity | null {
-  const m = /^#try=([a-z]+)\.(\d{1,2})(?:\.(\d))?$/.exec(hash);
-  if (!m || !(ALL_GAMES as readonly string[]).includes(m[1]!)) return null;
-  const game = m[1] as GameId, level = Number(m[2]);
-  if (level < 1 || level > LEVELS_OF[game]) return null;
-  return { game, level, ...(m[3] === undefined ? {} : { variant: Number(m[3]) }) };
-}
 
 export function App() {
   const data = useData();
   const [screen, setScreen] = useState<Screen>({ at: 'home' });
   const [hash, setHash] = useState(() => window.location.hash);
   const [tries, setTries] = useState(0);
+  // The address carried "#review" at some point: "Try every game" keeps offering the notes.
+  const [review, setReview] = useState(() => window.location.hash.endsWith('#review'));
+  if (!review && hash.endsWith('#review')) setReview(true);
   const [guest] = useState<ProfileData>(() => newProfile('guest', 'Guest', 'zebra', 2, today()));
 
   useEffect(() => {
@@ -98,7 +95,7 @@ export function App() {
     window.scrollTo(0, 0); // every screen starts at its top
   }, [screen]);
   // The child's screens wear the colours of the garden; the grown-ups' pages are plain.
-  const grown = screen.at === 'gate' || screen.at === 'parents' || screen.at === 'approach' || screen.at === 'account' || screen.at === 'privacy' || hash === '#privacy' || hash === '#pieces';
+  const grown = screen.at === 'gate' || screen.at === 'parents' || screen.at === 'approach' || screen.at === 'account' || screen.at === 'privacy' || hash === '#privacy' || hash === '#pieces' || hash === '#try' || hash === '#try#review';
   useEffect(() => {
     document.body.classList.toggle('kid', !grown);
   }, [grown]);
@@ -152,16 +149,22 @@ export function App() {
   }
   if (screen.at === 'gate' && screen.to === 'account') { const start = screen.start; return <main><Gate onOpen={() => setScreen({ at: 'account', start })} onHome={home} /></main>; }
 
-  const tryAct = tryFromHash(hash);
-  if (tryAct) {
+  const tried = parseTry(hash);
+  if (tried?.what === 'list') return <main><TryAll review={tried.review} onBack={() => { window.location.hash = ''; }} /></main>;
+  if (tried) {
     const leave = () => { window.location.hash = ''; };
     return (
       <main>
+        {/* A step of the path has the small controls. A single game level (the browser tests' door) is the plain game. */}
+        {tried.at && <TryBar key={tried.address} tried={{ ...tried, at: tried.at }} onNew={() => setTries((t) => t + 1)} />}
+        {/* Nothing played here is saved: no progress, bones, rewards or reviews. */}
         <Play
-          key={`${hash}-${tries}`} round={{ kind: 'try', n: CONFIG.round, from: [tryAct] }} data={data.current ?? guest} soundOff={data.settings.soundOff}
-          onFinish={(d) => { if (data.current) data.save(d); return { more: false, lastToday: false }; }}
+          key={`${tried.address}-${tries}`} round={{ kind: 'try', n: CONFIG.round, from: tried.from, at: tried.at ? { lesson: tried.at.lesson.id, step: tried.at.step } : undefined }}
+          data={data.current ?? guest} soundOff={data.settings.soundOff}
+          onFinish={() => ({ more: false, lastToday: false })}
           onHome={leave} onNext={leave} onAgain={() => setTries((t) => t + 1)}
         />
+        {tried.review && <TryReview key={`r-${tried.address}`} address={tried.address} />}
       </main>
     );
   }
@@ -206,6 +209,7 @@ export function App() {
           data={child} profiles={data.profiles} settings={data.settings} today={day}
           onSettings={data.saveSettings} onSave={data.save} onAdopt={data.adopt} onRemove={(id) => { data.remove(id); home(); }} onChoose={data.choose}
           onAdd={() => setScreen({ at: 'add' })} onApproach={() => setScreen({ at: 'approach' })} onHome={home}
+          onTry={() => { window.location.hash = review ? '#try#review' : '#try'; }}
           account={data.account} onPrivacy={() => setScreen({ at: 'privacy', back: 'parents' })}
         />
       </main>

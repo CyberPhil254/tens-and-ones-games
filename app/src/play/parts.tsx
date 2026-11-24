@@ -21,6 +21,14 @@ export function Prompt({ round, say, sub, children }: { round: RoundApi; say: Pi
   );
 }
 
+/**
+ * For "Try every game" in the grown-ups' area, which plays a step by itself: marks the tap that goes on rightly
+ * from here ("next"), a tap that is a wrong answer ("wrong"), a tap that leads to one ("towrong"), and the button
+ * that opens the help picture ("picture"). The child's game takes no notice of it.
+ */
+export type Auto = 'next' | 'wrong' | 'towrong' | 'picture';
+export const mark = (what: Auto | false | null | undefined): { 'data-auto'?: Auto } => (what ? { 'data-auto': what } : {});
+
 export const Stage = ({ children }: { children: ReactNode }) => <div className="stage">{children}</div>;
 
 /**
@@ -47,6 +55,7 @@ export function Choices({ opts, ans, pad, round, onRight, onWrong }: {
             type="button"
             className={['choice', right && v === ans && 'yes', tried.includes(v) && 'no'].filter(Boolean).join(' ')}
             disabled={right || round.over || tried.includes(v)}
+            {...mark(v === ans ? 'next' : 'wrong')}
             onClick={() => {
               if (v === ans) {
                 setRight(true);

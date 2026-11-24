@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NumberPad } from '../play/NumberPad';
-import { Choices, Prompt, Stage } from '../play/parts';
+import { Choices, mark, Prompt, Stage } from '../play/parts';
 import { Rows } from '../ui/Frames';
 import { HundredSquare, type SquareMark } from '../ui/HundredSquare';
 import { Num } from '../ui/Num';
@@ -75,7 +75,7 @@ export function SkipAndSpot({ q, round }: GameProps<'skip'>) {
         <div className="answers"><div className="choices">
           {q.opts!.map((k) => (
             <button key={k} type="button" className={['choice shapebtn', done && k === q.ans && 'yes', tried.includes(k) && 'no'].filter(Boolean).join(' ')} aria-label={SHAPES[k]}
-              disabled={round.over || tried.includes(k)} onClick={() => (k === q.ans ? right('The pattern starts again.') : wrong(k))}><Shape k={k} /></button>
+              disabled={round.over || tried.includes(k)} {...mark(k === q.ans ? 'next' : 'wrong')} onClick={() => (k === q.ans ? right('The pattern starts again.') : wrong(k))}><Shape k={k} /></button>
           ))}
         </div></div>
       </>
@@ -91,7 +91,7 @@ export function SkipAndSpot({ q, round }: GameProps<'skip'>) {
         <div className="answers"><div className="choices">
           {[1, 0].map((v) => (
             <button key={v} type="button" className={['choice wordbtn', done && v === q.ans && 'yes', tried.includes(v) && 'no'].filter(Boolean).join(' ')}
-              disabled={round.over || tried.includes(v)} onClick={() => (v === q.ans ? right(said) : wrong(v))}>{v ? 'Odd' : 'Even'}</button>
+              disabled={round.over || tried.includes(v)} {...mark(v === q.ans ? 'next' : 'wrong')} onClick={() => (v === q.ans ? right(said) : wrong(v))}>{v ? 'Odd' : 'Even'}</button>
           ))}
         </div></div>
       </>

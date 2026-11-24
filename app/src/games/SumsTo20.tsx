@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NumberPad } from '../play/NumberPad';
-import { Choices, Prompt, Stage, useWait } from '../play/parts';
+import { Choices, mark, Prompt, Stage, useWait } from '../play/parts';
 import type { Piece } from '../speech/script';
 import { wording } from '../speech/catalogue';
 import { Frames, Rows } from '../ui/Frames';
@@ -91,14 +91,14 @@ function StepByStep({ q, round }: GameProps<'sums'>) {
         />
       </Stage>
       {stage === 0 ? (
-        <div className="answers"><button type="button" className="ctl o" onClick={takeOnes} disabled={round.over}>Take away the {first === 1 ? 'one' : `${first} ones`}</button></div>
+        <div className="answers"><button type="button" className="ctl o" {...mark('next')} onClick={takeOnes} disabled={round.over}>Take away the {first === 1 ? 'one' : `${first} ones`}</button></div>
       ) : !knows ? (
         <Choices
           key="rest" opts={q.restOpts!} ans={rest} round={round} onRight={() => { round.clear(); setKnows(true); }}
           onWrong={() => round.wrong(wording('look-at-oreos-bowl-see-how'), ['look-at-oreos-bowl-see-how'])}
         />
       ) : stage === 1 ? (
-        <div className="answers"><button type="button" className="ctl t" onClick={() => void takeRest()} disabled={round.over || cracking}>Take {rest} from the ten</button></div>
+        <div className="answers"><button type="button" className="ctl t" {...mark('next')} onClick={() => void takeRest()} disabled={round.over || cracking}>Take {rest} from the ten</button></div>
       ) : (
         <Choices
           key="left" opts={q.opts!} ans={q.ans} round={round}
@@ -207,7 +207,7 @@ function Sums({ q, level, round }: GameProps<'sums'>) {
           : down ? <ThroughPlay a={q.a} b={q.b} done={done} />
           : <Frames blue={q.a} gone={shown} />
         ) : (
-          !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
+          !round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
         )}
       </Stage>
       {q.opts
