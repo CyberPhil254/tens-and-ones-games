@@ -63,7 +63,7 @@ function OnTheSquare({ q, level, round }: GameProps<'jump'>) {
         </Prompt>
       )}
       <Stage>
-        <HundredSquare marks={marks} column={column ? q.o : undefined} onTap={(v) => void tap(v)} />
+        <HundredSquare marks={marks} column={column ? q.o : undefined} onTap={(v) => void tap(v)} auto={done ? undefined : { next: q.targets[hops]!, wrong: at % 10 === 0 ? at - 1 : at + 1 }} />
         <Blocks tens={Math.floor(at / 10)} ones={at % 10} small />
       </Stage>
     </>
@@ -85,7 +85,7 @@ function InHerHead({ q, round }: GameProps<'jump'>) {
           <HundredSquare marks={{ [q.s]: ['here'] }} column={q.o} />
         ) : (
           !round.over && (
-            <button type="button" className="ghostbtn" onClick={() => { round.helped(); setSquare(true); }}>
+            <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setSquare(true); }}>
               Show the hundred square
             </button>
           )

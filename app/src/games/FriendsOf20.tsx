@@ -92,7 +92,7 @@ function Bonds({ q, level, round }: GameProps<'bonds'>) {
       </Prompt>
       <Stage>
         {!picture ? (
-          !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
+          !round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
         ) : q.kind === 'to20' ? (
           <Frames blue={q.n} sun={done ? q.ans : 0} frames={2} />
         ) : (

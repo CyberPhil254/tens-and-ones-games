@@ -36,7 +36,7 @@ export function TensOnesSums({ q, level, round }: GameProps<'plus'>) {
       </Prompt>
       <Stage>
         {!picture ? (
-          !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show the blocks</button>
+          !round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setAsked(true); }}>Show the blocks</button>
         ) : joined ? (
           <div className="joined" data-testid="joined">
             <Blocks tens={q.t[2]} ones={q.o[2]} sunOnes={q.o[1]} sketch={sketch} counted />

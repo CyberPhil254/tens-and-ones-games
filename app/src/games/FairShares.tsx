@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NumberPad } from '../play/NumberPad';
-import { Choices, Prompt, Stage, useWait } from '../play/parts';
+import { Choices, mark, Prompt, Stage, useWait } from '../play/parts';
 import { Box, Num } from '../ui/Num';
 import { Bone } from '../ui/Oreo';
 import type { GameProps } from './registry';
@@ -46,7 +46,7 @@ export function FairShares({ q, level, round }: GameProps<'share'>) {
       </Prompt>
       <Stage>
         {!picture ? (
-          !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
+          !round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
         ) : q.kind === 'share' ? (
           <div className="sharing" data-testid="sharing">
             <div className="heap infives" role="img" aria-label={`${left} bones still to share`} data-left={left}>{Array.from({ length: left }, (_, i) => <Bone key={i} />)}</div>
@@ -69,7 +69,7 @@ export function FairShares({ q, level, round }: GameProps<'share'>) {
       </Stage>
       {dealing ? (
         <div className="controls">
-          <button className="ctl go" type="button" onClick={() => setRounds((r) => r + 1)}>Give one to each bowl</button>
+          <button className="ctl go" type="button" {...mark('next')} onClick={() => setRounds((r) => r + 1)}>Give one to each bowl</button>
         </div>
       ) : q.opts
         ? <Choices opts={q.opts} ans={q.ans} round={round} onRight={right} onWrong={wrong} />

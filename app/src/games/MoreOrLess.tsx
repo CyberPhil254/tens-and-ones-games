@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { nth, ordinal } from '../maths/words';
 import { NumberPad } from '../play/NumberPad';
-import { Prompt, Stage } from '../play/parts';
+import { mark, Prompt, Stage } from '../play/parts';
 import { Blocks } from '../ui/Blocks';
 import { Frames } from '../ui/Frames';
 import { Num } from '../ui/Num';
@@ -46,8 +46,8 @@ export function MoreOrLess({ q, level, round }: GameProps<'more'>) {
   const line = missed || done;
   const win = (text: string) => { setDone(true); round.win(text, q.sayEq); };
   const miss = (v: number) => { setMissed(true); setTried((t) => [...t, v]); round.wrong(q.hint, q.sayHint); };
-  const card = (n: number, tap: () => void, state: 'yes' | 'no' | '', label?: string) => (
-    <button key={n} type="button" className={`choice ${state}`.trim()} disabled={round.over || state !== ''} onClick={tap}>{label ?? <Num n={n} />}</button>
+  const card = (n: number, tap: () => void, state: 'yes' | 'no' | '', label?: string, right?: boolean) => (
+    <button key={n} type="button" className={`choice ${state}`.trim()} disabled={round.over || state !== ''} {...mark(right === undefined ? null : right ? 'next' : 'wrong')} onClick={tap}>{label ?? <Num n={n} />}</button>
   );
 
   if (q.kind === 'pair') {
@@ -66,7 +66,7 @@ export function MoreOrLess({ q, level, round }: GameProps<'more'>) {
           {line && <MarkLine marks={[a, b]} ends={q.top === 20 ? [0, 20] : undefined} />}
         </Stage>
         <div className="answers"><div className="choices">
-          {[a, b].map((n) => card(n, () => (n === q.ans ? win(said) : miss(n)), done && n === q.ans ? 'yes' : tried.includes(n) ? 'no' : ''))}
+          {[a, b].map((n) => card(n, () => (n === q.ans ? win(said) : miss(n)), done && n === q.ans ? 'yes' : tried.includes(n) ? 'no' : '', undefined, n === q.ans))}
         </div></div>
       </>
     );
@@ -90,7 +90,7 @@ export function MoreOrLess({ q, level, round }: GameProps<'more'>) {
             setGot(now);
             setTried([]);
             if (now.length === 3) win(`${now.join(', ')}. From the smallest to the biggest.`);
-          }, got.includes(n) ? 'yes' : tried.includes(n) ? 'no' : ''))}
+          }, got.includes(n) ? 'yes' : tried.includes(n) ? 'no' : '', undefined, n === want))}
         </div></div>
       </>
     );
@@ -104,7 +104,7 @@ export function MoreOrLess({ q, level, round }: GameProps<'more'>) {
         <Stage>{(level === 5 || line) && <MarkLine marks={[n]} ends={[lo, lo + 10]} />}</Stage>
         {q.opts ? (
           <div className="answers"><div className="choices">
-            {q.opts.map((t) => card(t, () => (t === q.ans ? win(said) : miss(t)), done && t === q.ans ? 'yes' : tried.includes(t) ? 'no' : ''))}
+            {q.opts.map((t) => card(t, () => (t === q.ans ? win(said) : miss(t)), done && t === q.ans ? 'yes' : tried.includes(t) ? 'no' : '', undefined, t === q.ans))}
           </div></div>
         ) : <NumberPad ans={q.ans} round={round} onRight={() => win(said)} onWrong={miss} digits={3} />}
       </>
@@ -116,7 +116,7 @@ export function MoreOrLess({ q, level, round }: GameProps<'more'>) {
   const spot = (k: number) => {
     const cls = ['qspot', q.kind === 'place' && k === q.ans && 'mark', done && k === q.ans && 'yes', tried.includes(k) && q.kind === 'nth' && 'no', line && 'numbered'].filter(Boolean).join(' ');
     return q.kind === 'nth'
-      ? <button key={k} type="button" className={cls} aria-label={`place ${k}`} disabled={round.over || tried.includes(k)} onClick={() => (k === q.ans ? win(said) : miss(k))}><i>{line ? k : ''}</i></button>
+      ? <button key={k} type="button" className={cls} aria-label={`place ${k}`} disabled={round.over || tried.includes(k)} {...mark(k === q.ans ? 'next' : 'wrong')} onClick={() => (k === q.ans ? win(said) : miss(k))}><i>{line ? k : ''}</i></button>
       : <span key={k} className={cls}><i>{line ? k : ''}</i></span>;
   };
   return (
@@ -131,7 +131,7 @@ export function MoreOrLess({ q, level, round }: GameProps<'more'>) {
       </Stage>
       {q.kind === 'place' && (
         <div className="answers"><div className="choices">
-          {q.opts!.map((k) => card(k, () => (k === q.ans ? win(said) : miss(k)), done && k === q.ans ? 'yes' : tried.includes(k) ? 'no' : '', nth(k)))}
+          {q.opts!.map((k) => card(k, () => (k === q.ans ? win(said) : miss(k)), done && k === q.ans ? 'yes' : tried.includes(k) ? 'no' : '', nth(k), k === q.ans))}
         </div></div>
       )}
     </>

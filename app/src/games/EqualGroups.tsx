@@ -28,7 +28,7 @@ export function EqualGroups({ q, level, round }: GameProps<'groups'>) {
       </Prompt>
       <Stage>
         {!picture ? (
-          !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
+          !round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
         ) : level === 1 ? (
           <div className="plates" role="img" aria-label={`${q.g} plates with ${q.k} bones on each`} data-testid="plates">
             {groups.map((i) => (

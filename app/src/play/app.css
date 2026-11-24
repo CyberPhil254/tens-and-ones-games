@@ -654,3 +654,31 @@ body.plain { background-image: none; }
 .onesrow i { width: clamp(20px, 6.4vw, 30px); height: clamp(20px, 6.4vw, 30px); border-radius: 4px; background: var(--one); flex: none; }
 .onesrow i.light { background: var(--one-lite); }
 .onesrow i:nth-child(6) { margin-left: 10px; }
+
+/* "Try every game", for grown-ups: the list of steps, and the small controls over a tried step. Plain, like their other pages. */
+.tryunit { font-family: var(--display); font-weight: 600; font-size: 20px; margin: 22px 0 8px; }
+.trylesson h3 { font-size: 18px; margin: 0 0 2px; }
+.trylesson .pskill { margin: 0 0 8px; }
+.trysteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.trylink { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; min-height: 44px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); text-decoration: none; }
+.trylink:hover, .trylink:focus-visible { background: #fff6d6; }
+.trylink small { color: #5b6470; font-size: 13px; }
+.trylink em { margin-left: auto; font-style: normal; }
+.trybar { position: fixed; top: 6px; right: 6px; z-index: 30; display: grid; justify-items: end; gap: 4px; max-width: min(260px, calc(100vw - 12px)); color: #1f2933; font-family: var(--body, system-ui, sans-serif); font-size: 14px; }
+.tryopen { min-height: 40px; padding: 4px 12px; border: 2px dashed #5b6470; border-radius: 999px; background: #fff; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.trypanel { display: none; gap: 6px; padding: 8px; border: 2px dashed #5b6470; border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / 18%); }
+.trybar[data-open] .trypanel { display: grid; }
+.trypanel .ghostbtn { min-height: 40px; text-align: left; }
+.trypanel .ghostbtn[aria-pressed="true"], .tryreview .ghostbtn[aria-pressed="true"] { background: #ffe9a8; }
+.trysaid { margin: 0; padding: 6px 8px; border-radius: 10px; background: #fff; border: 2px solid #5b6470; }
+/* On a narrow screen the small button stands in the free place between "Home" and the row of dots. */
+@media (max-width: 1099px) { .trybar { right: auto; left: 112px; justify-items: start; } }
+/* Room beside the game: the controls stand open, and the small button is not needed. */
+@media (min-width: 1100px) {
+  .tryopen { display: none; }
+  .trypanel { display: grid; width: 230px; }
+}
+.trythumbs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tryreview { width: min(100%, 720px); margin: 12px auto 0; }
+.trynotes { display: block; width: 100%; margin: 8px 0 4px; padding: 8px; border: 2px solid var(--ink); border-radius: 10px; font: inherit; }
+.trycopy { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 8px; }

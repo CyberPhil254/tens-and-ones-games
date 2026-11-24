@@ -11,10 +11,12 @@ export interface NumberLineProps {
   sparse?: boolean;
   /** When given, the line can be tapped; the number tapped is rounded to a whole one. */
   onTap?: (n: number) => void;
+  /** For "Try every game": where a right tap and a wrong tap would land. */
+  auto?: { next: number; wrong: number };
 }
 
 /** A line from 0 to 100 with tens and ones lying end to end, and a magnifier for the ones in the current ten. */
-export function NumberLine({ n, puppyAt, sparse, onTap }: NumberLineProps) {
+export function NumberLine({ n, puppyAt, sparse, onTap, auto }: NumberLineProps) {
   const t = Math.min(9, Math.floor(n / 10));
   const o = n - t * 10;
   return (
@@ -42,6 +44,8 @@ export function NumberLine({ n, puppyAt, sparse, onTap }: NumberLineProps) {
         <div
           className="nl-hit"
           data-testid="line-hit"
+          data-auto-next={auto?.next}
+          data-auto-wrong={auto?.wrong}
           onClick={(e) => {
             const bar = e.currentTarget.parentElement!.querySelector('.nl-bar')!.getBoundingClientRect();
             onTap(Math.max(0, Math.min(100, Math.round(((e.clientX - bar.left) / bar.width) * 100))));

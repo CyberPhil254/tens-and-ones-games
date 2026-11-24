@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { DEMO_HEAP, type Spot } from '../maths/count';
 import { NumberPad } from '../play/NumberPad';
-import { Choices, Flash, Prompt, Stage, useWait } from '../play/parts';
+import { Choices, Flash, mark, Prompt, Stage, useWait } from '../play/parts';
 import type { RoundApi } from '../play/round';
 import { SP } from '../speech/script';
 import { Frames } from '../ui/Frames';
@@ -56,7 +56,7 @@ export function CountAndGuess({ q, level, round, first }: GameProps<'count'>) {
               const k = counted.indexOf(i);
               return (
                 <button key={i} type="button" className={k >= 0 ? 'fbone counted' : 'fbone'} style={at(place(i), q.cols, fieldRows, 72)} aria-label={k >= 0 ? `bone number ${k + 1}` : 'a bone'}
-                  disabled={!counting || k >= 0 || round.over || missed} onClick={() => setCounted((c) => [...c, i])}>
+                  disabled={!counting || k >= 0 || round.over || missed} {...mark('next')} onClick={() => setCounted((c) => [...c, i])}>
                   <Bone />{k >= 0 && <b>{k + 1}</b>}
                 </button>
               );
@@ -64,7 +64,7 @@ export function CountAndGuess({ q, level, round, first }: GameProps<'count'>) {
           </div>
         </Stage>
         {q.kind === 'moved' && !moved ? (
-          <div className="controls"><button className="ctl go" type="button" onClick={() => setMoved(true)}>Move them</button></div>
+          <div className="controls"><button className="ctl go" type="button" {...mark('next')} onClick={() => setMoved(true)}>Move them</button></div>
         ) : (!counting || all || shown) && (
           <Choices opts={q.opts!} ans={q.ans} round={round} onRight={() => right(counting ? `${bones(q.n)}. The last number you say is how many.` : `Still ${q.n}. Nothing was added and nothing was taken away.`)} onWrong={wrong} />
         )}
@@ -83,7 +83,7 @@ export function CountAndGuess({ q, level, round, first }: GameProps<'count'>) {
         </Prompt>
         <Stage>
           {!picture ? (
-            !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
+            !round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
           ) : q.kind === 'zero' ? (
             <ZeroSum a={Number(m![1])} op={m![2] as '+' | '−'} b={Number(m![3])} />
           ) : (
@@ -205,7 +205,7 @@ function GuessDemo({ round, onDone }: { round: RoundApi; onDone: () => void }) {
       <div className="demochoices" role="img" aria-label={step === 'look' ? 'Oreo is looking' : `Oreo picks ${DEMO_HEAP.ans}`} data-testid="demo" data-step={step}>
         {DEMO_HEAP.opts.map((o) => <span key={o} className={step !== 'look' && o === DEMO_HEAP.ans ? 'picked' : undefined}>{o}</span>)}
       </div>
-      <div className="controls"><button className="ctl go" type="button" disabled={step !== 'packed'} onClick={onDone}>Now you</button></div>
+      <div className="controls"><button className="ctl go" type="button" disabled={step !== 'packed'} {...mark('next')} onClick={onDone}>Now you</button></div>
     </>
   );
 }

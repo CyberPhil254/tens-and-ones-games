@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { onesW, tensW } from '../maths/words';
-import { Choices, Controls, Prompt, Stage, useWait } from '../play/parts';
+import { Choices, Controls, mark, Prompt, Stage, useWait } from '../play/parts';
 import { speak } from '../play/voice';
 import { Blocks } from '../ui/Blocks';
 import { Box, Num } from '../ui/Num';
@@ -103,9 +103,9 @@ function WithBlocks({ q, round, canBreak }: GameProps<'take'> & { canBreak: bool
         />
       ) : (
         <Controls>
-          <button className="ctl t" type="button" onClick={() => void act('ten')}>Take a ten</button>
-          {bo > 0 && <button className="ctl o" type="button" onClick={() => void act('one')}>Take a one</button>}
-          {canBreak && <button className={pulse ? 'ctl brk pulse' : 'ctl brk'} type="button" onClick={() => void act('break')}>Break a ten</button>}
+          <button className="ctl t" type="button" {...mark(need.tens > 0 && 'next')} onClick={() => void act('ten')}>Take a ten</button>
+          {bo > 0 && <button className="ctl o" type="button" {...mark(!need.tens && b.ones > 0 && 'next')} onClick={() => void act('one')}>Take a one</button>}
+          {canBreak && <button className={pulse ? 'ctl brk pulse' : 'ctl brk'} type="button" {...mark(!need.tens && !b.ones && 'next')} onClick={() => void act('break')}>Break a ten</button>}
         </Controls>
       )}
     </>
@@ -118,7 +118,7 @@ function InHerHead({ q, round, onBlocks }: GameProps<'take'> & { onBlocks: () =>
     <>
       <Prompt round={round} say={[q.a, 'frag.take-away', q.b]} sub="Try it in your head."><Eq q={q} found={done} /></Prompt>
       <Stage>
-        {!round.over && <button type="button" className="ghostbtn" onClick={onBlocks}>Use the blocks</button>}
+        {!round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={onBlocks}>Use the blocks</button>}
       </Stage>
       <Choices
         opts={q.opts} ans={q.r} round={round}

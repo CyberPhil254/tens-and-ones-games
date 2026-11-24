@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { onesW, tensW } from '../maths/words';
-import { Choices, Controls, Prompt, Stage } from '../play/parts';
+import { Choices, Controls, mark, Prompt, Stage } from '../play/parts';
 import { Num } from '../ui/Num';
 import { NumberLine } from '../ui/NumberLine';
 import type { GameProps } from './registry';
@@ -45,10 +45,10 @@ function Walk({ q, round }: GameProps<'walk'>) {
       </Prompt>
       <Stage><NumberLine n={at} /></Stage>
       <Controls>
-        <button className="ctl t" type="button" onClick={() => go(10)} disabled={round.over}>Jump 10</button>
-        <button className="ctl o" type="button" onClick={() => go(1)} disabled={round.over}>Step 1</button>
+        <button className="ctl t" type="button" {...mark(at + 10 <= q.n && 'next')} onClick={() => go(10)} disabled={round.over}>Jump 10</button>
+        <button className="ctl o" type="button" {...mark(at + 10 > q.n && at < q.n && 'next')} onClick={() => go(1)} disabled={round.over}>Step 1</button>
         <button className="ctl brk" type="button" disabled={round.over} onClick={() => { setAt(0); round.clear(); }}>Back to start</button>
-        <button className="ctl go" type="button" onClick={done} disabled={round.over}>Done</button>
+        <button className="ctl go" type="button" {...mark(at === q.n ? 'next' : 'wrong')} onClick={done} disabled={round.over}>Done</button>
       </Controls>
     </>
   );
@@ -78,7 +78,7 @@ function Place({ q, round }: GameProps<'walk'>) {
         Where is <Num n={q.n} />?
       </Prompt>
       <Stage>
-        <NumberLine n={shown} puppyAt={found || misses > 1 ? q.n : (guess ?? 0)} sparse={misses === 0 && !found} onTap={tap} />
+        <NumberLine n={shown} puppyAt={found || misses > 1 ? q.n : (guess ?? 0)} sparse={misses === 0 && !found} onTap={tap} auto={{ next: q.n, wrong: q.n > 50 ? q.n - 30 : q.n + 30 }} />
       </Stage>
     </>
   );

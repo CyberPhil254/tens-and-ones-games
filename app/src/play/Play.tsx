@@ -35,7 +35,7 @@ export type Round =
   /** Free play of a lesson step. It moves the rating and nothing else. */
   | { kind: 'free'; n: number; slot: Slot }
   /** Questions straight from game levels: Quick Paws, and the tester's door. */
-  | { kind: 'quick' | 'try'; n: number; from: Activity[] };
+  | { kind: 'quick' | 'try'; n: number; from: Activity[]; /** The lesson step being tried, when it is one. */ at?: Slot };
 
 interface Asked {
   lesson: string;
@@ -52,8 +52,8 @@ function draw(round: Round, last: Asked | null, no: number): Asked {
     do act = d.pick(round.from);
     while (round.from.length > 1 && last && act.game === last.act.game);
     const home = lessonOfActivity(act);
-    lesson = home?.lesson.id ?? 's1-see';
-    step = home?.step ?? 0;
+    lesson = round.at?.lesson ?? home?.lesson.id ?? 's1-see';
+    step = round.at?.step ?? home?.step ?? 0;
   } else {
     let slot: Slot;
     if ('slot' in round) slot = round.slot;
@@ -313,7 +313,7 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       {end ? (
         <End round={round} end={end} onHome={onHome} onNext={onNext} onAgain={onAgain} />
       ) : (
-        <div className="card game" data-lesson={asked.lesson} data-step={asked.step} data-paused={paused || undefined} inert={paused}>
+        <div className="card game" data-lesson={asked.lesson} data-step={asked.step} data-paused={paused || undefined} data-over={over || undefined} data-fb={fb?.kind} inert={paused}>
           <button className="say" type="button" aria-label="Read it to me" hidden={silent} onClick={() => say(now.current.say, 0, true)}>🔊</button>
           {Game ? <Game key={asked.no} q={asked.q as never} level={asked.act.level} round={api} first={first} /> : null}
           <div className="cheer">
@@ -403,7 +403,7 @@ function End({ round, end, onHome, onNext, onAgain }: {
         )}
         <p className="sub">{lines.filter(Boolean).join(' ')}</p>
         {/* How far she is from the next reward: a row of paws filling up. */}
-        {!check && round.kind !== 'quick' && (end.owed ? (
+        {!check && round.kind !== 'quick' && round.kind !== 'try' && (end.owed ? (
           <p className="endgoal" data-testid="endgoal" data-owed="true">Oreo has something for you!</p>
         ) : end.goal && (
           <p className="endgoal" data-testid="endgoal"><PawRow goal={end.goal} fresh={end.goal.kind === 'treasure' ? Math.min(end.fresh, end.goal.done) : 0} /> {goalLine(end.goal)}</p>

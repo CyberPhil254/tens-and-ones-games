@@ -30,7 +30,7 @@ export function TenAndMore({ q, level, round }: GameProps<'teens'>) {
       </Prompt>
       <Stage>
         {!picture ? (
-          !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show the blocks</button>
+          !round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setAsked(true); }}>Show the blocks</button>
         ) : q.kind === 'ones' && !done ? (
           <Blocks tens={1} ones={0} counted />
         ) : (
@@ -63,7 +63,7 @@ export function AnotherWay({ q, level, round }: GameProps<'regroup'>) {
       <Stage>
         {picture
           ? <Blocks tens={q.t - 1} ones={q.ans} counted={done || missed} />
-          : !round.over && <button type="button" className="ghostbtn" onClick={() => { round.helped(); setAsked(true); }}>Show the blocks</button>}
+          : !round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setAsked(true); }}>Show the blocks</button>}
       </Stage>
       {q.opts
         ? <Choices opts={q.opts} ans={q.ans} round={round} onRight={right} onWrong={wrong} />

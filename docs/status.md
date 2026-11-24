@@ -4,6 +4,22 @@ The full build of `docs/build-spec.md` is finished: every line of its "Done mean
 
 The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at the repository root was not touched.
 
+## Philipp's testing round of 24 November: working differently (job A built; jobs B to E one example each, then stop)
+
+**How this round works (Philipp's instruction, overriding "do not stop to ask" for these jobs):** job A is built completely. For each of jobs B to E one example only is built, its link is posted, and the work stops until Philipp says go on or asks for changes. Rolling out everywhere and merging happen only after his OK.
+
+### Job A: "Try every game" (done)
+
+**Database: no change. No new sentences: nothing to record.** Nothing is half done.
+
+- **Where:** grown-ups' area, card "Try every game". It lists every lesson and every step in path order. Each step has its own address: `#try=<lesson>.<step>`, for example `#try=s1-add.2`; the list is `#try`. The older form `#try=<game>.<level>` still works.
+- **Counts for nothing:** a tried round is never saved: no answers, progress, bones, rewards or review dates, and its end screen does not mention rewards. (Before, a round opened by a `#try` address was saved as free play.)
+- **Controls on each tried step:** "New question", "Show after a right answer", "Show after a wrong answer", "Show the picture". They play the game itself, tap by tap, so what is shown is exactly what a child would see. Where a step has no picture button the bar says so.
+- **Review:** with `#review` at the end of the address (`#try#review`, `#try=s1-add.2#review`) each step has a note field and thumbs up or down, and "Copy all notes" puts them on the clipboard as plain text with lesson, step and address. They are kept in this browser only (its own key, `pawstep.review`, apart from the children's data) and never sent anywhere. Once an address has carried `#review`, the list and its links keep it.
+- **How the controls know what to tap:** each game marks its own next right tap and a wrong tap (`mark()` in `app/src/play/parts.tsx`, a `data-auto` attribute). A game added later needs the marks only where it has buttons of its own; the shared answer buttons and the number pad are marked already.
+- **Tests:** every step of every lesson is opened and each of the four controls is checked (106 steps, at laptop size); the list against the path; a whole tried round changes nothing that is saved; notes kept, copied and not sent.
+- **Limit:** the demonstration Oreo gives before the first question of See how many is not shown in a tried step (as before). Say if "Try every game" should offer it too.
+
 ## Sign-up that works in real use: a code to type, and a half-made account is finished (2026-11-24, pull request 72)
 
 **Database: no change. No new migration.** `supabase/config.toml` and `supabase/templates/sign_in.html` are for the local Supabase of the tests only (an email with the code and the link, like the live templates). Nothing is half done.
