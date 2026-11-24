@@ -85,9 +85,10 @@ test('playing a tried step counts for nothing: a whole round changes nothing tha
   expect(await saved(page)).toEqual(before);
 });
 
-test('with #review in the address each step has a note and a thumb, kept on the device, and all notes can be copied', async ({ page, context }) => {
+test('with #review in the address each step has a note and a thumb, kept on the device, and all notes can be copied', async ({ page, context, baseURL }) => {
+  // Everything the page asks for comes from the app's own address: nothing goes anywhere else.
   const requests: string[] = [];
-  page.on('request', (r) => { if (!r.url().startsWith(new URL(page.url() === 'about:blank' ? 'http://localhost:4173' : page.url()).origin)) requests.push(r.url()); });
+  page.on('request', (r) => { if (!r.url().startsWith(new URL(baseURL!).origin)) requests.push(r.url()); });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   await seed(page);
   const [a, b] = [TRY_STEPS[0]!, TRY_STEPS[5]!];
