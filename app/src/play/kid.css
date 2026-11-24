@@ -207,3 +207,6 @@ body.kid:has(.kidpage) { background-color: #dce9b8; }
   .kid .card.game:has(.thruwrap) > .cheer .fb { font-size: 16px; padding: 6px 10px; }
   .kid .card.game:has(.thruwrap) .typed { min-height: 36px; line-height: 32px; font-size: 26px; margin-bottom: 4px; }
 }
+
+/* Estimating: the heading is a whole question, so it is set a little smaller and stays on two lines on a phone. */
+.kid .card.game:has(.heapfield) > .prompt:first-of-type { font-size: clamp(24px, 6.6vw, 38px); }

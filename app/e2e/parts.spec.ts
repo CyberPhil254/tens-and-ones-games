@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { cutOff, hear, voiceQuiet } from './helpers';
 import { choice, feedback, fitsTheScreen, next, openGame, paws, watch, wrongChoice } from './helpers';
 
 const type = async (page: Page, n: number) => {
@@ -57,6 +58,7 @@ async function openUntil(page: Page, level: number, want: (q: { words: string; n
   throw new Error('the question looked for never came');
 }
 const pic = (page: Page) => page.getByTestId('halfpic');
+const played = (page: Page) => page.getByTestId('halfplay');
 const lines = async (page: Page) => (await page.getByTestId('halflines').locator('li').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
 /** What the picture shows on each side: red fives and blue ones. */
 const sides = (page: Page) => pic(page).locator('.hside').evaluateAll((all) => all.map((s) => [s.querySelectorAll('.five').length, s.querySelectorAll('.hones i').length]));
@@ -76,7 +78,9 @@ test('half of 14, step by step: she parts the ten, shares the ones, gives the tw
   expect(await pic(page).locator('.hones i').first().evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(43, 109, 232)'); // the ones are blue
   expect(await sides(page)).toEqual([[0, 0], [0, 0]]);
   expect(await lines(page)).toEqual([]);
-  await expect(sub).toHaveText('Cut the ten in two. Tap the red ten.');
+  // A sentence says what to do, and the thing to tap is marked: the line between the two fives of the ten.
+  await expect(sub).toHaveText('Tap the line to cut the ten in half.');
+  await expect(pic(page).getByTestId('half-cut')).toBeVisible();
   await expect(page.locator('.choice')).toHaveCount(0);
   // 1. She parts the ten: one five to each side.
   await pic(page).getByTestId('half-tens').click();
@@ -89,28 +93,28 @@ test('half of 14, step by step: she parts the ten, shares the ones, gives the tw
   expect(await sides(page)).toEqual([[1, k], [1, k]]); // each half is five and some more
   // 3. The two small halves. Nothing on the screen says an answer as a digit before she has given it.
   await expect(sub).toHaveText('What is half of 10?');
-  expect(await lines(page)).toEqual(['half of 10 is ?']);
+  expect(await lines(page)).toEqual(['Half of 10 is ?']);
   await wrongChoice(page, 5).click();
   await expect(feedback(page)).toHaveText('A ten is two fives. Half of ten is one five.');
   await choice(page, 5).click();
   await expect(steps).toHaveAttribute('data-step', '3');
   await expect(sub).toHaveText(`What is half of ${o}?`);
-  expect(await lines(page)).toEqual(['half of 10 is 5', `half of ${o} is ?`]);
+  expect(await lines(page)).toEqual(['Half of 10 is 5.', `Half of ${o} is ?`]);
   await wrongChoice(page, k).click();
   await expect(feedback(page)).toHaveText('Look at one side. See how many blue ones it has.');
   await choice(page, k).click();
   // 4. The whole.
   await expect(steps).toHaveAttribute('data-step', '4');
   await expect(sub).toHaveText(`Now put them together. What is half of ${q.n}?`);
-  expect(await lines(page)).toEqual(['half of 10 is 5', `half of ${o} is ${k}`, `5 and ${k} make ?`]);
+  expect(await lines(page)).toEqual(['Half of 10 is 5.', `Half of ${o} is ${k}.`, `5 and ${k} make ?`]);
   await expect(page.getByTestId('prompt')).toHaveText(`Half of ${q.n} = ?`);
   await page.waitForTimeout(1400); // three quick wrong taps in a row would be taken for guessing
   await wrongChoice(page, q.ans).click();
   await expect(feedback(page)).toHaveText('Put the five and the ones of one side together.');
-  expect(await lines(page)).toEqual(['half of 10 is 5', `half of ${o} is ${k}`, `5 and ${k} make ?`]);
+  expect(await lines(page)).toEqual(['Half of 10 is 5.', `Half of ${o} is ${k}.`, `5 and ${k} make ?`]);
   await choice(page, q.ans).click();
   await expect(feedback(page)).toHaveText(`Woof! Half of 10 is 5, half of ${o} is ${k}. 5 and ${k} make ${q.ans}.`);
-  expect(await lines(page)).toEqual(['half of 10 is 5', `half of ${o} is ${k}`, `5 and ${k} make ${q.ans}`]);
+  expect(await lines(page)).toEqual(['Half of 10 is 5.', `Half of ${o} is ${k}.`, `5 and ${k} make ${q.ans}.`]);
   await expect(paws(page)).toHaveCount(1); // the misses cost the bone, not the question
   await fitsTheScreen(page);
   expect(errors).toEqual([]);
@@ -134,14 +138,17 @@ test('half of a number under ten, of ten and of twenty: only the ones are shared
     await expect(pic(page).locator('.hmid .five')).toHaveCount(T * 2);
     await expect(pic(page).locator('.hmid .hones i')).toHaveCount(o);
     expect(await lines(page)).toEqual([]);
-    // A miss: the number is parted to its two sides, with the little sum that still asks.
+    // A miss: the picture plays by itself. The number is parted to its two sides, with the sentence that still asks.
     await wrongChoice(page, q.ans).click();
     await expect(feedback(page)).toHaveText('Share them into two equal groups.');
+    await expect(played(page)).toHaveAttribute('data-at', '1', { timeout: 15_000 });
     expect(await sides(page)).toEqual([[T, o / 2], [T, o / 2]]);
-    expect(await lines(page)).toEqual([`half of ${T ? T * 10 : o} is ?`]);
+    expect(await lines(page)).toEqual([`Half of ${T ? T * 10 : o} is ?`]);
+    await expect(page.getByRole('button', { name: 'Show me again' })).toBeVisible({ timeout: 15_000 });
     await choice(page, q.ans).click();
     await expect(feedback(page)).toHaveText(`Woof! Half of ${q.n} is ${q.ans}.`);
-    expect(await lines(page)).toEqual([`half of ${T ? T * 10 : o} is ${q.ans}`]);
+    // It has played in this question already: the answer is written into its sentence, and it does not play again.
+    expect(await lines(page)).toEqual([`Half of ${T ? T * 10 : o} is ${q.ans}.`]);
     await fitsTheScreen(page);
   }
   expect(errors).toEqual([]);
@@ -175,6 +182,7 @@ for (const level of [3, 7]) {
     if (q.words === 'Half of') {
       // Half of a number is always shown in tens and ones, parted to two sides, and the last little sum still asks.
       const T = Math.floor(q.n / 10), o = q.n % 10;
+      await expect(page.getByRole('button', { name: 'Show me again' })).toBeVisible({ timeout: 30_000 }); // it has played to its end
       expect(await sides(page)).toEqual([[T, o / 2], [T, o / 2]]);
       expect((await lines(page)).pop()).toMatch(/ \?$/);
       await expect(page.getByTestId('set')).toHaveCount(0);
@@ -227,4 +235,42 @@ test('the bar from 0 to 1: tap a quarter, a half or three quarters; say how much
   }
   expect([...seen].sort()).toEqual(['bar', 'shade']);
   expect(errors).toEqual([]);
+});
+
+test('the example of 24 November, half of 16: "Show a picture" plays by itself, one move and one sentence at a time, and no sentence is cut off', async ({ page }) => {
+  await hear(page);
+  await page.goto('/#try=s1-half.3@2');
+  await expect(page.getByTestId('prompt')).toHaveText('Half of 16 = ?');
+  await voiceQuiet(page);
+  await page.getByRole('button', { name: 'Show a picture' }).click();
+  // Move by move, each with its sentence under the picture; the next move waits for the sentence to end.
+  await expect(played(page)).toHaveAttribute('data-at', '1', { timeout: 15_000 });
+  expect(await lines(page)).toEqual(['Half of 10 is 5.']);
+  expect(await sides(page)).toEqual([[1, 0], [1, 0]]);
+  await expect(played(page)).toHaveAttribute('data-at', '2', { timeout: 15_000 });
+  expect(await lines(page)).toEqual(['Half of 10 is 5.', 'Half of 6 is 3.']);
+  expect(await sides(page)).toEqual([[1, 3], [1, 3]]);
+  await expect(played(page)).toHaveAttribute('data-at', '3', { timeout: 15_000 });
+  // She has not answered yet: the last sentence asks, and the answer is nowhere as a digit.
+  expect(await lines(page)).toEqual(['Half of 10 is 5.', 'Half of 6 is 3.', '5 and 3 make ?']);
+  const again = page.getByRole('button', { name: 'Show me again' });
+  await expect(again).toBeVisible({ timeout: 15_000 });
+  // "Show me again" replays it from the start.
+  await again.click();
+  await expect(played(page)).toHaveAttribute('data-at', '0');
+  await expect(again).toBeVisible({ timeout: 40_000 });
+  await voiceQuiet(page);
+  for (const d of '8') await page.getByTestId('numpad').getByRole('button', { name: d, exact: true }).click();
+  await page.getByRole('button', { name: 'That is my answer' }).click();
+  await expect(page.getByTestId('halflines').locator('li').last()).toHaveText('5 and 3 make 8.');
+  await voiceQuiet(page);
+  expect(await cutOff(page)).toBe(0);
+});
+
+test('half of 16 answered right at once: the same picture plays once, with the answer in its last sentence', async ({ page }) => {
+  await page.goto('/#try=s1-half.3@2');
+  for (const d of '8') await page.getByTestId('numpad').getByRole('button', { name: d, exact: true }).click();
+  await page.getByRole('button', { name: 'That is my answer' }).click();
+  await expect(played(page)).toHaveAttribute('data-at', '3', { timeout: 30_000 });
+  expect(await lines(page)).toEqual(['Half of 10 is 5.', 'Half of 6 is 3.', '5 and 3 make 8.']);
 });

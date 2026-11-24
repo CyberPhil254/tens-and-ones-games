@@ -117,15 +117,15 @@ for (const [level, title, opts] of [[6, 'Guess, then check', [5, 10, 20]], [7, '
     await openGame(page, 'count', level);
     await expect(page.getByTestId('title')).toHaveText(title);
     await pastDemo(page);
-    await expect(page.getByTestId('prompt')).toHaveText('About how many?');
-    await expect(page.locator('.card.game .sub').first()).toHaveText('Pick the number that is closest.');
+    await expect(page.getByTestId('prompt')).toHaveText('Estimate: about how many?');
+    await expect(page.locator('.card.game .sub').first()).toHaveText('Take a quick look. Pick the closest number.');
     const heap = page.getByTestId('heap');
     const n = Number(await heap.getAttribute('data-n'));
     await expect(heap.locator('.hbone')).toHaveCount(n); // exactly as many as it says
     expect((await page.locator('.choice').allInnerTexts()).map(Number)).toEqual([...opts]);
     const ans = [...opts].sort((a, b) => Math.abs(a - n) - Math.abs(b - n))[0]!;
     // Seen for a moment, then covered. One peek, and the button is gone: she cannot count them.
-    const flash = page.getByTestId('flash'), peek = page.getByRole('button', { name: 'Peek again' });
+    const flash = page.getByTestId('flash'), peek = page.getByRole('button', { name: 'Look again' });
     await expect(flash).toHaveClass(/covered/, { timeout: 4000 });
     await peek.click();
     await expect(flash).not.toHaveClass(/covered/);
@@ -196,7 +196,7 @@ test('the first heap ever: Oreo shows how, guesses about ten, and the bones pack
   await expect(feedback(page)).toHaveText('11. That is 1 ten and 1 more, so 10 is nearest.');
   await fitsTheScreen(page);
   await go.click();
-  await expect(page.getByTestId('prompt')).toHaveText('About how many?');
+  await expect(page.getByTestId('prompt')).toHaveText('Estimate: about how many?');
   await expect(feedback(page)).toHaveText('');
   await expect(page.locator('.choice')).toHaveCount(3);
   expect(errors).toEqual([]);
@@ -205,6 +205,6 @@ test('the first heap ever: Oreo shows how, guesses about ten, and the bones pack
 test('a child who has guessed heaps before gets no demonstration', async ({ page }) => {
   await seed(page, { lessons: { 's1-estimate': { step: 0, rating: 0, answers: 6 } } });
   await page.goto('/#try=count.6');
-  await expect(page.getByTestId('prompt')).toHaveText('About how many?');
+  await expect(page.getByTestId('prompt')).toHaveText('Estimate: about how many?');
   await expect(page.getByTestId('demo')).toHaveCount(0);
 });

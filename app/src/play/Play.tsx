@@ -20,7 +20,7 @@ import { PRAISE, PRAISE_AFTER_HELP } from '../speech/sentences';
 import { Bone, Oreo, OreoAnim, Paw, preloadPoses, type Pose } from '../ui/Oreo';
 import { quickFinished } from './quick';
 import type { RoundApi } from './round';
-import { speak, useVoiceSilent, useVoiceSpeaking, voice, warmFor } from './voice';
+import { useVoiceSilent, useVoiceSpeaking, voice, warmFor } from './voice';
 
 const d = dice(Math.random);
 const PRAISES = Object.keys(PRAISE);
@@ -140,9 +140,17 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
   }, [sightOf]);
   const timed = asked.act.game === 'five';
 
+  /** What is being said now: kept until it has been handed to the player, so that a picture can wait for it. */
+  const saying = useRef<Promise<unknown>>(Promise.resolve());
   const say = useCallback((pieces: readonly Piece[], delay = 0, force = false) => {
-    if (force || !soundOff) speak(pieces, delay);
+    if (force || !soundOff) saying.current = voice.say(pieces, delay).catch((e: unknown) => console.error(e));
   }, [soundOff]);
+  /** Kept when the voice has finished what it is saying (at once when it says nothing). */
+  const quiet = useCallback(async () => {
+    await saying.current;
+    if (!voice.speaking) return;
+    await new Promise<void>((done) => { const off = voice.onChange(() => { if (!voice.speaking) { off(); done(); } }); });
+  }, []);
 
   const api: RoundApi = useMemo(() => ({
     get over() {
@@ -161,6 +169,17 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
     },
     clear() {
       setFb(null);
+    },
+    async tell(pieces, silent) {
+      await quiet();
+      const words = pieces.map(wording).join(' ');
+      const read = () => new Promise<void>((done) => setTimeout(done, 700 + 55 * words.length));
+      if (silent || soundOff || voice.silent) return read();
+      const said = await voice.say(pieces).catch(() => [] as string[]);
+      saying.current = Promise.resolve();
+      // Nothing could be said (the voice is not there, or something else spoke over it): the time to read it instead.
+      if (!said.length) return read();
+      await quiet();
     },
     helped() {
       now.current.clean = false;
@@ -206,7 +225,7 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       // Quick Paws moves straight on; everywhere else the answer is praised and explained aloud.
       if (round.kind !== 'quick') say([d.pick(clean ? PRAISES : PRAISES_AFTER_HELP), ...(spoken ?? [])], 0.3);
     },
-  }), [asked, round.kind, say, setFb, soundOff, sightOf, looked, timed]);
+  }), [asked, round.kind, say, setFb, soundOff, sightOf, looked, timed, quiet]);
 
   const last = results.length >= round.n;
   const bones = results.filter(Boolean).length;

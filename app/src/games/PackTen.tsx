@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { onesW, tensW } from '../maths/words';
+import { wording } from '../speech/catalogue';
 import { Choices, Controls, mark, Prompt, Stage, useWait } from '../play/parts';
 import { Blocks } from '../ui/Blocks';
 import { Num } from '../ui/Num';
@@ -25,6 +26,8 @@ function Pack({ q, round }: GameProps<'pack'>) {
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
   const [counted, setCounted] = useState(false);
+  /** Every ten is packed: the ones that are left wait for her tap. */
+  const [rest, setRest] = useState(false);
 
   /** Moves loose ones across, one by one. */
   const move = async (count: number, ms: number) => {
@@ -48,14 +51,25 @@ function Pack({ q, round }: GameProps<'pack'>) {
     setB({ tens, ones: 0, merging: false });
     const left = heap - 10;
     if (left >= 10) {
-      round.note(`${tensW(tens)}. There are more to pack. Keep going!`, 'ok', [`tens.${tens}`, 'keep-packing']);
+      // The whole sentence for the first ten only. After that just the count: she knows what to do.
+      if (tens === 1) round.note(`${tensW(tens)}. There are more to pack. Keep going!`, 'ok', [`tens.${tens}`, 'keep-packing']);
+      else round.note(`${tensW(tens)}.`, 'ok', [`tens.${tens}`]);
       setBusy(false);
       packing.current = false;
       return;
     }
-    round.note(`Only ${left} left. That is fewer than ten, so they stay ones.`, 'ok', ['fewer-than-ten-are-left-so']);
-    await wait(500);
-    await move(left, 90);
+    // The last ten. Nothing moves on by itself, so the sentence is heard to its end: she taps to go on to the ones.
+    round.note(`Only ${left} left. That is fewer than ten, so they stay ones. ${wording('now-tap-the-ones-to-move')}`, 'ok', ['fewer-than-ten-are-left-so', 'now-tap-the-ones-to-move']);
+    setRest(true);
+    setBusy(false);
+    packing.current = false;
+  };
+  /** Her tap after the last ten: the ones that are left go across, and then she is asked how many there are. */
+  const moveOnes = async () => {
+    if (packing.current || !rest) return;
+    packing.current = true;
+    setBusy(true);
+    await move(heap, 90);
     setAsking(true);
   };
 
@@ -64,11 +78,11 @@ function Pack({ q, round }: GameProps<'pack'>) {
       {asking ? (
         <Prompt round={round} say={['how-many-are-there']}>How many?</Prompt>
       ) : (
-        <Prompt round={round} say={['pack-the-ones-in-tens-then']} sub="Tap Pack 10 until no more tens fit.">Pack them in tens</Prompt>
+        <Prompt round={round} say={['pack-the-ones-in-tens-then']} sub={rest ? 'Tap the ones to move them across.' : 'Tap Pack 10 until no more tens fit.'}>Pack them in tens</Prompt>
       )}
       <Stage>
         <div className="packrow">
-          <div className="heap" role="img" aria-label={`${heap} loose ones`} data-testid="heap">
+          <div className={rest && !busy ? 'heap tap' : 'heap'} role="img" aria-label={`${heap} loose ones`} data-testid="heap" onClick={rest ? () => void moveOnes() : undefined}>
             {tilt.slice(0, heap).map((t, i) => (
               <div key={i} className="cube" style={{ transform: `rotate(${t.turn}deg) translateY(${t.drop}px)` }} />
             ))}
@@ -91,7 +105,9 @@ function Pack({ q, round }: GameProps<'pack'>) {
         />
       ) : (
         <Controls>
-          <button className="ctl go" type="button" {...mark('next')} onClick={() => void pack()} aria-disabled={busy}>Pack 10</button>
+          {rest
+            ? <button className="ctl o" type="button" {...mark('next')} onClick={() => void moveOnes()} aria-disabled={busy}>Move the ones</button>
+            : <button className="ctl go" type="button" {...mark('next')} onClick={() => void pack()} aria-disabled={busy}>Pack 10</button>}
         </Controls>
       )}
     </>

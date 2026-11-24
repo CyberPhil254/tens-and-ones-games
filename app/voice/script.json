@@ -225,6 +225,13 @@
    "pack": "games"
   },
   {
+   "id": "now-tap-the-ones-to-move",
+   "text": "Now tap the ones to move them across.",
+   "key": "Now tap the ones to move them across.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
    "id": "yes-keep-going",
    "text": "Yes! Keep going.",
    "key": "Yes! Keep going.",
@@ -361,6 +368,13 @@
    "id": "cut-the-ten-in-two-tap",
    "text": "Cut the ten in two. Tap the red ten.",
    "key": "Cut the ten in two. Tap the red ten.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "tap-the-line-to-cut-the",
+   "text": "Tap the line to cut the ten in half.",
+   "key": "Tap the line to cut the ten in half.",
    "fragment": false,
    "pack": "games"
   },
@@ -1397,6 +1411,20 @@
    "id": "watch-oreo-first",
    "text": "Watch Oreo first.",
    "key": "Watch Oreo first.",
+   "fragment": false,
+   "pack": "counting"
+  },
+  {
+   "id": "estimate-about-how-many",
+   "text": "Estimate: about how many?",
+   "key": "Estimate: about how many?",
+   "fragment": false,
+   "pack": "counting"
+  },
+  {
+   "id": "take-a-quick-look-pick-the",
+   "text": "Take a quick look. Pick the closest number.",
+   "key": "Take a quick look. Pick the closest number.",
    "fragment": false,
    "pack": "counting"
   },
@@ -5233,6 +5261,13 @@
    "id": "frag.half-of",
    "text": "Half of",
    "key": "Half of",
+   "fragment": true,
+   "pack": "numbers"
+  },
+  {
+   "id": "frag.and",
+   "text": "and",
+   "key": "and",
    "fragment": true,
    "pack": "numbers"
   },

@@ -4,7 +4,7 @@ Everything the app can say, written from `app/voice/script.json`. Do not edit th
 
 ## Pack: games
 
-125 clips.
+127 clips.
 
 Whole sentences:
 
@@ -40,6 +40,7 @@ Whole sentences:
 - What a race! Play again?
 - You won the race!
 - There are more to pack. Keep going!
+- Now tap the ones to move them across.
 - Yes! Keep going.
 - Ten ones! They pack into a ten.
 - Fewer than ten are left, so they stay ones.
@@ -60,6 +61,7 @@ Whole sentences:
 - See how many places are empty.
 - First see the five. Then see how many more.
 - Cut the ten in two. Tap the red ten.
+- Tap the line to cut the ten in half.
 - Now share the ones. Tap the blue ones.
 - A ten is two fives. Half of ten is one five.
 - Look at one side. See how many blue ones it has.
@@ -201,7 +203,7 @@ Sentences with a number, one clip for each number:
 
 ## Pack: counting
 
-61 clips.
+63 clips.
 
 Whole sentences:
 
@@ -218,6 +220,8 @@ Whole sentences:
 - One bone.
 - Look at the whole heap. Is it a little, or a lot? Now pick the number that is closest.
 - Watch Oreo first.
+- Estimate: about how many?
+- Take a quick look. Pick the closest number.
 - Hmm, that looks like about ten.
 - Now it is your turn.
 
@@ -348,7 +352,7 @@ Sentences with a number, one clip for each number:
 
 ## Pack: numbers
 
-235 clips.
+236 clips.
 
 Joining pieces for sums, said with number clips:
 
@@ -377,6 +381,7 @@ Joining pieces for sums, said with number clips:
 - You made
 - shillings.
 - Half of
+- and
 - A quarter of
 - Three quarters of
 - shared between

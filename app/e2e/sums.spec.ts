@@ -175,7 +175,7 @@ test.describe('Doubles', () => {
     await expect(pic.locator('.hmid .hones i')).toHaveCount(o);
     expect((await lines()).pop()).toMatch(/ make \?$/);
     await choice(page, s.ans).click();
-    expect((await lines()).pop()).toMatch(new RegExp(` make ${s.ans}$`));
+    expect((await lines()).pop()).toMatch(new RegExp(` make ${s.ans}\\.$`));
     await expect(feedback(page)).toHaveText(`Woof! Double ${s.a} is ${s.ans}. ${s.a} + ${s.a} = ${s.ans}.`);
     await fitsTheScreen(page);
     expect(errors).toEqual([]);

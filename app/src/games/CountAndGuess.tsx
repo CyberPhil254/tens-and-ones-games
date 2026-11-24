@@ -7,6 +7,7 @@ import { SP } from '../speech/script';
 import { Frames } from '../ui/Frames';
 import { Box, Num } from '../ui/Num';
 import { Bone } from '../ui/Oreo';
+import { wording } from '../speech/catalogue';
 import type { GameProps } from './registry';
 
 const bones = (n: number) => (n === 1 ? '1 bone' : `${n} bones`);
@@ -104,9 +105,10 @@ export function CountAndGuess({ q, level, round, first }: GameProps<'count'>) {
   if (demo) return <GuessDemo round={round} onDone={() => { setDemo(false); round.clear(); round.started(); }} />;
   return (
     <>
-      <Prompt round={round} say={q.say} sub="Pick the number that is closest.">About how many?</Prompt>
+      {/* Estimating, by its name. The heap is seen for a moment, too short to count, with one more look. */}
+      <Prompt round={round} say={['estimate-about-how-many', 'take-a-quick-look-pick-the']} sub={wording('take-a-quick-look-pick-the')}>{wording('estimate-about-how-many')}</Prompt>
       <Stage>
-        <Flash stay={shown} peeks={1}>
+        <Flash stay={shown} peeks={1} ms={level === 7 ? 1900 : 1500} again="Look again">
           <Heap spots={q.spots} cols={q.cols} many={level === 7} packed={shown} />
         </Flash>
       </Stage>
