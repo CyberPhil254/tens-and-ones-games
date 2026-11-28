@@ -228,7 +228,6 @@ test.describe('Sums to 20', () => {
     await expect(has).toHaveAttribute('data-tens', '1');
     await expect(ten.locator('i.red')).toHaveCount(10);
     await expect(page.getByTestId('steplines')).toHaveText(`${big} + ${first} = 10`);
-    await expect(page.getByTestId('addthru-line')).toHaveAttribute('data-at', '10');
     // 2. How many are still left to add? A miss says where to look.
     await expect(sub).toHaveText('How many are still left to add?');
     await wrongChoice(page, rest).click();
@@ -264,10 +263,8 @@ test.describe('Sums to 20', () => {
     await expect(page.getByTestId('addthru-ones').locator('i.dark')).toHaveCount(4);
     await expect(pic).toHaveAttribute('data-stage', '1', { timeout: 6000 });
     await expect(page.getByTestId('steplines')).toHaveText('9 + 1 = 10');
-    await expect(page.getByTestId('addthru-line').locator('.hop').first()).toHaveAttribute('data-to', '10');
     await expect(pic).toHaveAttribute('data-stage', '2', { timeout: 6000 });
     await expect(page.getByTestId('steplines').locator('li').nth(1)).toHaveText('10 + 3 = ?');
-    await expect(page.getByTestId('addthru-line').locator('.hop').nth(1)).toHaveAttribute('data-to', '13');
     await expect(page.getByTestId('addthru-ones').locator('i.dark')).toHaveCount(3);
     // Everything she needs is on the screen at once: the picture and every key of the number pad.
     const keys = await page.getByTestId('numpad').boundingBox();

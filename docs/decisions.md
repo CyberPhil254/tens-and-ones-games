@@ -79,6 +79,7 @@ Rows marked "proposed" are recommendations from the planning chat that Philipp h
 | 2026-11-24 | Estimating is called by its name: "Estimate: about how many?", one line "Take a quick look. Pick the closest number.", one "Look again", and after the answer the heap packed in tens | Philipp. She should learn the word, and the screen should carry no other text |
 | 2026-11-28 | In the pictures for sums and halves, tens and ones are drawn as they usually are: a ten is one tall rod, the ones stand in a column beside it. Not two fives side by side | Philipp, on the examples: "it is just not how usually the tens and ones are presented". This replaces "the ten standing as two fives" of 24 November for these pictures; the gap after the fifth cube keeps the five visible |
 | 2026-11-28 | Adding through ten has a version where the child does every step herself | Philipp, on the examples: break it down into the steps visually, and the child does it step by step |
+| 2026-11-28 | The adding-through-ten picture shows only the blocks and the two little sums. No number line and no hops | Philipp, on the example: "this looks too complicated, too much going on". This takes back the number line he asked for in job B |
 
 ## Open questions (need Philipp)
 

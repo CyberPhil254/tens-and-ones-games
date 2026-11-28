@@ -4,11 +4,11 @@ import './blocks.css';
 /**
  * Adding through ten, in tens and ones: 4 + 9. The mirror of ThroughTen: taking away unpacks a ten, adding packs one.
  * It starts from the bigger number, whichever comes first in the sum.
- *   stage 0  the 9 as blue ones in one tall column, five and four, with one empty outlined place up to ten; beside them the 4;
- *            a marker stands at 9 on the number line
+ *   stage 0  the 9 as blue ones in one tall column, five and four, with one empty outlined place up to ten; beside them the 4
  *   packing  one of the 4 has gone into the empty place: ten blue ones stand there for a moment
- *   stage 1  the ten ones have packed into one red ten; three ones wait beside it; "9 + 1 = 10"; a hop from 9 to 10
- *   stage 2  the three ones stand beside the red ten; "10 + 3 = ?"; a second hop from 10 to 13
+ *   stage 1  the ten ones have packed into one red ten; three ones wait beside it; "9 + 1 = 10"
+ *   stage 2  the three ones stand beside the red ten; "10 + 3 = ?"
+ * Only the blocks and the two little sums: no number line here (Philipp, 28 November: too much going on).
  * The answer is not written anywhere as a digit until she has given it (`known`): then the red 1 and the blue 3
  * of 13 stand above the ten and the ones.
  */
@@ -33,19 +33,6 @@ export function AddThroughTen({ a, b, stage, packing, known, onTap, action, smal
   const tenth = stage > 0 || filled;
   /** How many of the smaller number still stand in their own group. */
   const waiting = stage === 0 && !filled ? small : rest;
-  // The number line: 0 to 20, twenty steps across.
-  const W = 420, X0 = 12, STEP = (W - 2 * X0) / 20, Y = 46, x = (n: number) => X0 + n * STEP;
-  const hop = (from: number, to: number, label: string, key: string) => {
-    const x1 = x(from), x2 = x(to), mid = (x1 + x2) / 2, up = Math.min(30, 12 + (x2 - x1) / 5);
-    return (
-      <g key={key} className="hop" data-from={from} data-to={to}>
-        <path d={`M ${x1} ${Y - 4} Q ${mid} ${Y - 4 - up * 1.6} ${x2} ${Y - 4}`} />
-        <path d={`M ${x2} ${Y - 4} l -7 -3 l 2 7 z`} className="tip" />
-        <text x={mid} y={Y - 8 - up * 0.8} textAnchor="middle">{label}</text>
-      </g>
-    );
-  };
-  const at = stage === 0 ? big : stage === 1 ? 10 : ans;
   return (
     <div className="thruwrap addwrap" data-testid="addthru" data-stage={stage} data-packing={filled || undefined} data-a={a} data-b={b}>
       <div className={compact ? "thru addthru compact" : "thru addthru"}>
@@ -66,16 +53,6 @@ export function AddThroughTen({ a, b, stage, packing, known, onTap, action, smal
           </div>
         </div>
         <div className="act">{action}</div>
-        <svg className="tline" viewBox={`0 0 ${W} 64`} role="img" data-testid="addthru-line" data-at={at}
-          aria-label={`number line from 0 to 20: ${stage === 0 ? `at ${big}` : stage === 1 ? `one hop on from ${big} to 10` : `a hop on from ${big} to 10 and a second hop on from 10`}`}>
-          <line x1={X0} y1={Y} x2={W - X0} y2={Y} className="axis" />
-          {Array.from({ length: 21 }, (_, n) => <line key={n} x1={x(n)} y1={Y - (n % 5 ? 4 : 7)} x2={x(n)} y2={Y + (n % 5 ? 4 : 7)} className={n % 5 ? 'tick' : 'tick big'} />)}
-          {[0, 10, 20].map((n) => <text key={n} x={x(n)} y={Y + 17} textAnchor="middle" className="num">{n}</text>)}
-          {stage >= 1 && hop(big, 10, `+ ${first}`, 'h1')}
-          {stage >= 2 && hop(10, ans, `+ ${rest}`, 'h2')}
-          <circle cx={x(big)} cy={Y} r="5" className="from" />
-          <circle cx={x(at)} cy={Y} r="6.5" className="at" />
-        </svg>
       </div>
       <ol className="steplines" data-testid="steplines">
         {stage >= 1 && <li><Num n={big} /> + <Num n={first} /> = <Num n={10} /></li>}

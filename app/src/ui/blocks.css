@@ -303,7 +303,7 @@
 .addthru .tower.ten { padding: 1px; background: var(--ten-deep); border-radius: 4px; }
 .addthru .tower.packed { animation: add-pack 0.45s ease-out; }
 .thru.addthru.compact { --u: clamp(9px, 2.5vw, 12px); }
-@media (max-height: 720px) { .thru.addthru { --u: clamp(7px, 2.1vw, 8px); } .thru.addthru.compact { --u: 6.5px; } .addthru .tline { margin-top: -8px; } }
+@media (max-height: 720px) { .thru.addthru { --u: clamp(7px, 2.1vw, 8px); } .thru.addthru.compact { --u: 6.5px; } }
 .addthru .addcol { display: grid; justify-items: center; gap: 2px; }
 .addthru .addnum { font-family: var(--display); font-weight: 600; font-size: calc(var(--u) * 2); line-height: 1; height: calc(var(--u) * 2); animation: blocks-pop 0.28s ease-out; letter-spacing: calc(var(--u) * 0.9); }
 .addthru .has { gap: calc(var(--u) * 0.7); align-items: flex-end; }
