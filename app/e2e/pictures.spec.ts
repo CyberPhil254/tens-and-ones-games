@@ -107,7 +107,7 @@ test('“About how many?”: the bones pack into tens that stand in fives, with 
   }
 });
 
-test('the rule of the pictures: numbers to 20 on ten frames, bigger numbers and tens-and-ones questions as red tens and blue ones', async ({ page }) => {
+test('the rule of the pictures: ten frames only in See how many and friends of ten; sums, halves and comparing in red tens and blue ones', async ({ page }) => {
   test.setTimeout(120_000);
   // See how many (to 10): a ten frame at every step, never the tower of ones.
   for (const level of [1, 2, 3]) {
@@ -116,17 +116,15 @@ test('the rule of the pictures: numbers to 20 on ten frames, bigger numbers and 
     await expect(page.locator(level < 3 ? '.stage .frame' : '.stage .frame, .stage .flash .hands, .stage .onesrow')).toHaveCount(1);
     await expect(page.locator('.stage .blocks')).toHaveCount(0);
   }
-  // Which is more, to 20: each number on its ten frames, with its empty places.
+  // Which is more, to 20: red tens and blue ones here too.
   await open(page, 'more.1');
   const two = page.getByTestId('twonums');
   const nums = (await page.locator('.choice').allInnerTexts()).map(Number);
   expect(Math.max(...nums)).toBeLessThanOrEqual(20);
-  await expect(two.locator('.blocks')).toHaveCount(0);
+  await expect(two.locator('.frame')).toHaveCount(0);
   for (const [i, n] of nums.entries()) {
-    const f = two.locator('.frames').nth(i);
-    await expect(f).toHaveAttribute('data-blue', String(n));
-    await expect(f.locator('.frame')).toHaveCount(n > 10 ? 2 : 1);
-    await expect(f.locator('.cell')).toHaveCount(n > 10 ? 20 : 10); // the empty places are there to see
+    await expect(two.locator('.blocks').nth(i).locator('.rod')).toHaveCount(Math.floor(n / 10));
+    await expect(two.locator('.blocks').nth(i).locator('.cube')).toHaveCount(n % 10);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   // Which is more, to 100: red tens and blue ones.
@@ -141,10 +139,10 @@ test('the rule of the pictures: numbers to 20 on ten frames, bigger numbers and 
   await open(page, 'story.1', async (p) => !/wants 10 bones/.test(await promptText(p)));
   await page.getByRole('button', { name: 'Show the blocks' }).click();
   await expect(page.locator('.stage .blocks')).toHaveCount(1);
-  // Sums to 20 stand on ten frames; taking away through ten keeps the blocks, as decided.
+  // Sums to 20 are red tens and blue ones at every size.
   await open(page, 'sums.1');
-  await expect(page.locator('.stage .frame')).not.toHaveCount(0);
-  await expect(page.locator('.stage .blocks')).toHaveCount(0);
+  await expect(page.locator('.stage .blocks')).toHaveCount(1);
+  await expect(page.locator('.stage .frame')).toHaveCount(0);
   await open(page, 'sums.10');
   await expect(page.getByTestId('thru').locator('.has .tower.ten')).toHaveCount(1); // a red ten and blue ones, not ten frames
   await expect(page.locator('.stage .frame')).toHaveCount(0);
@@ -167,13 +165,13 @@ test('a sum with zero shows what happened: all the counters crossed out, or noth
     await expect(z).toHaveAttribute('data-kind', 'take');
     await expect(page.getByTestId('plate')).toHaveCount(0); // an empty plate explains nothing
     // First the counters are all there, whole.
-    await expect(z.locator('.dot')).toHaveCount(n);
+    await expect(z.locator('.cube')).toHaveCount(n);
     await expect(z).toHaveAttribute('data-gone', '0');
-    await expect(z.locator('.dot.gone')).toHaveCount(0);
+    await expect(z.locator('.cube.gone')).toHaveCount(0);
     // Then all of them are crossed out, and it says so.
     await expect(z).toHaveAttribute('data-gone', String(n), { timeout: 4000 });
-    await expect(z.locator('.dot.gone')).toHaveCount(n);
-    await expect(z.locator('.dot:not(.gone)')).toHaveCount(0);
+    await expect(z.locator('.cube.gone')).toHaveCount(n);
+    await expect(z.locator('.cube:not(.gone)')).toHaveCount(0);
     await expect(page.getByTestId('zeronote')).toHaveText(`All ${n} taken away.`);
     await expect(z.locator('[role=img]')).toHaveAttribute('aria-label', new RegExp(`${n} crossed out`));
   }
@@ -184,26 +182,25 @@ test('a sum with zero shows what happened: all the counters crossed out, or noth
     await page.getByRole('button', { name: 'Show a picture' }).click();
     const z = page.getByTestId('zerosum');
     await expect(z).toHaveAttribute('data-kind', 'add');
-    await expect(z.locator('.dot')).toHaveCount(n);
+    await expect(z.locator('.cube')).toHaveCount(n);
     await expect(z.locator('.nonebox')).toHaveCount(1);
     await expect(z.locator('.nonebox')).toHaveText('0');
     // In the order of the sum: the nothing stands where the zero stands.
-    const box = (await z.locator('.nonebox').boundingBox())!, frame = (await z.locator('.frame').boundingBox())!;
+    const box = (await z.locator('.nonebox').boundingBox())!, frame = (await z.locator('.blocks').boundingBox())!;
     if (frame.y < box.y + box.height && box.y < frame.y + frame.height) expect(box.x > frame.x).toBe(first);
     else expect(box.y > frame.y).toBe(first);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
 });
 
-test('taking away on ten frames keeps every counter that went, crossed out in its place', async ({ page }) => {
+test('taking away keeps every one that went, crossed out in its place', async ({ page }) => {
   // Sums to 20, taking away with the picture: what is taken is crossed out, never removed.
   await open(page, 'sums.4');
   const m = /^(\d+) − (\d+) = \?$/.exec(await promptText(page))!;
-  const f = page.locator('.stage .frames');
-  await expect(f).toHaveAttribute('data-blue', m[1]!);
+  const f = page.locator('.stage .blocks');
   await expect(f).toHaveAttribute('data-gone', m[2]!);
-  await expect(f.locator('.dot')).toHaveCount(Number(m[1]));
-  await expect(f.locator('.dot.gone')).toHaveCount(Number(m[2]));
+  await expect(f.locator('.cube')).toHaveCount(Number(m[1]));
+  await expect(f.locator('.cube.gone')).toHaveCount(Number(m[2]));
 });
 
 test('See how many: every picture shows five and some more, and the hands beside it show the same two parts', async ({ page }) => {

@@ -4,7 +4,7 @@ import { NumberPad } from '../play/NumberPad';
 import { Choices, Flash, mark, Prompt, Stage, useWait } from '../play/parts';
 import type { RoundApi } from '../play/round';
 import { SP } from '../speech/script';
-import { Frames } from '../ui/Frames';
+import { Blocks } from '../ui/Blocks';
 import { Box, Num } from '../ui/Num';
 import { Bone } from '../ui/Oreo';
 import { wording } from '../speech/catalogue';
@@ -132,7 +132,7 @@ function ZeroSum({ a, op, b }: { a: number; op: '+' | '−'; b: number }) {
   if (op === '−') {
     return (
       <div className="zerosum" data-testid="zerosum" data-kind="take" data-gone={gone}>
-        <Frames blue={a} gone={gone} />
+        <Blocks tens={0} ones={a} goneOnes={gone} />
         <p className="sub" data-testid="zeronote">{gone === a ? `All ${a} taken away.` : '\u00a0'}</p>
       </div>
     );
@@ -140,9 +140,9 @@ function ZeroSum({ a, op, b }: { a: number; op: '+' | '−'; b: number }) {
   const none = <span className="nonebox" role="img" aria-label="nothing: zero"><Num n={0} /></span>;
   return (
     <div className="zerosum adding" data-testid="zerosum" data-kind="add">
-      {a === 0 ? none : <Frames blue={a} />}
+      {a === 0 ? none : <Blocks tens={0} ones={a} />}
       <span className="plus">+</span>
-      {b === 0 ? none : <Frames blue={0} sun={b} />}
+      {b === 0 ? none : <Blocks tens={0} ones={b} sunOnes={b} />}
     </div>
   );
 }

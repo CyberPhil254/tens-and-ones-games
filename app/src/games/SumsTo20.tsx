@@ -3,7 +3,8 @@ import { NumberPad } from '../play/NumberPad';
 import { Choices, mark, Prompt, Stage, useWait } from '../play/parts';
 import type { Piece } from '../speech/script';
 import { wording } from '../speech/catalogue';
-import { Frames, Rows } from '../ui/Frames';
+import { Blocks } from '../ui/Blocks';
+import { Rows } from '../ui/Frames';
 import { HalfPicture } from '../ui/HalfPicture';
 import { AddThroughTen, type AddStage } from '../ui/AddThroughTen';
 import { ThroughTen, type ThroughStage } from '../ui/ThroughTen';
@@ -14,9 +15,8 @@ import type { GameProps } from './registry';
 const HEAD = [3, 6, 8, 11, 12];
 
 /**
- * Sums to 20: adding, taking away and doubles on ten frames, then in her head.
- * The counters fill one frame before the next, so a sum that goes through ten shows it:
- * 8 + 5 is two across to fill the ten, and three more.
+ * Sums to 20: adding, taking away and doubles in red tens and blue ones, then in her head.
+ * The ones that are added are yellow; the ones that are taken away are crossed out and stay in their places.
  * Taking away through ten (13 − 5) is shown in tens and ones instead, with Oreo's bowl and a number line:
  * the ones go into the bowl, the ten breaks, the rest goes into the bowl.
  * A wrong answer is told what to look at, the picture comes back, and the move through ten is replayed.
@@ -346,9 +346,10 @@ function Sums({ q, level, round }: GameProps<'sums'>) {
           q.kind === 'double' ? <HalfPicture n={q.ans} doubling tens={!(missed || done)} ones={!(missed || done)} lines={missed || done ? 3 : 0} known={done} />
           : q.kind === 'diff' ? <Rows top={q.a} bottom={q.b} pairs={missed || done} />
           : up ? <AddPlay a={q.a} b={q.b} done={done} plays={plays + (head ? 1 : 0)} />
-          : q.kind === 'add' ? <Frames blue={q.a} sun={shown} />
+          : q.kind === 'add' ? <Blocks tens={Math.floor(q.a / 10)} ones={(q.a % 10) + shown} sunOnes={shown} counted={done} />
           : down ? <ThroughPlay a={q.a} b={q.b} done={done} />
-          : <Frames blue={q.a} gone={shown} />
+          // Taking away without breaking a ten: the ones that go are crossed out and stay in their places. Ten itself stands as ten ones.
+          : <Blocks tens={q.a === 10 ? 0 : Math.floor(q.a / 10)} ones={q.a === 10 ? 10 : q.a % 10} goneOnes={shown} />
         ) : (
           !round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
         )}

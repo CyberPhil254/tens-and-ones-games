@@ -25,7 +25,7 @@ The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at
 Defaults he was told and did not change: the halving picture asks until she has answered; Oreo's sentence after an estimate and the first-time demonstration stay; taking away keeps Oreo's bowl.
 
 1. **Taking away through ten drawn like adding (pull request 76): done.** The ten is one tall rod, the ones a column beside it; the number line is gone; the two steps are one calculation ("15 − 5 − 3" with a bracket joining 15 − 5, and "10 − 3 = ?" under it). Oreo's bowl stays. No new sentences. No database change.
-2. **The other sums and halves still on ten frames: to do.**
+2. **The other sums on ten frames (pull request 77): done.** Adding and taking away that do not cross ten (the ones added are yellow, the ones taken away are crossed out and stay), the sums with zero, and "Which is more" to 20 are now red tens and blue ones. Ten frames remain only in See how many, Friends of ten, Friends of 20 and the friend-of-ten story. Halves and doubles were in tens and ones already. No new sentences. **To confirm:** Friends of 20 keeps its two ten frames (it is a friends game, the empty places are the point); "How many more?" keeps its two rows matched one to one (it is not a ten frame).
 3. **The other explaining pictures play themselves: to do.**
 4. **"No sentence is cut off" tested on every game: to do.**
 
