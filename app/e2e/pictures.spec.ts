@@ -204,11 +204,13 @@ test('taking away keeps every one that went, crossed out in its place', async ({
 });
 
 test('See how many: every picture shows five and some more, and the hands beside it show the same two parts', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(600_000);
   const parts = (sel: string) => page.locator(sel).evaluate((e) => [Number((e as HTMLElement).dataset.top), Number((e as HTMLElement).dataset.bottom)]);
   const seen = new Set<string>();
   for (const level of [1, 2, 3]) {
-    for (let i = 0; i < (level === 3 ? 30 : 4); i++) {
+    // Step 3 picks its picture by chance: look at 30 questions, and go on (up to 150) until each of the three has come.
+    const all = () => ['frame', 'hands', 'row'].every((k) => seen.has(`3 ${k}`));
+    for (let i = 0; i < (level === 3 ? 150 : 4) && !(level === 3 && i >= 30 && all()); i++) {
       await open(page, `five.${level}`);
       const row = page.getByTestId('fiverow'), picture = (await row.getAttribute('data-picture'))!;
       seen.add(`${level} ${picture}`);
