@@ -81,6 +81,7 @@ Rows marked "proposed" are recommendations from the planning chat that Philipp h
 | 2026-11-28 | Adding through ten has a version where the child does every step herself | Philipp, on the examples: break it down into the steps visually, and the child does it step by step |
 | 2026-11-28 | The adding-through-ten picture shows only the blocks and the two little sums. No number line and no hops | Philipp, on the example: "this looks too complicated, too much going on". This takes back the number line he asked for in job B |
 | 2026-11-28 | The two steps of adding through ten are written as one calculation made simpler, not as two sums: "8 + 2 + 4" with the 8 + 2 joined by a bracket, and "10 + 4 = ?" under it | Philipp, on the example: the two steps might seem to the child like two different calculations |
+| 2026-11-28 | The examples for jobs B to E go live as they are; the roll-out to the other games follows | Philipp: "this is really good already", and the game should be ready for his daughter |
 
 ## Open questions (need Philipp)
 

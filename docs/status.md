@@ -20,7 +20,9 @@ The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at
 - **Tests:** every step of every lesson is opened and each of the four controls is checked (106 steps, at laptop size); the list against the path; a whole tried round changes nothing that is saved; notes kept, copied and not sent.
 - **Limit:** the demonstration Oreo gives before the first question of See how many is not shown in a tried step (as before). Say if "Try every game" should offer it too.
 
-### Jobs B to E: one example each is built. STOPPED, waiting for Philipp (branch `claude/testing-round-examples`, not merged)
+### Jobs B to E: the examples are live (pull request 75, merged 28 November after Philipp's OK). The roll-out to every other game is NOT done yet
+
+**For the planning chat:** Philipp looked at the examples, asked for three changes (below, all made), said "this is really good already" and asked for the game to be made ready for his daughter. So the examples as they stand were merged. What each bullet below lists under "Not done yet" is still to do, and the four questions further down are still open. No database change; children's saved progress is untouched.
 
 Preview: https://claude-testing-round-examples-tens-and-ones-app.philipp-79a.workers.dev. Nothing below is rolled out beyond its one example. A try address can end in `@number` to fix its first question, so each link opens on the example itself.
 
