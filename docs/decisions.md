@@ -82,6 +82,7 @@ Rows marked "proposed" are recommendations from the planning chat that Philipp h
 | 2026-11-28 | The adding-through-ten picture shows only the blocks and the two little sums. No number line and no hops | Philipp, on the example: "this looks too complicated, too much going on". This takes back the number line he asked for in job B |
 | 2026-11-28 | The two steps of adding through ten are written as one calculation made simpler, not as two sums: "8 + 2 + 4" with the 8 + 2 joined by a bracket, and "10 + 4 = ?" under it | Philipp, on the example: the two steps might seem to the child like two different calculations |
 | 2026-11-28 | The examples for jobs B to E go live as they are; the roll-out to the other games follows | Philipp: "this is really good already", and the game should be ready for his daughter |
+| 2026-11-28 | Roll-out of jobs B to E: go. Taking away through ten is drawn like adding (tall rod, no number line, one calculation; Oreo's bowl stays); the halving picture asks until she has answered; Oreo's sentence after an estimate and the first-time demonstration stay | Philipp said "go" to these defaults |
 
 ## Open questions (need Philipp)
 

@@ -20,6 +20,15 @@ The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at
 - **Tests:** every step of every lesson is opened and each of the four controls is checked (106 steps, at laptop size); the list against the path; a whole tried round changes nothing that is saved; notes kept, copied and not sent.
 - **Limit:** the demonstration Oreo gives before the first question of See how many is not shown in a tried step (as before). Say if "Try every game" should offer it too.
 
+### Roll-out after Philipp's "go" (28 November), one pull request per item
+
+Defaults he was told and did not change: the halving picture asks until she has answered; Oreo's sentence after an estimate and the first-time demonstration stay; taking away keeps Oreo's bowl.
+
+1. **Taking away through ten drawn like adding (pull request 76): done.** The ten is one tall rod, the ones a column beside it; the number line is gone; the two steps are one calculation ("15 − 5 − 3" with a bracket joining 15 − 5, and "10 − 3 = ?" under it). Oreo's bowl stays. No new sentences. No database change.
+2. **The other sums and halves still on ten frames: to do.**
+3. **The other explaining pictures play themselves: to do.**
+4. **"No sentence is cut off" tested on every game: to do.**
+
 ### Jobs B to E: the examples are live (pull request 75, merged 28 November after Philipp's OK). The roll-out to every other game is NOT done yet
 
 **For the planning chat:** Philipp looked at the examples, asked for three changes (below, all made), said "this is really good already" and asked for the game to be made ready for his daughter. So the examples as they stand were merged. What each bullet below lists under "Not done yet" is still to do, and the four questions further down are still open. No database change; children's saved progress is untouched.

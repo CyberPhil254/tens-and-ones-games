@@ -137,7 +137,7 @@ function ThroughPlay({ a, b, done }: { a: number; b: number; done: boolean }) {
   };
   return (
     <ThroughTen
-      a={a} b={b} stage={stage} known={done} onTapOnes={stage === 0 ? move : undefined} onTapTen={stage === 1 ? move : undefined}
+      a={a} b={b} stage={stage} known={done} small onTapOnes={stage === 0 ? move : undefined} onTapTen={stage === 1 ? move : undefined}
       action={stage < 2
         ? <button type="button" className="actbtn" aria-label={stage === 0 ? 'Take away the ones' : 'Take the rest from the ten'} onClick={move}>▶</button>
         : <button type="button" className="actbtn" aria-label="Show me again" disabled={replaying} onClick={() => void again()}>↻</button>}
