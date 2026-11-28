@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Cut } from '../maths/parts';
 import { NumberPad } from '../play/NumberPad';
-import { Choices, mark, Prompt, Stage } from '../play/parts';
+import { Choices, mark, Prompt, Stage, useWait } from '../play/parts';
+import type { RoundApi } from '../play/round';
 import type { Piece } from '../speech/script';
 import { wording } from '../speech/catalogue';
 import { HalfPicture } from '../ui/HalfPicture';
@@ -68,7 +69,7 @@ function HalfSteps({ q, round }: GameProps<'parts'>) {
   const [done, setDone] = useState(false);
   const go = (to: 1 | 2 | 3 | 4, say: Piece[]) => { setStep(to); round.clear(); round.ask(say); };
   const sub =
-    step === 0 ? wording('cut-the-ten-in-two-tap')
+    step === 0 ? wording('tap-the-line-to-cut-the')
     : step === 1 ? wording('now-share-the-ones-tap')
     : step === 2 ? <>What is half of <Num n={10} />?</>
     : step === 3 ? <>What is half of <Num n={o} />?</>
@@ -77,7 +78,7 @@ function HalfSteps({ q, round }: GameProps<'parts'>) {
   const shareOnes = () => go(2, ['frag.half-of', 10, 'how-many-is-that']);
   return (
     <>
-      <Prompt round={round} say={[...q.say, 'cut-the-ten-in-two-tap']} sub={done ? undefined : <span data-testid="stepsub">{sub}</span>}>
+      <Prompt round={round} say={[...q.say, 'tap-the-line-to-cut-the']} sub={done ? undefined : <span data-testid="stepsub">{sub}</span>}>
         Half of <Num n={n} /> = <Box found={done ? q.ans : undefined} />
       </Prompt>
       <Stage>
@@ -107,6 +108,79 @@ function HalfSteps({ q, round }: GameProps<'parts'>) {
   );
 }
 
+/** How often the halving picture has played to its end since the app was opened: after a few times it plays shorter. */
+let halfSeen = 0;
+
+/**
+ * The halving picture, playing itself: one move at a time, each with one short sentence from Oreo, spoken and shown
+ * under the picture. The next move starts when the sentence has ended.
+ *   half of 16:  the ten parts into two fives, "Half of 10 is 5."  the ones are shared, "Half of 6 is 3."
+ *                each side is five and three, "5 and 3 make 8."
+ * Before she has answered, the last sentence asks instead of telling ("5 and 3. How many is that?").
+ * `help`: the picture was opened as a help and plays at once. Otherwise it stands at its start as the picture of the
+ * question. `plays` counts her misses: each one plays it again. A right answer plays it once, if it has not played
+ * in this question already; "Show me again" replays it.
+ */
+function HalfPlay({ n, round, done, help, plays }: { n: number; round: RoundApi; done: boolean; help: boolean; plays: number }) {
+  const wait = useWait();
+  const T = Math.floor(n / 10), o = n % 10, k = o / 2;
+  const moves = (T ? 1 : 0) + (o ? 1 : 0) + (T && o ? 1 : 0);
+  const [at, setAt] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [told, setTold] = useState(false);
+  const run = useRef(0);
+  const known = useRef(done);
+  useEffect(() => { known.current = done; });
+  /** What Oreo says at move `i` (1 to `moves`). The last one tells the answer only once she has given it. */
+  const sentence = (i: number): Piece[] => {
+    const kinds = [...(T ? ['tens'] : []), ...(o ? ['ones'] : []), ...(T && o ? ['sum'] : [])];
+    const last = i === moves, kind = kinds[i - 1];
+    if (last && !known.current) return kind === 'sum' ? [T * 5, 'frag.and', k, 'how-many-is-that'] : ['frag.half-of', n, 'how-many-is-that'];
+    if (kind === 'tens') return ['frag.half-of', T * 10, 'frag.is', T * 5];
+    if (kind === 'ones') return ['frag.half-of', o, 'frag.is', k];
+    return T === 1 && k <= 4 ? [`five.${k}`] : [T * 5, 'frag.and', k, 'frag.is', n / 2];
+  };
+  const play = async (short: boolean) => {
+    const mine = ++run.current;
+    setBusy(true);
+    setAt(0);
+    // Whatever Oreo was saying (the hint, the praise) is heard to its end first.
+    await round.tell([], true);
+    for (let i = 1; i <= moves; i++) {
+      if (run.current !== mine) return;
+      setAt(i);
+      setTold(true);
+      await round.tell(sentence(i), short);
+      if (run.current !== mine) return;
+      setTold(false);
+      await wait(250);
+    }
+    if (run.current !== mine) return;
+    halfSeen++;
+    setBusy(false);
+  };
+  const asked = useRef({ plays: -1, done: false, played: false });
+  useEffect(() => {
+    const was = asked.current;
+    const first = was.plays < 0;
+    asked.current = { plays, done, played: was.played };
+    const again = first ? help : plays > was.plays;
+    // After a right answer it plays once, unless it has played in this question already; shorter once she knows it well.
+    const forRight = done && !was.done && !was.played;
+    if (again || forRight) { asked.current.played = true; void play(forRight && halfSeen >= 3); }
+    // Only a new request or the answer starts it; its own moves do not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plays, done]);
+  useEffect(() => () => { run.current++; }, []);
+  const tensGone = T > 0 && at >= 1, onesGone = o > 0 && at >= (T ? 2 : 1);
+  return (
+    <div className="playpic" data-testid="halfplay" data-at={at} data-moves={moves} data-busy={busy || undefined}>
+      <HalfPicture n={n} tens={tensGone} ones={onesGone} lines={at} small={Math.min(at, 2)} known={done && at === moves} now={told} />
+      {!busy && at === moves && <button type="button" className="ghostbtn again" onClick={() => void play(false)}>Show me again</button>}
+    </div>
+  );
+}
+
 function Parts({ q, round }: GameProps<'parts'>) {
   const [done, setDone] = useState(false);
   const [missed, setMissed] = useState(false);
@@ -114,7 +188,8 @@ function Parts({ q, round }: GameProps<'parts'>) {
   const [tried, setTried] = useState<number[]>([]);
   const shown = missed || done;
   const win = (text: string) => { setDone(true); round.win(text, q.sayEq); };
-  const miss = (v: number) => { setMissed(true); setTried((t) => [...t, v]); round.wrong(q.hint, q.sayHint); };
+  const [plays, setPlays] = useState(0);
+  const miss = (v: number) => { setMissed(true); setTried((t) => [...t, v]); setPlays((p) => p + 1); round.wrong(q.hint, q.sayHint); };
 
   if (q.kind === 'cut') {
     const what = q.into === 2 ? 'in half' : 'in quarters';
@@ -149,7 +224,7 @@ function Parts({ q, round }: GameProps<'parts'>) {
             !round.over && <button type="button" className="ghostbtn" data-auto="picture" onClick={() => { round.helped(); setAsked(true); }}>Show a picture</button>
           ) : q.quarters === 2 ? (
             // Half of a number: tens and ones, parted to two sides once she has answered or missed.
-            <HalfPicture n={n} tens={shown} ones={shown} lines={shown ? 3 : 0} known={done} />
+            <HalfPlay n={n} round={round} done={done} help={!q.opts} plays={plays} />
           ) : (
             <div className={shown ? 'setshare shared' : 'setshare infives'} role="img" aria-label={shown ? `${n} counters shared into ${groups} groups of ${each}` : `${n} counters`} data-testid="set">
               {/* Before they are shared the counters lie in rows of ten, each row in two fives. */}

@@ -225,6 +225,13 @@
    "pack": "games"
   },
   {
+   "id": "now-tap-the-ones-to-move",
+   "text": "Now tap the ones to move them across.",
+   "key": "Now tap the ones to move them across.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
    "id": "yes-keep-going",
    "text": "Yes! Keep going.",
    "key": "Yes! Keep going.",
@@ -361,6 +368,13 @@
    "id": "cut-the-ten-in-two-tap",
    "text": "Cut the ten in two. Tap the red ten.",
    "key": "Cut the ten in two. Tap the red ten.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "tap-the-line-to-cut-the",
+   "text": "Tap the line to cut the ten in half.",
+   "key": "Tap the line to cut the ten in half.",
    "fragment": false,
    "pack": "games"
   },
@@ -781,6 +795,34 @@
    "id": "first-down-to-ten-then-take",
    "text": "First down to ten, then take away the rest.",
    "key": "First down to ten, then take away the rest.",
+   "fragment": false,
+   "pack": "sums"
+  },
+  {
+   "id": "first-fill-the-ten-tap-the",
+   "text": "First fill the ten. Tap the blue ones.",
+   "key": "First fill the ten. Tap the blue ones.",
+   "fragment": false,
+   "pack": "sums"
+  },
+  {
+   "id": "how-many-are-still-left-to",
+   "text": "How many are still left to add?",
+   "key": "How many are still left to add?",
+   "fragment": false,
+   "pack": "sums"
+  },
+  {
+   "id": "count-the-blue-ones-beside-the",
+   "text": "Count the blue ones beside the ten.",
+   "key": "Count the blue ones beside the ten.",
+   "fragment": false,
+   "pack": "sums"
+  },
+  {
+   "id": "now-put-them-beside-the-ten",
+   "text": "Now put them beside the ten. Tap the blue ones.",
+   "key": "Now put them beside the ten. Tap the blue ones.",
    "fragment": false,
    "pack": "sums"
   },
@@ -1397,6 +1439,20 @@
    "id": "watch-oreo-first",
    "text": "Watch Oreo first.",
    "key": "Watch Oreo first.",
+   "fragment": false,
+   "pack": "counting"
+  },
+  {
+   "id": "estimate-about-how-many",
+   "text": "Estimate: about how many?",
+   "key": "Estimate: about how many?",
+   "fragment": false,
+   "pack": "counting"
+  },
+  {
+   "id": "take-a-quick-look-pick-the",
+   "text": "Take a quick look. Pick the closest number.",
+   "key": "Take a quick look. Pick the closest number.",
    "fragment": false,
    "pack": "counting"
   },
@@ -5233,6 +5289,13 @@
    "id": "frag.half-of",
    "text": "Half of",
    "key": "Half of",
+   "fragment": true,
+   "pack": "numbers"
+  },
+  {
+   "id": "frag.and",
+   "text": "and",
+   "key": "and",
    "fragment": true,
    "pack": "numbers"
   },

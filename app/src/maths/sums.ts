@@ -22,7 +22,7 @@ export interface SumsQ {
   via?: { first: number; rest: number };
   /** Four choices; missing when the answer is typed on the number pad. */
   opts?: number[];
-  /** Taking away through ten, step by step: the choices for "how many more to take away?" (the answer is `via.rest`). */
+  /** Through ten, step by step: the choices for "how many more to take away?" or "how many are still left to add?" (the answer is `via.rest`). */
   restOpts?: number[];
   /** A story, for the last level. */
   story?: string;
@@ -62,10 +62,11 @@ const HINT = {
 } satisfies Record<string, { hint: string; sayHint: Piece[] }>;
 
 function add(d: Dice, a: number, b: number, pad: boolean, how?: { hint: string; sayHint: Piece[] }): SumsQ {
-  const ans = a + b, through = a < 10 && ans > 10;
+  // Through ten starts from the bigger number, whichever comes first: 4 + 9 is 9 + 1 = 10, then 3 more.
+  const ans = a + b, big = Math.max(a, b), small = Math.min(a, b), through = big < 10 && ans > 10;
   return {
     kind: 'add', a, b, ans,
-    ...(through ? { via: { first: 10 - a, rest: b - (10 - a) } } : {}),
+    ...(through ? { via: { first: 10 - big, rest: small - (10 - big) } } : {}),
     ...(pad ? {} : { opts: choices(d, ans, [ans + 1, ans - 1, ans + 2, ans - 2, a, ...(through ? [ans - 10, 10] : [])]) }),
     eq: `${a} + ${b} = ${ans}`,
     say: [a, 'frag.plus', b, ALTOGETHER],
@@ -124,7 +125,11 @@ export function makeSums(level: number, d: Dice): SumsQ {
     case 6: { const a = d.rnd(2, 10), b = d.rnd(1, a - 1); return sub(d, a, b, true); }
     case 7: return double(d, d.rnd(1, 10), false);
     case 8: return double(d, d.rnd(1, 10), true);
-    case 9: { const [a, b] = throughAdd(d); return add(d, a, b, false); }
+    case 9: {
+      // Step by step, the mirror of level 10: fill the ten, say how many are still to add, put them beside the ten.
+      const [x, y] = throughAdd(d), [a, b] = d.chance(0.5) ? [x, y] : [y, x], q = add(d, a, b, false), rest = q.via!.rest;
+      return { ...q, restOpts: choices(d, rest, [Math.min(a, b), q.via!.first, rest + 1, rest - 1, 10 - rest].filter((c) => c >= 1 && c <= 9)) };
+    }
     case 10: {
       // Step by step: the ones first, then the rest from the ten. Two small questions lead to the answer.
       const [a, b] = throughSub(d), q = sub(d, a, b, false), rest = q.via!.rest;

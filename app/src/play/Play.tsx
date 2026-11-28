@@ -12,7 +12,7 @@ import { nextEarned, nextGoal, paws, type Goal } from '../engine/rewards';
 import { GAMES, type GameProps } from '../games/registry';
 import { goalLine, PawRow } from './Reward';
 import { makeQuestion, type GameId } from '../maths/questions';
-import { dice } from '../maths/random';
+import { dice, seededRng } from '../maths/random';
 import { wording } from '../speech/catalogue';
 import { chime } from '../speech/chime';
 import type { Piece } from '../speech/script';
@@ -20,7 +20,7 @@ import { PRAISE, PRAISE_AFTER_HELP } from '../speech/sentences';
 import { Bone, Oreo, OreoAnim, Paw, preloadPoses, type Pose } from '../ui/Oreo';
 import { quickFinished } from './quick';
 import type { RoundApi } from './round';
-import { speak, useVoiceSilent, useVoiceSpeaking, voice, warmFor } from './voice';
+import { useVoiceSilent, useVoiceSpeaking, voice, warmFor } from './voice';
 
 const d = dice(Math.random);
 const PRAISES = Object.keys(PRAISE);
@@ -35,7 +35,7 @@ export type Round =
   /** Free play of a lesson step. It moves the rating and nothing else. */
   | { kind: 'free'; n: number; slot: Slot }
   /** Questions straight from game levels: Quick Paws, and the tester's door. */
-  | { kind: 'quick' | 'try'; n: number; from: Activity[]; /** The lesson step being tried, when it is one. */ at?: Slot };
+  | { kind: 'quick' | 'try'; n: number; from: Activity[]; /** The lesson step being tried, when it is one. */ at?: Slot; /** Picks the first question, to show one example. */ seed?: number };
 
 interface Asked {
   lesson: string;
@@ -66,7 +66,8 @@ function draw(round: Round, last: Asked | null, no: number): Asked {
     ({ lesson, step } = slot);
     act = d.pick(LESSON.get(lesson)!.steps[step]!.from);
   }
-  return { lesson, step, act, no, q: makeQuestion(act.game, act.level, Math.random, act.variant) };
+  const rng = no === 0 && 'seed' in round && round.seed !== undefined ? seededRng(round.seed) : Math.random;
+  return { lesson, step, act, no, q: makeQuestion(act.game, act.level, rng, act.variant) };
 }
 
 /** What a remark under the question is: the reaction to an answer, or an explanation along the way. */
@@ -139,9 +140,17 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
   }, [sightOf]);
   const timed = asked.act.game === 'five';
 
+  /** What is being said now: kept until it has been handed to the player, so that a picture can wait for it. */
+  const saying = useRef<Promise<unknown>>(Promise.resolve());
   const say = useCallback((pieces: readonly Piece[], delay = 0, force = false) => {
-    if (force || !soundOff) speak(pieces, delay);
+    if (force || !soundOff) saying.current = voice.say(pieces, delay).catch((e: unknown) => console.error(e));
   }, [soundOff]);
+  /** Kept when the voice has finished what it is saying (at once when it says nothing). */
+  const quiet = useCallback(async () => {
+    await saying.current;
+    if (!voice.speaking) return;
+    await new Promise<void>((done) => { const off = voice.onChange(() => { if (!voice.speaking) { off(); done(); } }); });
+  }, []);
 
   const api: RoundApi = useMemo(() => ({
     get over() {
@@ -160,6 +169,17 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
     },
     clear() {
       setFb(null);
+    },
+    async tell(pieces, silent) {
+      await quiet();
+      const words = pieces.map(wording).join(' ');
+      const read = () => new Promise<void>((done) => setTimeout(done, 700 + 55 * words.length));
+      if (silent || soundOff || voice.silent) return read();
+      const said = await voice.say(pieces).catch(() => [] as string[]);
+      saying.current = Promise.resolve();
+      // Nothing could be said (the voice is not there, or something else spoke over it): the time to read it instead.
+      if (!said.length) return read();
+      await quiet();
     },
     helped() {
       now.current.clean = false;
@@ -205,7 +225,7 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       // Quick Paws moves straight on; everywhere else the answer is praised and explained aloud.
       if (round.kind !== 'quick') say([d.pick(clean ? PRAISES : PRAISES_AFTER_HELP), ...(spoken ?? [])], 0.3);
     },
-  }), [asked, round.kind, say, setFb, soundOff, sightOf, looked, timed]);
+  }), [asked, round.kind, say, setFb, soundOff, sightOf, looked, timed, quiet]);
 
   const last = results.length >= round.n;
   const bones = results.filter(Boolean).length;

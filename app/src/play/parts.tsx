@@ -79,7 +79,7 @@ export function Choices({ opts, ans, pad, round, onRight, onWrong }: {
  * A button lets her peek again: as often as she likes, or `peeks` times, after which the button goes.
  * `stay` uncovers it for good, once she has answered. `ms` is how long it is seen; she sees no timer.
  */
-export function Flash({ stay, peeks, ms = 1900, children }: { stay: boolean; peeks?: number; ms?: number; children: ReactNode }) {
+export function Flash({ stay, peeks, ms = 1900, again = 'Peek again', children }: { stay: boolean; peeks?: number; ms?: number; /** What the button to see it once more says. */ again?: string; children: ReactNode }) {
   const [covered, setCovered] = useState(false);
   const [used, setUsed] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -98,7 +98,7 @@ export function Flash({ stay, peeks, ms = 1900, children }: { stay: boolean; pee
   return (
     <>
       <div className={covered && !stay ? 'flash covered' : 'flash'} data-testid="flash" data-ms={ms}>{children}</div>
-      {!stay && (peeks === undefined || used < peeks) && <button type="button" className="ghostbtn" onClick={peek}>Peek again</button>}
+      {!stay && (peeks === undefined || used < peeks) && <button type="button" className="ghostbtn" onClick={peek}>{again}</button>}
     </>
   );
 }

@@ -223,7 +223,7 @@
 
 /* Halving and doubling: a ten stands as two red fives; the fives and the ones go one to each side. */
 .halfwrap { display: grid; justify-items: center; gap: 8px; width: 100%; }
-.halfpic { --u: clamp(15px, 4.2vw, 20px); --g: 2px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; justify-items: center; gap: 6px; width: min(100%, 360px); min-height: calc(var(--u) * 5 + var(--g) * 4 + 12px); }
+.halfpic { --u: clamp(13px, 3.6vw, 18px); --g: 2px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; justify-items: center; gap: 6px; width: min(100%, 360px); min-height: calc(var(--u) * 5 + var(--g) * 4 + 12px); }
 .halfpic .hside { display: flex; align-items: flex-end; justify-content: center; gap: 5px; min-width: calc(var(--u) * 3.6); min-height: calc(var(--u) * 5 + var(--g) * 4 + 8px); padding: 4px 6px; border: 2px dashed var(--soft); border-radius: 12px; box-sizing: border-box; }
 .halfpic .hmid { display: flex; align-items: flex-end; justify-content: center; gap: 8px; min-width: calc(var(--u) * 2.4); min-height: calc(var(--u) * 5 + var(--g) * 4 + 8px); border-left: 3px dashed var(--ink); padding-left: 0; position: relative; }
 .halfpic .hmid { border-left: 0; }
@@ -236,6 +236,18 @@
 .halfpic .hones { display: inline-flex; flex-direction: column-reverse; gap: var(--g); position: relative; z-index: 1; }
 .halfpic .hones i { display: block; width: var(--u); height: var(--u); background: var(--one); border-radius: 3px; }
 .halfpic .onespair { display: inline-flex; gap: 2px; align-items: flex-end; position: relative; z-index: 1; }
+.playpic { display: grid; justify-items: center; gap: 4px; width: 100%; }
+.playpic .again { min-height: 44px; padding: 4px 16px; font-size: 16px; }
+.halfwrap .steplines li.now { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--sun); }
+/* The line she taps to cut the ten: between its two fives, marked, and moving a little so it is found. */
+/* A ten is one tall rod: a five standing on a five. The line she taps to cut it runs across its middle. */
+.halfpic .tenpair { position: relative; flex-direction: column-reverse; gap: 3px; }
+.halfpic .tenpair:has(.cutline) { gap: 10px; }
+.halfpic .cutline { position: absolute; top: 50%; left: -12px; right: -12px; height: 0; border-top: 4px dashed var(--ink); transform: translateY(-2px); z-index: 2; animation: cut-mark 1.1s ease-in-out infinite; }
+.halfpic .hmid .hones i:nth-child(6) { margin-bottom: 3px; }
+.halfpic .hmid .hones i:nth-child(n + 6) { background: var(--one-lite); }
+@keyframes cut-mark { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .halfpic .cutline { animation: none; } }
 .halfpic .tap { cursor: pointer; outline: 3px dashed var(--ink); outline-offset: 5px; border-radius: 6px; }
 .halfpic .hside .fives, .halfpic .hside .hones { animation: half-arrive 0.5s ease-out; }
 .halfpic .hside.left .fives, .halfpic .hside.left .hones { --from: 46px; }
@@ -246,7 +258,7 @@
 .halfwrap .steplines { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; min-height: 84px; font-family: var(--display); font-size: 20px; text-align: center; }
 .halfwrap .steplines .q { display: inline-block; min-width: 1.2em; padding: 0 4px; border: 2px dashed var(--ink); border-radius: 6px; background: var(--sun); }
 @media (prefers-reduced-motion: reduce) { .halfpic .hside .fives, .halfpic .hside .hones, .halfwrap[data-doubling] .hmid .tens, .halfwrap[data-doubling] .hmid .onespair { animation: none; } }
-@media (max-height: 720px) { .halfpic { --u: clamp(13px, 3.8vw, 17px); } .halfwrap .steplines { font-size: 18px; min-height: 74px; } }
+@media (max-height: 720px) { .halfpic { --u: clamp(9px, 2.6vw, 11px); } .halfwrap .steplines { font-size: 18px; min-height: 74px; } }
 
 /* Taking away through ten: what she has, Oreo's bowl, and a number line under both. Always all three. */
 .thruwrap { display: grid; justify-items: center; gap: 2px; width: 100%; }
@@ -284,5 +296,34 @@
 .thru .tline .at { fill: var(--sun); stroke: var(--ink); stroke-width: 2.5; transition: cx 0.5s ease-in-out; }
 .thruwrap .steplines { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; min-height: 26px; font-family: var(--display); font-size: 20px; line-height: 1.25; }
 .thruwrap .steplines .q { display: inline-block; min-width: 1.2em; padding: 0 4px; border: 2px dashed var(--ink); border-radius: 6px; background: var(--sun); text-align: center; }
+/* Adding through ten: the mirror picture. Ten places in two fives, the smaller number beside them, no bowl. */
+.thru.addthru { grid-template-columns: auto 72px; --u: clamp(13px, 3.6vw, 18px); }
+.addthru .tower { display: inline-flex; flex-direction: column-reverse; gap: var(--g); }
+.addthru .tower i:nth-child(6) { margin-bottom: calc(var(--u) * 0.45); }
+.addthru .tower.ten { padding: 1px; background: var(--ten-deep); border-radius: 4px; }
+.addthru .tower.packed { animation: add-pack 0.45s ease-out; }
+.thru.addthru.compact { --u: clamp(9px, 2.5vw, 12px); }
+@media (max-height: 720px) { .thru.addthru { --u: clamp(7px, 2.1vw, 8px); } .thru.addthru.compact { --u: 6.5px; } }
+.addthru .addcol { display: grid; justify-items: center; gap: 2px; }
+.addthru .addnum { font-family: var(--display); font-weight: 600; font-size: calc(var(--u) * 2); line-height: 1; height: calc(var(--u) * 2); animation: blocks-pop 0.28s ease-out; letter-spacing: calc(var(--u) * 0.9); }
+.addthru .has { gap: calc(var(--u) * 0.7); align-items: flex-end; }
+.addthru .has i.place { border: 2px dashed var(--ink); background: #fff; }
+.addthru .has i.came { animation: add-arrive 0.5s ease-out; }
+.addthru .fives.packed { animation: add-pack 0.45s ease-out; }
+.addthru .plus { font-family: var(--display); font-weight: 600; font-size: calc(var(--u) * 1.5); line-height: 1; align-self: center; }
+.addthru .loose.beside { animation: add-beside 0.5s ease-out; }
+@keyframes add-arrive { from { transform: translateX(calc(var(--u) * 5)) translateY(calc(var(--u) * 1)); opacity: 0.5; } }
+@keyframes add-pack { from { transform: scale(1.12); filter: brightness(1.25); } }
+@keyframes add-beside { from { transform: translateX(calc(var(--u) * 2.4)); } }
+@media (prefers-reduced-motion: reduce) { .addthru .has i.came, .addthru .fives.packed, .addthru .loose.beside { animation: none; } }
 @media (max-height: 720px) { .thru { --u: clamp(10px, 2.9vw, 12px); } .thruwrap .steplines { font-size: 18px; min-height: 24px; } }
 @media (prefers-reduced-motion: reduce) { .thru .obowl i.in, .thru .fives.ten.crack { animation: none; } .thru .tline .at { transition: none; } }
+
+/* Adding through ten: the calculation written once and made simpler underneath, in three columns that line up. */
+.onecalc { margin-top: 8px; display: grid; grid-template-columns: auto auto auto; justify-content: center; align-items: start; column-gap: 8px; row-gap: 2px; min-height: 62px; font-family: var(--display); font-size: 22px; line-height: 1.25; }
+.onecalc .join { padding: 0 6px 5px; border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 10px 10px; }
+.onecalc .joined { text-align: center; animation: blocks-pop 0.28s ease-out; }
+.onecalc .is { animation: blocks-pop 0.28s ease-out; }
+.onecalc .q { display: inline-block; min-width: 1.2em; padding: 0 4px; border: 2px dashed var(--ink); border-radius: 6px; background: var(--sun); text-align: center; }
+@media (max-height: 720px) { .onecalc { font-size: 18px; min-height: 50px; } .onecalc .join { padding-bottom: 3px; } }
+@media (prefers-reduced-motion: reduce) { .onecalc .joined, .onecalc .is { animation: none; } }

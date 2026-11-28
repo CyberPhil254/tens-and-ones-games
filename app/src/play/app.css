@@ -682,3 +682,6 @@ body.plain { background-image: none; }
 .tryreview { width: min(100%, 720px); margin: 12px auto 0; }
 .trynotes { display: block; width: 100%; margin: 8px 0 4px; padding: 8px; border: 2px solid var(--ink); border-radius: 10px; font: inherit; }
 .trycopy { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 8px; }
+
+/* Pack in tens: the ones that are left wait for her tap, and are marked. */
+.heap.tap { cursor: pointer; outline: 3px dashed var(--ink); outline-offset: 4px; border-radius: 10px; }

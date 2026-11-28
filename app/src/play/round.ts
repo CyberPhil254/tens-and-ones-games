@@ -13,6 +13,13 @@ export interface RoundApi {
   wrong(msg: ReactNode, say?: Piece[]): void;
   /** A remark that is neither right nor wrong ("There are more to pack. Keep going!"). */
   note(msg: ReactNode, kind: 'ok' | 'hint', say?: Piece[] | false): void;
+  /**
+   * One short sentence from Oreo while a picture plays itself: spoken, and the promise is kept when the sentence has
+   * ended. A picture waits for it before its next move, so a move never cuts a sentence off. It also waits for
+   * whatever was being said before (the hint after a miss, the praise after a right answer). With the sound off it
+   * takes the time the sentence takes to read. `quiet`: nothing is said, only that time passes.
+   */
+  tell(say: Piece[], quiet?: boolean): Promise<void>;
   /** Takes the remark away again, when the child starts over. */
   clear(): void;
   /** The question starts only now (something was shown first): the time she takes is counted from here. */

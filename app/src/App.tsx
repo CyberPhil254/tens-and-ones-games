@@ -159,7 +159,7 @@ export function App() {
         {tried.at && <TryBar key={tried.address} tried={{ ...tried, at: tried.at }} onNew={() => setTries((t) => t + 1)} />}
         {/* Nothing played here is saved: no progress, bones, rewards or reviews. */}
         <Play
-          key={`${tried.address}-${tries}`} round={{ kind: 'try', n: CONFIG.round, from: tried.from, at: tried.at ? { lesson: tried.at.lesson.id, step: tried.at.step } : undefined }}
+          key={`${tried.address}-${tries}`} round={{ kind: 'try', n: CONFIG.round, from: tried.from, at: tried.at ? { lesson: tried.at.lesson.id, step: tried.at.step } : undefined, seed: tries === 0 ? tried.seed : undefined }}
           data={data.current ?? guest} soundOff={data.settings.soundOff}
           onFinish={() => ({ more: false, lastToday: false })}
           onHome={leave} onNext={leave} onAgain={() => setTries((t) => t + 1)}

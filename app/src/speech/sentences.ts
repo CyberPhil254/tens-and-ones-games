@@ -40,6 +40,7 @@ export const FIXED = {
   'what-a-race-play-again': "What a race! Play again?",
   'you-won-the-race': "You won the race!",
   'keep-packing': "There are more to pack. Keep going!",
+  'now-tap-the-ones-to-move': "Now tap the ones to move them across.",
   'yes-keep-going': "Yes! Keep going.",
   'ten-ones-they-pack-into-a': "Ten ones! They pack into a ten.",
   'fewer-than-ten-are-left-so': "Fewer than ten are left, so they stay ones.",
@@ -60,6 +61,7 @@ export const FIXED = {
   'see-how-many-places-are-empty': "See how many places are empty.",
   'first-see-the-five-then-see': "First see the five. Then see how many more.",
   'cut-the-ten-in-two-tap': "Cut the ten in two. Tap the red ten.",
+  'tap-the-line-to-cut-the': "Tap the line to cut the ten in half.",
   'now-share-the-ones-tap': "Now share the ones. Tap the blue ones.",
   'a-ten-is-two-fives-half': "A ten is two fives. Half of ten is one five.",
   'look-at-one-side-see-how': "Look at one side. See how many blue ones it has.",
@@ -124,6 +126,10 @@ export const FIXED = {
   'go-down-to-ten-first-then': "Go down to ten first. Then take away the rest.",
   'first-down-to-ten-then-take': "First down to ten, then take away the rest.",
   // Taking away through ten, step by step.
+  'first-fill-the-ten-tap-the': "First fill the ten. Tap the blue ones.",
+  'how-many-are-still-left-to': "How many are still left to add?",
+  'count-the-blue-ones-beside-the': "Count the blue ones beside the ten.",
+  'now-put-them-beside-the-ten': "Now put them beside the ten. Tap the blue ones.",
   'first-take-away-the-ones-tap': "First take away the ones. Tap the blue ones.",
   'how-many-more-do-you-still': "How many more do you still have to take away?",
   'look-at-the-row-of-dots': "Look at the row of dots. The ticked ones are taken. Count the ones still to take.",
@@ -225,6 +231,8 @@ export const FIXED = {
   'look-at-the-whole-heap-is': "Look at the whole heap. Is it a little, or a lot? Now pick the number that is closest.",
   // The first time she meets a heap, Oreo shows how: a look, a guess, and the bones packed to see how close it was.
   'watch-oreo-first': "Watch Oreo first.",
+  'estimate-about-how-many': "Estimate: about how many?",
+  'take-a-quick-look-pick-the': "Take a quick look. Pick the closest number.",
   'hmm-that-looks-like-about-ten': "Hmm, that looks like about ten.",
   'now-it-is-your-turn': "Now it is your turn.",
   // Meeting Oreo, the first time. The second is for families who know Star, the dog of the first child who used the app.
@@ -294,6 +302,7 @@ export const FRAGMENTS = {
   'you-made': "You made",
   'shillings': "shillings.",
   'half-of': "Half of",
+  'and': "and",
   'a-quarter-of': "A quarter of",
   'three-quarters-of': "Three quarters of",
   'shared-between': "shared between",

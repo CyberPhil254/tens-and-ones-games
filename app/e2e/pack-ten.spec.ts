@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mastered, seed } from './helpers';
+import { cutOff, hear, mastered, seed, voiceQuiet } from './helpers';
 
 function watch(page: Page): string[] {
   const errors: string[] = [];
@@ -25,18 +25,23 @@ async function packAll(page: Page): Promise<number> {
   for (let t = 1; t <= tens; t++) {
     await page.getByRole('button', { name: 'Pack 10' }).click();
     if (t < tens) {
-      await expect(feedback(page)).toHaveText(`${tensW(t)}. There are more to pack. Keep going!`);
+      // The whole sentence for the first ten only; after each further ten just the count.
+      await expect(feedback(page)).toHaveText(t === 1 ? '1 ten. There are more to pack. Keep going!' : `${tensW(t)}.`);
       await expect(page.locator('.cheer .pup')).toHaveAttribute('data-pose', 'pointing');
       await expect(blocks(page).locator('.rod')).toHaveCount(t);
       await expect(heap.locator('.cube')).toHaveCount(n - t * 10);
     }
   }
-  // The last ones are fewer than ten: they stay ones, and only then is she asked.
-  await expect(feedback(page)).toHaveText(`Only ${n % 10} left. That is fewer than ten, so they stay ones.`);
+  // The last ones are fewer than ten: they stay ones. Nothing moves on by itself: she taps to go on to the ones.
+  await expect(feedback(page)).toHaveText(`Only ${n % 10} left. That is fewer than ten, so they stay ones. Now tap the ones to move them across.`);
+  await expect(page.getByRole('button', { name: 'Pack 10' })).toHaveCount(0);
+  await expect(page.getByTestId('prompt')).toHaveText('Pack them in tens');
+  await expect(heap.locator('.cube')).toHaveCount(n % 10);
+  await expect(heap).toHaveClass(/tap/); // the thing to tap is marked
+  await page.getByRole('button', { name: 'Move the ones' }).click();
   await expect(page.getByTestId('prompt')).toHaveText('How many?');
   await expect(heap.locator('.cube')).toHaveCount(0);
   await expect(blocks(page)).toHaveAttribute('aria-label', `${tensW(tens)} and ${onesW(n % 10)}`);
-  await expect(page.getByRole('button', { name: 'Pack 10' })).toHaveCount(0);
   return n;
 }
 
@@ -129,4 +134,26 @@ test("today's games move on to the next lesson once See how many is mastered, wi
   await expect(page.getByTestId('title')).toHaveText('Warm-up: a mix of what you know');
   await expect(page.locator('.dots > span')).toHaveCount(5);
   await expect(page.locator('.fiverow .frame')).toBeVisible(); // See how many at its last step, the ten frame
+});
+
+test('an automatic move never cuts off a spoken sentence: with the voice on, packing to the end, nothing Oreo says is stopped before its end', async ({ page }) => {
+  await hear(page);
+  await open(page, 2);
+  const heap = page.getByTestId('heap');
+  const n = await heap.locator('.cube').count();
+  // She taps only when Oreo has finished speaking, so whatever is cut off was cut by a move the game made by itself.
+  for (let t = 1; t <= Math.floor(n / 10); t++) {
+    await voiceQuiet(page);
+    await page.getByRole('button', { name: 'Pack 10' }).click();
+    await expect(blocks(page).locator('.rod')).toHaveCount(t);
+  }
+  // After the last ten the game waits for her, however long she takes.
+  await page.waitForTimeout(2500);
+  await expect(heap.locator('.cube')).toHaveCount(n % 10);
+  await expect(page.getByTestId('prompt')).toHaveText('Pack them in tens');
+  await voiceQuiet(page);
+  await heap.click(); // the ones themselves can be tapped
+  await expect(page.getByTestId('prompt')).toHaveText('How many?');
+  await voiceQuiet(page);
+  expect(await cutOff(page)).toBe(0);
 });

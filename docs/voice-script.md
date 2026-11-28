@@ -4,7 +4,7 @@ Everything the app can say, written from `app/voice/script.json`. Do not edit th
 
 ## Pack: games
 
-125 clips.
+127 clips.
 
 Whole sentences:
 
@@ -40,6 +40,7 @@ Whole sentences:
 - What a race! Play again?
 - You won the race!
 - There are more to pack. Keep going!
+- Now tap the ones to move them across.
 - Yes! Keep going.
 - Ten ones! They pack into a ten.
 - Fewer than ten are left, so they stay ones.
@@ -60,6 +61,7 @@ Whole sentences:
 - See how many places are empty.
 - First see the five. Then see how many more.
 - Cut the ten in two. Tap the red ten.
+- Tap the line to cut the ten in half.
 - Now share the ones. Tap the blue ones.
 - A ten is two fives. Half of ten is one five.
 - Look at one side. See how many blue ones it has.
@@ -155,7 +157,7 @@ Whole sentences:
 
 ## Pack: sums
 
-20 clips.
+24 clips.
 
 Whole sentences:
 
@@ -169,6 +171,10 @@ Whole sentences:
 - Both rows are the same. Count one row, then count on.
 - Go down to ten first. Then take away the rest.
 - First down to ten, then take away the rest.
+- First fill the ten. Tap the blue ones.
+- How many are still left to add?
+- Count the blue ones beside the ten.
+- Now put them beside the ten. Tap the blue ones.
 - First take away the ones. Tap the blue ones.
 - How many more do you still have to take away?
 - Look at the row of dots. The ticked ones are taken. Count the ones still to take.
@@ -201,7 +207,7 @@ Sentences with a number, one clip for each number:
 
 ## Pack: counting
 
-61 clips.
+63 clips.
 
 Whole sentences:
 
@@ -218,6 +224,8 @@ Whole sentences:
 - One bone.
 - Look at the whole heap. Is it a little, or a lot? Now pick the number that is closest.
 - Watch Oreo first.
+- Estimate: about how many?
+- Take a quick look. Pick the closest number.
 - Hmm, that looks like about ten.
 - Now it is your turn.
 
@@ -348,7 +356,7 @@ Sentences with a number, one clip for each number:
 
 ## Pack: numbers
 
-235 clips.
+236 clips.
 
 Joining pieces for sums, said with number clips:
 
@@ -377,6 +385,7 @@ Joining pieces for sums, said with number clips:
 - You made
 - shillings.
 - Half of
+- and
 - A quarter of
 - Three quarters of
 - shared between

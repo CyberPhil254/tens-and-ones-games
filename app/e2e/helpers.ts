@@ -211,6 +211,13 @@ export async function answerRight(page: Page): Promise<void> {
     await card.getByRole('button', { name: /^Take \d from the ten$/ }).click();
     await expect(card.getByTestId('thru')).toHaveAttribute('data-stage', '2');
   }
+  // Adding through ten step by step: fill the ten, say how many are left to add, put them beside the ten.
+  if (await card.getByRole('button', { name: 'Fill the ten' }).count()) {
+    await card.getByRole('button', { name: 'Fill the ten' }).click();
+    await one((q.via as { rest: number }).rest).click();
+    await card.getByRole('button', { name: /beside the ten$/ }).click();
+    await expect(card.getByTestId('addthru')).toHaveAttribute('data-stage', '2');
+  }
   // Half of a number with a ten and ones: part the ten, share the ones, the two small halves, then the whole.
   if (await card.getByTestId('halfsteps').count()) {
     const o = Number(q.n) % 10;
@@ -261,3 +268,36 @@ export async function backHome(page: Page): Promise<void> {
   await page.getByRole('button', { name: '← Home' }).click();
   await expect(page.getByTestId('home')).toBeVisible();
 }
+
+/**
+ * Listens to the voice, for the rule that an automatic move never cuts off a spoken sentence. Call it before the page
+ * is opened. A sentence counts as cut off when its clip is stopped more than a moment before its end.
+ */
+export async function hear(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    interface Heard { cuts: number; until: number; ctx?: BaseAudioContext }
+    const heard: Heard = { cuts: 0, until: 0 };
+    (window as unknown as { __heard: Heard }).__heard = heard;
+    const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop, ends = new WeakMap<AudioBufferSourceNode, number>();
+    P.start = function (this: AudioBufferSourceNode, when = 0, ...rest: number[]) {
+      const end = Math.max(when, this.context.currentTime) + (this.buffer?.duration ?? 0);
+      ends.set(this, end);
+      heard.until = Math.max(heard.until, end);
+      heard.ctx = this.context;
+      return start.call(this, when, ...rest);
+    };
+    P.stop = function (this: AudioBufferSourceNode, when?: number) {
+      if ((ends.get(this) ?? 0) - this.context.currentTime > 0.15) heard.cuts++;
+      return stop.call(this, when);
+    };
+  });
+}
+type Heard = { cuts: number; until: number; ctx?: BaseAudioContext };
+/** Waits until the voice has finished what it is saying. */
+export const voiceQuiet = async (page: Page) => {
+  // A sentence is handed to the player a moment after it is asked for: give it that moment, then wait for its end.
+  await page.waitForTimeout(600);
+  await page.waitForFunction(() => { const h = (window as unknown as { __heard: Heard }).__heard; return !h.ctx || h.ctx.currentTime > h.until + 0.15; }, null, { timeout: 30_000 });
+};
+/** How many sentences were cut off so far. */
+export const cutOff = (page: Page) => page.evaluate(() => (window as unknown as { __heard: Heard }).__heard.cuts);

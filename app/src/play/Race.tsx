@@ -48,7 +48,7 @@ export function Race({ soundOff, onHome }: { soundOff: boolean; onHome: () => vo
     seen: () => {},
     started: () => {},
     ask: (pieces) => { setLastSaid(pieces); say(pieces); },
-    win: () => {}, wrong: () => {}, note: () => {}, clear: () => {}, helped: () => {},
+    win: () => {}, wrong: () => {}, note: () => {}, clear: () => {}, tell: () => Promise.resolve(), helped: () => {},
   }), [say]);
 
   const me = racers[turn];
