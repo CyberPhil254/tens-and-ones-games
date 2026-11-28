@@ -414,3 +414,4 @@ Claude Code adds a line here for every detail it had to decide itself: the date,
 | 2026-11-28 | The step-by-step adding exercise is the first step of Sums to 20 (it replaces that step's questions; no step is added to the path). To confirm | A new step changed the pace of rewards when it was tried for halves |
 | 2026-11-28 | Halving cuts the tall rod across its middle, and the two fives go one to each side. To confirm | A rod of ten is a five on a five; the cut shows it |
 | 2026-11-28 | The taking-away picture (live) is left as it is until Philipp says whether it should be redrawn with a tall rod too. To confirm | It is not one of the examples |
+| 2026-11-28 | Roll-out of the picture rule: Friends of 20 and the friend-of-ten story keep their ten frames, as "friends of ten" games; "How many more?" keeps its two matched rows; "Which is more" to 20 moves to tens and ones with the sums. To confirm | The rule keeps ten frames "where the empty places are the point" |
