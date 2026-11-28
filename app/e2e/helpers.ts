@@ -211,6 +211,13 @@ export async function answerRight(page: Page): Promise<void> {
     await card.getByRole('button', { name: /^Take \d from the ten$/ }).click();
     await expect(card.getByTestId('thru')).toHaveAttribute('data-stage', '2');
   }
+  // Adding through ten step by step: fill the ten, say how many are left to add, put them beside the ten.
+  if (await card.getByRole('button', { name: 'Fill the ten' }).count()) {
+    await card.getByRole('button', { name: 'Fill the ten' }).click();
+    await one((q.via as { rest: number }).rest).click();
+    await card.getByRole('button', { name: /beside the ten$/ }).click();
+    await expect(card.getByTestId('addthru')).toHaveAttribute('data-stage', '2');
+  }
   // Half of a number with a ten and ones: part the ten, share the ones, the two small halves, then the whole.
   if (await card.getByTestId('halfsteps').count()) {
     const o = Number(q.n) % 10;

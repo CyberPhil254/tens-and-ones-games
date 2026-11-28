@@ -126,6 +126,10 @@ export const FIXED = {
   'go-down-to-ten-first-then': "Go down to ten first. Then take away the rest.",
   'first-down-to-ten-then-take': "First down to ten, then take away the rest.",
   // Taking away through ten, step by step.
+  'first-fill-the-ten-tap-the': "First fill the ten. Tap the blue ones.",
+  'how-many-are-still-left-to': "How many are still left to add?",
+  'count-the-blue-ones-beside-the': "Count the blue ones beside the ten.",
+  'now-put-them-beside-the-ten': "Now put them beside the ten. Tap the blue ones.",
   'first-take-away-the-ones-tap': "First take away the ones. Tap the blue ones.",
   'how-many-more-do-you-still': "How many more do you still have to take away?",
   'look-at-the-row-of-dots': "Look at the row of dots. The ticked ones are taken. Count the ones still to take.",

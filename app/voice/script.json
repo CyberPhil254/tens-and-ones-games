@@ -799,6 +799,34 @@
    "pack": "sums"
   },
   {
+   "id": "first-fill-the-ten-tap-the",
+   "text": "First fill the ten. Tap the blue ones.",
+   "key": "First fill the ten. Tap the blue ones.",
+   "fragment": false,
+   "pack": "sums"
+  },
+  {
+   "id": "how-many-are-still-left-to",
+   "text": "How many are still left to add?",
+   "key": "How many are still left to add?",
+   "fragment": false,
+   "pack": "sums"
+  },
+  {
+   "id": "count-the-blue-ones-beside-the",
+   "text": "Count the blue ones beside the ten.",
+   "key": "Count the blue ones beside the ten.",
+   "fragment": false,
+   "pack": "sums"
+  },
+  {
+   "id": "now-put-them-beside-the-ten",
+   "text": "Now put them beside the ten. Tap the blue ones.",
+   "key": "Now put them beside the ten. Tap the blue ones.",
+   "fragment": false,
+   "pack": "sums"
+  },
+  {
    "id": "first-take-away-the-ones-tap",
    "text": "First take away the ones. Tap the blue ones.",
    "key": "First take away the ones. Tap the blue ones.",

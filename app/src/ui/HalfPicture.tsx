@@ -3,7 +3,8 @@ import './blocks.css';
 
 /**
  * A number up to 20 with its two halves, in the one structure of the app: ones, fives and tens.
- * The number stands in the middle as red tens, each ten as two fives side by side, and blue ones.
+ * The number stands in the middle as tens and ones usually do: each red ten one tall rod (a five on a five), the blue
+ * ones in a column beside it.
  * Halving parts each ten into its two fives, one to each side, and shares the ones into two equal
  * groups, one to each side. Each half is then read as five and some more: for 14, 5 and 2 on each side.
  * Doubling is the same picture run backwards: two equal sides come together.
@@ -71,7 +72,7 @@ export function HalfPicture({ n, tens, ones, doubling, lines = 0, known, small =
             </span>
           )}
           {!ones && o > 0 && (
-            <span className={onTapOnes ? 'onespair tap' : 'onespair'} onClick={onTapOnes} data-testid="half-ones"><Ones k={sideOnes} /><Ones k={sideOnes} /></span>
+            <span className={onTapOnes ? 'onespair tap' : 'onespair'} onClick={onTapOnes} data-testid="half-ones"><Ones k={o} /></span>
           )}
         </div>
         {side('right')}

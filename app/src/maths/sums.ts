@@ -22,7 +22,7 @@ export interface SumsQ {
   via?: { first: number; rest: number };
   /** Four choices; missing when the answer is typed on the number pad. */
   opts?: number[];
-  /** Taking away through ten, step by step: the choices for "how many more to take away?" (the answer is `via.rest`). */
+  /** Through ten, step by step: the choices for "how many more to take away?" or "how many are still left to add?" (the answer is `via.rest`). */
   restOpts?: number[];
   /** A story, for the last level. */
   story?: string;
@@ -125,7 +125,11 @@ export function makeSums(level: number, d: Dice): SumsQ {
     case 6: { const a = d.rnd(2, 10), b = d.rnd(1, a - 1); return sub(d, a, b, true); }
     case 7: return double(d, d.rnd(1, 10), false);
     case 8: return double(d, d.rnd(1, 10), true);
-    case 9: { const [a, b] = throughAdd(d); return add(d, a, b, false); }
+    case 9: {
+      // Step by step, the mirror of level 10: fill the ten, say how many are still to add, put them beside the ten.
+      const [x, y] = throughAdd(d), [a, b] = d.chance(0.5) ? [x, y] : [y, x], q = add(d, a, b, false), rest = q.via!.rest;
+      return { ...q, restOpts: choices(d, rest, [Math.min(a, b), q.via!.first, rest + 1, rest - 1, 10 - rest].filter((c) => c >= 1 && c <= 9)) };
+    }
     case 10: {
       // Step by step: the ones first, then the rest from the ten. Two small questions lead to the answer.
       const [a, b] = throughSub(d), q = sub(d, a, b, false), rest = q.via!.rest;

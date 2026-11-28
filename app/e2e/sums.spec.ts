@@ -201,48 +201,51 @@ test.describe('Doubles', () => {
 });
 
 test.describe('Sums to 20', () => {
-  test('step 1: adding through ten packs a ten, from the bigger number; she makes the two moves, and a miss replays them', async ({ page }) => {
+  test('step 1: adding through ten step by step, from the bigger number: she fills the ten, says how many are left to add, puts them beside the ten, and answers', async ({ page }) => {
     const errors = watch(page);
     await openGame(page, 'sums', 9);
     await expect(page.getByTestId('title')).toHaveText('Sums to 20');
     const s = await sum(page);
     expect(through(s)).toBe(true);
     const big = Math.max(s.a, s.b), small = Math.min(s.a, s.b), first = 10 - big, rest = small - first;
-    const pic = page.getByTestId('addthru'), has = page.getByTestId('addthru-has');
-    // Tens and ones, not ten frames. The bigger number stands as ones in two fives with its empty places up to ten.
+    const pic = page.getByTestId('addthru'), has = page.getByTestId('addthru-has'), sub = page.getByTestId('stepsub');
+    const ten = page.getByTestId('addthru-ten'), ones = page.getByTestId('addthru-ones');
+    // Tens and ones as they usually stand: the bigger number as ones in one tall column of ten places, its empty places outlined.
     await expect(page.locator('.frames')).toHaveCount(0);
     await expect(pic).toHaveAttribute('data-stage', '0');
-    await expect(has.locator('[data-testid=addthru-ten] i.dark, [data-testid=addthru-ten] i.light')).toHaveCount(big);
-    await expect(has.locator('[data-testid=addthru-ten] i.place')).toHaveCount(first);
-    await expect(page.getByTestId('addthru-ones').locator('i.dark, i.light')).toHaveCount(small);
-    await expect(page.getByTestId('addthru-line')).toHaveAttribute('data-at', String(big));
+    await expect(ten.locator('i')).toHaveCount(10);
+    await expect(ten.locator('i.dark, i.light')).toHaveCount(big);
+    await expect(ten.locator('i.place')).toHaveCount(first);
+    await expect(ones.locator('i.dark, i.light')).toHaveCount(small);
+    expect(await ten.evaluate((e) => getComputedStyle(e).flexDirection)).toBe('column-reverse');
     await expect(page.getByTestId('steplines').locator('li')).toHaveCount(0);
-    // Move 1, on her tap: the places are filled, and the ten ones pack into one red ten.
-    await page.getByRole('button', { name: 'Fill the ten' }).click();
+    // 1. A sentence says what to do, the thing to tap is marked, and nothing can be answered yet.
+    await expect(sub).toHaveText('First fill the ten. Tap the blue ones.');
+    await expect(ones).toHaveClass(/tap/);
+    await expect(page.locator('.choice')).toHaveCount(0);
+    await ones.click();
     await expect(pic).toHaveAttribute('data-stage', '1');
     await expect(has).toHaveAttribute('data-tens', '1');
-    await expect(has.locator('.fives.ten i.red')).toHaveCount(10);
+    await expect(ten.locator('i.red')).toHaveCount(10);
     await expect(page.getByTestId('steplines')).toHaveText(`${big} + ${first} = 10`);
-    await expect(page.getByTestId('addthru-line').locator('.hop')).toHaveCount(1);
     await expect(page.getByTestId('addthru-line')).toHaveAttribute('data-at', '10');
-    // Move 2: the rest stands beside the ten. The answer is nowhere as a digit.
-    await page.getByRole('button', { name: 'Put the rest beside the ten' }).click();
+    // 2. How many are still left to add? A miss says where to look.
+    await expect(sub).toHaveText('How many are still left to add?');
+    await wrongChoice(page, rest).click();
+    await expect(feedback(page)).toHaveText('Count the blue ones beside the ten.');
+    await choice(page, rest).click();
+    // 3. She puts them beside the ten.
+    await expect(sub).toHaveText('Now put them beside the ten. Tap the blue ones.');
+    await page.getByRole('button', { name: /beside the ten$/ }).click();
     await expect(pic).toHaveAttribute('data-stage', '2');
-    await expect(page.getByTestId('addthru-ones').locator('i.dark, i.light')).toHaveCount(rest);
+    await expect(ones.locator('i.dark, i.light')).toHaveCount(rest);
     await expect(page.getByTestId('steplines').locator('li').nth(1)).toHaveText(`10 + ${rest} = ?`);
-    await expect(page.getByTestId('addthru-line').locator('.hop')).toHaveCount(2);
+    // 4. The answer is nowhere as a digit until she gives it.
     await expect(page.getByTestId('addthru-num')).toHaveCount(0);
     expect(await pic.innerText()).not.toMatch(new RegExp(`\\b${s.ans}\\b`));
-    // A miss: told what to do, and the picture plays itself again from the start.
-    await wrongChoice(page, s.ans).click();
-    await expect(feedback(page)).toHaveText('Fill the ten first. Then add the rest.');
-    await expect(pic).toHaveAttribute('data-stage', '0');
-    await expect(pic).toHaveAttribute('data-stage', '2', { timeout: 8000 });
     await choice(page, s.ans).click();
-    await expect(feedback(page)).toHaveText(`Woof! ${first} ${first === 1 ? 'fills' : 'fill'} the ten. 10 and ${rest} make ${s.ans}.`);
-    // The end: one red ten and the blue ones, with the number above them, its tens digit red and its ones digit blue.
+    await expect(feedback(page)).toHaveText(`Woof! ${big} + ${first} = 10. 10 + ${rest} = ${s.ans}. So ${s.a} + ${s.b} = ${s.ans}.`);
     await expect(page.getByTestId('addthru-num')).toHaveText(String(s.ans));
-    await expect(page.getByTestId('steplines').locator('li').nth(1)).toHaveText(`10 + ${rest} = ${s.ans}`);
     await fitsTheScreen(page);
     expect(errors).toEqual([]);
   });
@@ -255,8 +258,8 @@ test.describe('Sums to 20', () => {
     const pic = page.getByTestId('addthru');
     // Nine ones as five and four with one empty place, and the four beside them. Then it plays by itself.
     await expect(pic).toHaveAttribute('data-stage', '0');
-    await expect(page.getByTestId('addthru-ten').locator('.col').first().locator('i.dark')).toHaveCount(5);
-    await expect(page.getByTestId('addthru-ten').locator('.col').nth(1).locator('i.light')).toHaveCount(4);
+    await expect(page.getByTestId('addthru-ten').locator('i.dark')).toHaveCount(5);
+    await expect(page.getByTestId('addthru-ten').locator('i.light')).toHaveCount(4);
     await expect(page.getByTestId('addthru-ten').locator('i.place')).toHaveCount(1);
     await expect(page.getByTestId('addthru-ones').locator('i.dark')).toHaveCount(4);
     await expect(pic).toHaveAttribute('data-stage', '1', { timeout: 6000 });

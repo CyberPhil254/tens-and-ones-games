@@ -22,7 +22,7 @@ const HEAD = [3, 6, 8, 11, 12];
  * A wrong answer is told what to look at, the picture comes back, and the move through ten is replayed.
  */
 export function SumsTo20(props: GameProps<'sums'>) {
-  return props.level === 10 ? <StepByStep {...props} /> : <Sums {...props} />;
+  return props.level === 10 ? <StepByStep {...props} /> : props.level === 9 ? <AddSteps {...props} /> : <Sums {...props} />;
 }
 
 /**
@@ -146,6 +146,78 @@ function ThroughPlay({ a, b, done }: { a: number; b: number; done: boolean }) {
 }
 
 /**
+ * Adding through ten, step by step: 4 + 9. The mirror of taking away step by step, and she does every step herself.
+ *   1. She fills the ten (one tap on the blue ones: one of the 4 goes into the empty place, and the ten ones pack
+ *      into a red ten). The picture says 9 + 1 = 10, one hop on.
+ *   2. "How many are still left to add?" The ones beside the ten show it: 3.
+ *   3. She puts them beside the ten (one tap).
+ *   4. "10 + 3 = ?" The 13 appears only when she gives it.
+ */
+function AddSteps({ q, round }: GameProps<'sums'>) {
+  const wait = useWait();
+  const { first, rest } = q.via!, big = Math.max(q.a, q.b);
+  const [stage, setStage] = useState<AddStage>(0);
+  const [packing, setPacking] = useState(false);
+  const [knows, setKnows] = useState(false);
+  const [done, setDone] = useState(false);
+  const say: Piece[] =
+    stage === 0 ? [q.a, 'frag.plus', q.b, 'first-fill-the-ten-tap-the']
+    : !knows ? [big, 'frag.plus', first, 'frag.is', 10, 'how-many-are-still-left-to']
+    : stage === 1 ? ['now-put-them-beside-the-ten']
+    : [10, 'frag.plus', rest, 'how-many-is-that'];
+  const fill = async () => {
+    if (stage !== 0 || packing || round.over) return;
+    round.clear();
+    setPacking(true);
+    await wait(750);
+    setPacking(false);
+    setStage(1);
+  };
+  const putBeside = () => {
+    if (stage !== 1 || !knows || round.over) return;
+    round.clear();
+    setStage(2);
+  };
+  const sub =
+    stage === 0 ? wording('first-fill-the-ten-tap-the')
+    : !knows ? wording('how-many-are-still-left-to')
+    : stage === 1 ? wording('now-put-them-beside-the-ten')
+    : <><Num n={10} /> + <Num n={rest} />. How many is that?</>;
+  return (
+    <>
+      <Prompt round={round} say={say} sub={done ? undefined : <span data-testid="stepsub">{sub}</span>}>
+        <Num n={q.a} /> + <Num n={q.b} /> = <Box found={done ? q.ans : undefined} />
+      </Prompt>
+      <Stage>
+        <AddThroughTen
+          a={q.a} b={q.b} stage={stage} packing={packing} known={done}
+          onTap={round.over || packing ? undefined : stage === 0 ? () => void fill() : stage === 1 && knows ? putBeside : undefined}
+        />
+      </Stage>
+      {stage === 0 ? (
+        <div className="answers"><button type="button" className="ctl o" {...mark('next')} onClick={() => void fill()} disabled={round.over || packing}>Fill the ten</button></div>
+      ) : !knows ? (
+        <Choices
+          key="rest" opts={q.restOpts!} ans={rest} round={round} onRight={() => { round.clear(); setKnows(true); }}
+          onWrong={() => round.wrong(wording('count-the-blue-ones-beside-the'), ['count-the-blue-ones-beside-the'])}
+        />
+      ) : stage === 1 ? (
+        <div className="answers"><button type="button" className="ctl o" {...mark('next')} onClick={putBeside} disabled={round.over}>Put {rest === 1 ? 'the one' : `the ${rest}`} beside the ten</button></div>
+      ) : (
+        <Choices
+          key="sum" opts={q.opts!} ans={q.ans} round={round}
+          onRight={() => {
+            setDone(true);
+            round.win(`${big} + ${first} = 10. 10 + ${rest} = ${q.ans}. So ${q.eq}.`, ['first-fill-the-ten-then-add', ...q.sayEq]);
+          }}
+          onWrong={() => round.wrong(wording('count-the-blue-ones-beside-the'), ['count-the-blue-ones-beside-the'])}
+        />
+      )}
+    </>
+  );
+}
+
+/**
  * Adding through ten in tens and ones: the picture of AddThroughTen, with its two moves.
  * Opened as a help (she asked for it, she missed, or she answered) it plays by itself from the start, one move at a
  * time. Where it is the picture of the question from the beginning, it waits for her: she makes the moves with the
@@ -202,7 +274,7 @@ function AddPlay({ a, b, done, plays }: { a: number; b: number; done: boolean; p
   useEffect(() => () => { run.current++; }, []);
   return (
     <AddThroughTen
-      a={a} b={b} stage={at} packing={packing} known={done && at === 2} onTap={!busy && at < 2 && !done ? move : undefined}
+      a={a} b={b} stage={at} packing={packing} known={done && at === 2} small onTap={!busy && at < 2 && !done ? move : undefined}
       action={at < 2 && !busy && !done
         ? <button type="button" className="actbtn" aria-label={at === 0 ? 'Fill the ten' : 'Put the rest beside the ten'} onClick={move}>▶</button>
         : <button type="button" className="actbtn" aria-label="Show me again" disabled={busy} onClick={() => void playFrom(0)}>↻</button>}

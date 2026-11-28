@@ -157,7 +157,7 @@ Whole sentences:
 
 ## Pack: sums
 
-20 clips.
+24 clips.
 
 Whole sentences:
 
@@ -171,6 +171,10 @@ Whole sentences:
 - Both rows are the same. Count one row, then count on.
 - Go down to ten first. Then take away the rest.
 - First down to ten, then take away the rest.
+- First fill the ten. Tap the blue ones.
+- How many are still left to add?
+- Count the blue ones beside the ten.
+- Now put them beside the ten. Tap the blue ones.
 - First take away the ones. Tap the blue ones.
 - How many more do you still have to take away?
 - Look at the row of dots. The ticked ones are taken. Count the ones still to take.

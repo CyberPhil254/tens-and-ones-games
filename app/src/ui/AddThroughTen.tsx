@@ -4,7 +4,7 @@ import './blocks.css';
 /**
  * Adding through ten, in tens and ones: 4 + 9. The mirror of ThroughTen: taking away unpacks a ten, adding packs one.
  * It starts from the bigger number, whichever comes first in the sum.
- *   stage 0  the 9 as blue ones, standing as five and four, with one empty outlined place up to ten; beside them the 4;
+ *   stage 0  the 9 as blue ones in one tall column, five and four, with one empty outlined place up to ten; beside them the 4;
  *            a marker stands at 9 on the number line
  *   packing  one of the 4 has gone into the empty place: ten blue ones stand there for a moment
  *   stage 1  the ten ones have packed into one red ten; three ones wait beside it; "9 + 1 = 10"; a hop from 9 to 10
@@ -14,7 +14,9 @@ import './blocks.css';
  */
 export type AddStage = 0 | 1 | 2;
 
-export function AddThroughTen({ a, b, stage, packing, known, onTap, action }: {
+export function AddThroughTen({ a, b, stage, packing, known, onTap, action, small: compact }: {
+  /** Smaller blocks: the picture stands over a number pad and must leave it room. */
+  small?: boolean;
   a: number; b: number; stage: AddStage;
   /** Between stage 0 and 1: the place is filled, and the ten ones are about to pack. */
   packing?: boolean;
@@ -46,31 +48,20 @@ export function AddThroughTen({ a, b, stage, packing, known, onTap, action }: {
   const at = stage === 0 ? big : stage === 1 ? 10 : ans;
   return (
     <div className="thruwrap addwrap" data-testid="addthru" data-stage={stage} data-packing={filled || undefined} data-a={a} data-b={b}>
-      <div className="thru addthru">
+      <div className={compact ? "thru addthru compact" : "thru addthru"}>
         <div className="addcol">
           {/* The number she made, once she has said it: its tens digit red over the ten, its ones digit blue over the ones. */}
           {known && <div className="addnum" data-testid="addthru-num"><Num n={ans} /></div>}
           <div className="has" role="img" data-testid="addthru-has" data-tens={stage > 0 ? 1 : 0} data-ones={stage === 0 ? (filled ? 10 : big) + waiting : rest}
             aria-label={stage === 0 ? `${big} ones with ${first === 1 ? 'one empty place' : `${first} empty places`} up to ten, and ${small} more ones` : `one ten and ${rest} ${rest === 1 ? 'one' : 'ones'}`}>
-            {/* Ten places in two fives. Packed, they are one red ten standing as two fives. */}
-            <span className={['fives', stage > 0 && 'ten', stage > 0 && 'packed'].filter(Boolean).join(' ')} data-testid="addthru-ten">
-              {[0, 1].map((c) => (
-                <span key={c} className="col">
-                  {Array.from({ length: 5 }, (_, r) => {
-                    const i = c * 5 + r;
-                    return <i key={r} className={stage > 0 ? 'red' : i < big ? shade(i) : tenth ? `${shade(i)} came` : 'place'} />;
-                  })}
-                </span>
-              ))}
+            {/* Ten places in one tall column, with a gap after the fifth, as a ten stands everywhere. Packed, it is one red ten. */}
+            <span className={['tower', stage > 0 && 'ten', stage > 0 && 'packed'].filter(Boolean).join(' ')} data-testid="addthru-ten">
+              {Array.from({ length: 10 }, (_, i) => <i key={i} className={stage > 0 ? 'red' : i < big ? shade(i) : tenth ? `${shade(i)} came` : 'place'} />)}
             </span>
             {stage < 2 && <span className="plus" aria-hidden="true">+</span>}
-            {/* The smaller number. The ones that went to fill the ten leave their places outlined until the rest moves up. */}
-            <span className={[stage === 2 ? 'loose beside' : 'loose', onTap && 'tap'].filter(Boolean).join(' ')} onClick={onTap} data-testid="addthru-ones">
-              {[0, 1].filter((c) => c * 5 < (stage === 2 ? rest : small)).map((c) => (
-                <span key={c} className="col">
-                  {Array.from({ length: Math.min(5, (stage === 2 ? rest : small) - c * 5) }, (_, r) => { const i = c * 5 + r; return <i key={r} className={i < waiting ? shade(i) : 'went'} />; })}
-                </span>
-              ))}
+            {/* The smaller number, in a column of its own. The ones that went to fill the ten leave their places outlined until the rest moves up. */}
+            <span className={['tower', 'loose', stage === 2 && 'beside', onTap && 'tap'].filter(Boolean).join(' ')} onClick={onTap} data-testid="addthru-ones">
+              {Array.from({ length: stage === 2 ? rest : small }, (_, i) => <i key={i} className={i < waiting ? shade(i) : 'went'} />)}
             </span>
           </div>
         </div>

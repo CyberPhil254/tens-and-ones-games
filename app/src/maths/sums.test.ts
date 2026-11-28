@@ -89,7 +89,19 @@ describe('Sums to 20: every question the maker can make', () => {
       clipIds([q.a, 'frag.take-away', first, 'frag.is', 10, 'how-many-more-do-you-still', 'look-at-the-row-of-dots']);
       clipIds(['now-take-the-rest-from-the', 10, 'frag.take-away', rest, 'how-many-are-left']);
     }
-    for (const l of [4, 6, 9, 11, 12]) expect(many(l, 100).every((q) => !q.restOpts)).toBe(true);
+    for (const l of [4, 6, 11, 12]) expect(many(l, 100).every((q) => !q.restOpts)).toBe(true);
+    // Level 9 is the same exercise for adding: "how many are still left to add?" has one right answer, the rest after the ten is full.
+    for (const q of many(9)) {
+      const { first, rest } = q.via!;
+      expect(Math.max(q.a, q.b) + first).toBe(10);
+      expect(10 + rest).toBe(q.ans);
+      expect(q.restOpts).toHaveLength(4);
+      expect(new Set(q.restOpts).size).toBe(4);
+      expect(q.restOpts!.filter((c) => c === rest)).toHaveLength(1);
+      clipIds([q.a, 'frag.plus', q.b, 'first-fill-the-ten-tap-the']);
+      clipIds([Math.max(q.a, q.b), 'frag.plus', first, 'frag.is', 10, 'how-many-are-still-left-to', 'count-the-blue-ones-beside-the']);
+      clipIds(['now-put-them-beside-the-ten', 10, 'frag.plus', rest, 'how-many-is-that']);
+    }
   });
 
   it('in her head: adding and taking away, through ten and not, all turn up', () => {
