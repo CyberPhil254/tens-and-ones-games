@@ -218,7 +218,7 @@ test.describe('Sums to 20', () => {
     await expect(ten.locator('i.place')).toHaveCount(first);
     await expect(ones.locator('i.dark, i.light')).toHaveCount(small);
     expect(await ten.evaluate((e) => getComputedStyle(e).flexDirection)).toBe('column-reverse');
-    await expect(page.getByTestId('steplines').locator('li')).toHaveCount(0);
+    await expect(page.getByTestId('steplines')).toHaveText('');
     // 1. A sentence says what to do, the thing to tap is marked, and nothing can be answered yet.
     await expect(sub).toHaveText('First fill the ten. Tap the blue ones.');
     await expect(ones).toHaveClass(/tap/);
@@ -227,7 +227,8 @@ test.describe('Sums to 20', () => {
     await expect(pic).toHaveAttribute('data-stage', '1');
     await expect(has).toHaveAttribute('data-tens', '1');
     await expect(ten.locator('i.red')).toHaveCount(10);
-    await expect(page.getByTestId('steplines')).toHaveText(`${big} + ${first} = 10`);
+    // The calculation is written once: the bigger number and what fills the ten, joined, and what is still to add.
+    await expect(page.getByTestId('steplines')).toHaveText(`${big} + ${first}+ ${rest}`);
     // 2. How many are still left to add? A miss says where to look.
     await expect(sub).toHaveText('How many are still left to add?');
     await wrongChoice(page, rest).click();
@@ -238,7 +239,11 @@ test.describe('Sums to 20', () => {
     await page.getByRole('button', { name: /beside the ten$/ }).click();
     await expect(pic).toHaveAttribute('data-stage', '2');
     await expect(ones.locator('i.dark, i.light')).toHaveCount(rest);
-    await expect(page.getByTestId('steplines').locator('li').nth(1)).toHaveText(`10 + ${rest} = ?`);
+    // Under it the same calculation made simpler: the 10 stands under the joined pair. One calculation, not two sums.
+    await expect(page.getByTestId('steplines')).toHaveText(`${big} + ${first}+ ${rest}10+ ${rest}= ?`);
+    const top = (await page.getByTestId('calc-top').boundingBox())!, under = (await page.getByTestId('calc-ten').boundingBox())!;
+    expect(under.y).toBeGreaterThan(top.y + top.height - 2);
+    expect(Math.abs(under.x + under.width / 2 - (top.x + top.width / 2))).toBeLessThan(3);
     // 4. The answer is nowhere as a digit until she gives it.
     await expect(page.getByTestId('addthru-num')).toHaveCount(0);
     expect(await pic.innerText()).not.toMatch(new RegExp(`\\b${s.ans}\\b`));
@@ -262,9 +267,9 @@ test.describe('Sums to 20', () => {
     await expect(page.getByTestId('addthru-ten').locator('i.place')).toHaveCount(1);
     await expect(page.getByTestId('addthru-ones').locator('i.dark')).toHaveCount(4);
     await expect(pic).toHaveAttribute('data-stage', '1', { timeout: 6000 });
-    await expect(page.getByTestId('steplines')).toHaveText('9 + 1 = 10');
+    await expect(page.getByTestId('steplines')).toHaveText('9 + 1+ 3');
     await expect(pic).toHaveAttribute('data-stage', '2', { timeout: 6000 });
-    await expect(page.getByTestId('steplines').locator('li').nth(1)).toHaveText('10 + 3 = ?');
+    await expect(page.getByTestId('steplines')).toHaveText('9 + 1+ 310+ 3= ?');
     await expect(page.getByTestId('addthru-ones').locator('i.dark')).toHaveCount(3);
     // Everything she needs is on the screen at once: the picture and every key of the number pad.
     const keys = await page.getByTestId('numpad').boundingBox();

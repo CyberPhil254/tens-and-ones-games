@@ -318,3 +318,12 @@
 @media (prefers-reduced-motion: reduce) { .addthru .has i.came, .addthru .fives.packed, .addthru .loose.beside { animation: none; } }
 @media (max-height: 720px) { .thru { --u: clamp(10px, 2.9vw, 12px); } .thruwrap .steplines { font-size: 18px; min-height: 24px; } }
 @media (prefers-reduced-motion: reduce) { .thru .obowl i.in, .thru .fives.ten.crack { animation: none; } .thru .tline .at { transition: none; } }
+
+/* Adding through ten: the calculation written once and made simpler underneath, in three columns that line up. */
+.onecalc { margin-top: 8px; display: grid; grid-template-columns: auto auto auto; justify-content: center; align-items: start; column-gap: 8px; row-gap: 2px; min-height: 62px; font-family: var(--display); font-size: 22px; line-height: 1.25; }
+.onecalc .join { padding: 0 6px 5px; border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 10px 10px; }
+.onecalc .joined { text-align: center; animation: blocks-pop 0.28s ease-out; }
+.onecalc .is { animation: blocks-pop 0.28s ease-out; }
+.onecalc .q { display: inline-block; min-width: 1.2em; padding: 0 4px; border: 2px dashed var(--ink); border-radius: 6px; background: var(--sun); text-align: center; }
+@media (max-height: 720px) { .onecalc { font-size: 18px; min-height: 50px; } .onecalc .join { padding-bottom: 3px; } }
+@media (prefers-reduced-motion: reduce) { .onecalc .joined, .onecalc .is { animation: none; } }

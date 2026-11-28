@@ -6,8 +6,8 @@ import './blocks.css';
  * It starts from the bigger number, whichever comes first in the sum.
  *   stage 0  the 9 as blue ones in one tall column, five and four, with one empty outlined place up to ten; beside them the 4
  *   packing  one of the 4 has gone into the empty place: ten blue ones stand there for a moment
- *   stage 1  the ten ones have packed into one red ten; three ones wait beside it; "9 + 1 = 10"
- *   stage 2  the three ones stand beside the red ten; "10 + 3 = ?"
+ *   stage 1  the ten ones have packed into one red ten; three ones wait beside it; "9 + 1 + 3", the 9 + 1 joined by a bracket
+ *   stage 2  the three ones stand beside the red ten; under it "10 + 3 = ?", the 10 under the bracket: one calculation made simpler
  * Only the blocks and the two little sums: no number line here (Philipp, 28 November: too much going on).
  * The answer is not written anywhere as a digit until she has given it (`known`): then the red 1 and the blue 3
  * of 13 stand above the ten and the ones.
@@ -54,10 +54,24 @@ export function AddThroughTen({ a, b, stage, packing, known, onTap, action, smal
         </div>
         <div className="act">{action}</div>
       </div>
-      <ol className="steplines" data-testid="steplines">
-        {stage >= 1 && <li><Num n={big} /> + <Num n={first} /> = <Num n={10} /></li>}
-        {stage >= 2 && <li><Num n={10} /> + <Num n={rest} /> = {known ? <Num n={ans} /> : <b className="q">?</b>}</li>}
-      </ol>
+      {/* One calculation, written once and then made simpler: "9 + 1 + 4", and under it "10 + 4 = ?", the 10 standing
+          under the bracket that joins the 9 and the 1. Not two sums side by side. */}
+      <div className="onecalc" data-testid="steplines" data-rows={stage}>
+        {stage >= 1 && (
+          <>
+            <span className="join" data-testid="calc-top"><Num n={big} /> + <Num n={first} /></span>
+            <span className="more">+ <Num n={rest} /></span>
+            <span />
+          </>
+        )}
+        {stage >= 2 && (
+          <>
+            <span className="joined" data-testid="calc-ten"><Num n={10} /></span>
+            <span className="more">+ <Num n={rest} /></span>
+            <span className="is">= {known ? <Num n={ans} /> : <b className="q">?</b>}</span>
+          </>
+        )}
+      </div>
     </div>
   );
 }
