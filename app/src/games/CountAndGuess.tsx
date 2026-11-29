@@ -185,13 +185,16 @@ const DEMO_SPOTS: Spot[] = [[1, 0], [3, 0], [4, 1], [0, 1], [2, 1], [5, 2], [1, 
 function GuessDemo({ round, onDone }: { round: RoundApi; onDone: () => void }) {
   const wait = useWait();
   const [step, setStep] = useState<'look' | 'picked' | 'packed'>('look');
-  const note = useRef(round.note);
+  const note = useRef(round.note), tell = useRef(round.tell);
   useEffect(() => {
     note.current = round.note;
+    tell.current = round.tell;
   });
   useEffect(() => {
     void (async () => {
-      await wait(4200);
+      // Oreo says what she is doing first; her pick waits until she has said it, however long that takes.
+      await tell.current([], true);
+      await wait(1200);
       setStep('picked');
       await wait(1200);
       setStep('packed');

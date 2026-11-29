@@ -93,7 +93,8 @@ export function TryBar({ tried, onNew }: { tried: Extract<Tried, { what: 'step' 
     // Answered already, or the round is at its end: start from a new question.
     if (!card?.dataset.lesson || card.dataset.over || (what !== 'picture' && card.dataset.fb === 'wrong')) {
       onNew();
-      await new Promise((r) => setTimeout(r, 250));
+      // The new question starts being read a moment after it appears: give the voice that moment, so the first tap waits for it.
+      await new Promise((r) => setTimeout(r, 900));
     }
     const out = await drive(what, () => run.current === mine);
     if (run.current !== mine) return;

@@ -162,6 +162,9 @@ for (const s of TRY_STEPS) {
 for (const s of TRY_STEPS) {
   test(`${s.address}: with the voice on, nothing Oreo says is cut off by a move the game makes by itself`, async ({ page }, info) => {
     test.skip(info.project.name !== 'laptop', 'the voice is the same at every screen size');
+    // Every sentence is heard to its end, so the whole sweep takes about half an hour: it has its own command,
+    // `npm run e2e:voice`, which is part of `npm run check`. The plain browser run leaves it out.
+    test.skip(!process.env.VOICE_SWEEP, 'run with npm run e2e:voice');
     test.setTimeout(180_000);
     await hear(page);
     await seed(page);
