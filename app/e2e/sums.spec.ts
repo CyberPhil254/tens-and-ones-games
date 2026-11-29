@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bones, choice, feedback, fitsTheScreen, next, openGame, oreo, paws, watch, wrongChoice } from './helpers';
+import { bones, choice, cutOff, feedback, fitsTheScreen, hear, next, openGame, oreo, paws, voiceQuiet, watch, wrongChoice } from './helpers';
 
 interface Sum { a: number; b: number; op: '+' | '−' | 'more'; ans: number }
 
@@ -267,9 +267,10 @@ test.describe('Sums to 20', () => {
     await expect(page.getByTestId('addthru-ten').locator('i.light')).toHaveCount(4);
     await expect(page.getByTestId('addthru-ten').locator('i.place')).toHaveCount(1);
     await expect(page.getByTestId('addthru-ones').locator('i.dark')).toHaveCount(4);
-    await expect(pic).toHaveAttribute('data-stage', '1', { timeout: 6000 });
+    // It waits until Oreo has read the story to its end, then makes its first move.
+    await expect(pic).toHaveAttribute('data-stage', '1', { timeout: 30_000 });
     await expect(page.getByTestId('steplines')).toHaveText('9 + 1+ 3');
-    await expect(pic).toHaveAttribute('data-stage', '2', { timeout: 6000 });
+    await expect(pic).toHaveAttribute('data-stage', '2', { timeout: 30_000 });
     await expect(page.getByTestId('steplines')).toHaveText('9 + 1+ 310+ 3= ?');
     await expect(page.getByTestId('addthru-ones').locator('i.dark')).toHaveCount(3);
     // Everything she needs is on the screen at once: the picture and every key of the number pad.
@@ -384,33 +385,37 @@ test.describe('Sums to 20', () => {
   });
 
   for (const level of [11, 12]) {
-    test(`${level === 11 ? 'in her head' : 'a story'}, taking away through ten: after a miss the same picture plays on her taps, and the answer keys stay on a 375 x 667 screen`, async ({ page }) => {
+    test(`${level === 11 ? 'in her head' : 'a story'}, taking away through ten: after a miss the picture plays by itself, a sentence for each move, no sentence cut off, and the answer keys stay on a 375 x 667 screen`, async ({ page }) => {
       test.setTimeout(120_000);
+      await hear(page);
       await page.setViewportSize({ width: 375, height: 667 });
       const s = await openSum(page, level, (x) => x.op === '−' && through(x));
       const first = s.a - 10, rest = s.b - first, left = 10 - rest;
       await expect(page.getByTestId('thru')).toHaveCount(0);
+      // She answers when Oreo has read the question, so whatever is cut off after this was cut by the game itself.
+      await voiceQuiet(page);
       await type(page, s.ans === 9 ? 8 : s.ans + 1);
       await expect(feedback(page)).toHaveText('Go down to ten first. Then take away the rest.');
       await expect(page.locator('.stage .blocks')).toHaveCount(0);
-      // It waits for her: nothing has moved yet.
-      await page.waitForTimeout(1500);
+      // It starts from the beginning, and waits until Oreo has finished what she was saying.
       expect(await thru(page)).toMatchObject({ stage: 0, redTen: 1, tall: true, ones: first, full: 0, lines: [], areas: [true, true, true] });
       const keys = async () => page.evaluate(() => ({
         y: window.scrollY,
         bottom: Math.max(...[...document.querySelectorAll('[data-testid=numpad] button')].map((b) => b.getBoundingClientRect().bottom)),
         small: [...document.querySelectorAll('.card.game button')].filter((b) => (b as HTMLElement).offsetParent && !b.classList.contains('back')).map((b) => b.getBoundingClientRect()).filter((r) => r.width < 72 || r.height < 72).length,
       }));
-      for (const [tap, stage] of [['Take away the ones', 1], ['Take the rest from the ten', 2]] as const) {
+      // Then it plays by itself, one move at a time; she is never asked to tap.
+      for (const stage of [1, 2]) {
         expect(await keys(), `before move ${stage}`).toMatchObject({ y: 0, small: 0 });
         expect((await keys()).bottom, `the answer keys are on the screen before move ${stage}`).toBeLessThanOrEqual(667);
-        await page.getByRole('button', { name: tap }).click();
-        await expect(page.getByTestId('thru')).toHaveAttribute('data-stage', String(stage));
+        await expect(page.getByTestId('thru')).toHaveAttribute('data-stage', String(stage), { timeout: 30_000 });
       }
       expect(await thru(page)).toMatchObject({ stage: 2, ones: left, full: s.b, lines: [`${s.a} − ${first} − ${rest}`, `10 − ${rest} = ?`] });
       expect((await keys()).bottom).toBeLessThanOrEqual(667);
       expect((await keys()).y).toBe(0);
-      await expect(page.getByRole('button', { name: 'Show me again' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Show me again' })).toBeVisible({ timeout: 30_000 });
+      await voiceQuiet(page);
+      expect(await cutOff(page)).toBe(0); // no move cut a sentence off
       await type(page, s.ans);
       await expect(feedback(page)).toContainText('Woof!');
       expect((await thru(page)).lines).toEqual([`${s.a} − ${first} − ${rest}`, `10 − ${rest} = ${s.ans}`]);
