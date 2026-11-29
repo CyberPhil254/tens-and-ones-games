@@ -3,6 +3,8 @@
  * help picture. It taps what the game itself has marked (see `mark` in play/parts), so what is shown afterwards
  * is exactly what a child would see who tapped the same things.
  */
+import { voice } from '../play/voice';
+
 const LIVE = ':not(:disabled):not([aria-disabled="true"])';
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const card = () => document.querySelector<HTMLElement>('.card.game[data-lesson]');
@@ -75,6 +77,9 @@ export async function drive(show: Show, alive: () => boolean): Promise<Shown> {
       await pause(120);
       continue;
     }
+    // Like a child who listens: no tap while Oreo is speaking. So what is heard is what the game says by itself,
+    // and a sentence that is cut off was cut by one of the game's own moves.
+    if (voice.speaking) { await pause(150); continue; }
     let tapped = false;
     if (show === 'wrong') {
       tapped = await tapWrong(c);

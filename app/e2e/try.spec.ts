@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { TRY_STEPS } from '../src/tryout/steps';
-import { fitsTheScreen, saved, seed, watch } from './helpers';
+import { cutOff, fitsTheScreen, hear, saved, seed, voiceQuiet, watch } from './helpers';
 
 async function openParents(page: Page) {
   await page.getByRole('button', { name: 'For grown-ups' }).click();
@@ -153,5 +153,28 @@ for (const s of TRY_STEPS) {
     if (has) await expect(card(page).locator('[data-auto="picture"]')).toHaveCount(0);
     else await expect(page.getByTestId('try-said')).toHaveText('This step has no picture button to tap at this point.');
     expect(errors).toEqual([]);
+  });
+}
+
+// The rule for every game: an automatic move never cuts off a spoken sentence. Each step is played with the voice on,
+// to a wrong answer and to a right one. The controls tap only when Oreo has finished speaking, as a child who listens
+// would, so any sentence that is stopped before its end was stopped by a move the game made by itself.
+for (const s of TRY_STEPS) {
+  test(`${s.address}: with the voice on, nothing Oreo says is cut off by a move the game makes by itself`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'laptop', 'the voice is the same at every screen size');
+    test.setTimeout(180_000);
+    await hear(page);
+    await seed(page);
+    await page.goto(`/${s.address}`);
+    await expect(card(page)).toHaveAttribute('data-lesson', s.lesson.id);
+    await voiceQuiet(page);
+    await page.getByTestId('try-wrong').click();
+    await expect(card(page)).toHaveAttribute('data-fb', /wrong|note-hint/, { timeout: 90_000 });
+    await voiceQuiet(page);
+    expect(await cutOff(page), 'after a wrong answer').toBe(0);
+    await page.getByTestId('try-right').click();
+    await expect(card(page)).toHaveAttribute('data-fb', 'right', { timeout: 90_000 });
+    await voiceQuiet(page);
+    expect(await cutOff(page), 'after a right answer').toBe(0);
   });
 }

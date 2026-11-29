@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NumberPad } from '../play/NumberPad';
 import { Choices, mark, Prompt, Stage, useWait } from '../play/parts';
+import type { RoundApi } from '../play/round';
 import type { Piece } from '../speech/script';
 import { wording } from '../speech/catalogue';
 import { Blocks } from '../ui/Blocks';
@@ -115,34 +116,74 @@ function StepByStep({ q, round }: GameProps<'sums'>) {
 }
 
 /**
- * The same picture where she is not led through it: after a miss, when she asks for it, and in a story.
- * It plays on her taps, one move at a time, and "Show me again" replays both from the start.
- * Once she has answered it stands at the end, with the answer in the last little sum.
+ * The through-ten pictures as a help (she asked for the picture, she missed, or she has answered): they play
+ * themselves from start to end, one move at a time, each move with one short sentence from Oreo, and the next move
+ * waits until the sentence has ended. Before she has answered, the last sentence asks instead of telling.
+ * `plays` counts her misses: each one plays it again. "Show me again" replays it.
  */
-function ThroughPlay({ a, b, done }: { a: number; b: number; done: boolean }) {
+function useSelfPlay(round: RoundApi, plays: number, done: boolean, sentence: (move: 1 | 2, known: boolean) => Piece[], onMove: (stage: 0 | 1 | 2) => Promise<void> | void) {
   const wait = useWait();
-  const [at, setAt] = useState<ThroughStage>(0);
-  const [replaying, setReplaying] = useState(false);
-  const stage: ThroughStage = done && !replaying ? 2 : at;
-  const move = () => setAt((s) => (s < 2 ? ((s + 1) as ThroughStage) : s));
-  const again = async () => {
-    if (replaying) return;
-    setReplaying(true);
-    setAt(0);
-    await wait(900);
-    setAt(1);
-    await wait(1300);
-    setAt(2);
-    setReplaying(false);
+  const [busy, setBusy] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const run = useRef(0);
+  const known = useRef(done);
+  useEffect(() => { known.current = done; });
+  const play = async () => {
+    const mine = ++run.current;
+    setBusy(true);
+    await onMove(0);
+    // Whatever Oreo was saying (the hint, the praise) is heard to its end first.
+    await round.tell([], true);
+    for (const move of [1, 2] as const) {
+      if (run.current !== mine) return;
+      await onMove(move);
+      if (run.current !== mine) return;
+      await round.tell(sentence(move, known.current));
+      if (run.current !== mine) return;
+      await wait(250);
+    }
+    setBusy(false);
+    setEnded(true);
   };
-  return (
-    <ThroughTen
-      a={a} b={b} stage={stage} known={done} small onTapOnes={stage === 0 ? move : undefined} onTapTen={stage === 1 ? move : undefined}
-      action={stage < 2
-        ? <button type="button" className="actbtn" aria-label={stage === 0 ? 'Take away the ones' : 'Take the rest from the ten'} onClick={move}>▶</button>
-        : <button type="button" className="actbtn" aria-label="Show me again" disabled={replaying} onClick={() => void again()}>↻</button>}
-    />
-  );
+  const seen = useRef(-1);
+  useEffect(() => {
+    if (plays === seen.current) return;
+    seen.current = plays;
+    void play();
+    // Only being opened, or a miss, starts it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plays]);
+  useEffect(() => () => { run.current++; }, []);
+  const again = <button type="button" className="actbtn" aria-label="Show me again" disabled={busy} onClick={() => void play()}>↻</button>;
+  return { busy, ended, again };
+}
+
+function ThroughPlay({ a, b, done, round, plays }: { a: number; b: number; done: boolean; round: RoundApi; plays: number }) {
+  const first = a - 10, rest = b - first;
+  const [at, setAt] = useState<ThroughStage>(0);
+  const { ended, again } = useSelfPlay(round, plays, done,
+    (move, known) => (move === 1 ? [a, 'frag.take-away', first, 'frag.is', 10] : known ? [10, 'frag.take-away', rest, 'frag.is', a - b] : [10, 'frag.take-away', rest, 'how-many-are-left']),
+    (stage) => setAt(stage));
+  return <ThroughTen a={a} b={b} stage={at} known={done && at === 2} small action={ended ? again : undefined} />;
+}
+
+function AddPlay({ a, b, done, round, plays }: { a: number; b: number; done: boolean; round: RoundApi; plays: number }) {
+  const wait = useWait();
+  const big = Math.max(a, b), first = 10 - big, rest = Math.min(a, b) - first;
+  const [at, setAt] = useState<AddStage>(0);
+  const [packing, setPacking] = useState(false);
+  const { ended, again } = useSelfPlay(round, plays, done,
+    (move, known) => (move === 1 ? [big, 'frag.plus', first, 'frag.is', 10] : known ? [10, 'frag.plus', rest, 'frag.is', a + b] : [10, 'frag.plus', rest, 'how-many-is-that']),
+    async (stage) => {
+      if (stage === 1) {
+        // The place is filled, a short look at ten ones, then they pack into a red ten.
+        setPacking(true);
+        await wait(750);
+        setPacking(false);
+      }
+      setAt(stage);
+    });
+  return <AddThroughTen a={a} b={b} stage={at} packing={packing} known={done && at === 2} small action={ended ? again : undefined} />;
 }
 
 /**
@@ -217,71 +258,6 @@ function AddSteps({ q, round }: GameProps<'sums'>) {
   );
 }
 
-/**
- * Adding through ten in tens and ones: the picture of AddThroughTen, with its two moves.
- * Opened as a help (she asked for it, she missed, or she answered) it plays by itself from the start, one move at a
- * time. Where it is the picture of the question from the beginning, it waits for her: she makes the moves with the
- * round button or by tapping the ones. `plays` counts the times it is to play itself; "Show me again" replays it.
- */
-function AddPlay({ a, b, done, plays }: { a: number; b: number; done: boolean; plays: number }) {
-  const wait = useWait();
-  const [at, setAt] = useState<AddStage>(0);
-  const [packing, setPacking] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const run = useRef(0);
-  /** The first move: the place is filled, a short look at ten ones, then they pack into a red ten. */
-  const pack = async (mine: number) => {
-    setPacking(true);
-    await wait(750);
-    if (run.current !== mine) return false;
-    setPacking(false);
-    setAt(1);
-    return true;
-  };
-  const playFrom = async (from: AddStage) => {
-    const mine = ++run.current;
-    setBusy(true);
-    if (from === 0) {
-      setAt(0);
-      setPacking(false);
-      await wait(900);
-      if (run.current !== mine || !(await pack(mine))) return;
-    }
-    if (from <= 1) {
-      await wait(1400);
-      if (run.current !== mine) return;
-      setAt(2);
-    }
-    setBusy(false);
-  };
-  const move = () => {
-    if (busy || at === 2) return;
-    if (at === 1) return setAt(2);
-    const mine = ++run.current;
-    setBusy(true);
-    void pack(mine).then((ok) => ok && setBusy(false));
-  };
-  // It plays itself each time it is asked to, and once to its end when she has answered before making the moves.
-  const asked = useRef({ plays: 0, done: false });
-  useEffect(() => {
-    const was = asked.current;
-    asked.current = { plays, done };
-    if (plays > was.plays) void playFrom(0);
-    else if (done && !was.done && at < 2 && !busy) void playFrom(at);
-    // Only a new request or the answer starts it; its own moves do not.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plays, done]);
-  useEffect(() => () => { run.current++; }, []);
-  return (
-    <AddThroughTen
-      a={a} b={b} stage={at} packing={packing} known={done && at === 2} small onTap={!busy && at < 2 && !done ? move : undefined}
-      action={at < 2 && !busy && !done
-        ? <button type="button" className="actbtn" aria-label={at === 0 ? 'Fill the ten' : 'Put the rest beside the ten'} onClick={move}>▶</button>
-        : <button type="button" className="actbtn" aria-label="Show me again" disabled={busy} onClick={() => void playFrom(0)}>↻</button>}
-    />
-  );
-}
-
 function Sums({ q, level, round }: GameProps<'sums'>) {
   const wait = useWait();
   const head = HEAD.includes(level);
@@ -301,8 +277,8 @@ function Sums({ q, level, round }: GameProps<'sums'>) {
   const [plays, setPlays] = useState(0);
   /** Replays adding through ten: one counter at a time to the ten, a pause, then the rest. */
   const replay = async () => {
-    if (!q.via || down) return;
-    if (up) return setPlays((p) => p + 1);
+    if (up || down) return setPlays((p) => p + 1);
+    if (!q.via) return;
     setMoved(0);
     await wait(350);
     for (let i = 1; i <= q.b; i++) {
@@ -345,9 +321,9 @@ function Sums({ q, level, round }: GameProps<'sums'>) {
         ) : picture ? (
           q.kind === 'double' ? <HalfPicture n={q.ans} doubling tens={!(missed || done)} ones={!(missed || done)} lines={missed || done ? 3 : 0} known={done} />
           : q.kind === 'diff' ? <Rows top={q.a} bottom={q.b} pairs={missed || done} />
-          : up ? <AddPlay a={q.a} b={q.b} done={done} plays={plays + (head ? 1 : 0)} />
+          : up ? <AddPlay a={q.a} b={q.b} done={done} round={round} plays={plays} />
           : q.kind === 'add' ? <Blocks tens={Math.floor(q.a / 10)} ones={(q.a % 10) + shown} sunOnes={shown} counted={done} />
-          : down ? <ThroughPlay a={q.a} b={q.b} done={done} />
+          : down ? <ThroughPlay a={q.a} b={q.b} done={done} round={round} plays={plays} />
           // Taking away without breaking a ten: the ones that go are crossed out and stay in their places. Ten itself stands as ten ones.
           : <Blocks tens={q.a === 10 ? 0 : Math.floor(q.a / 10)} ones={q.a === 10 ? 10 : q.a % 10} goneOnes={shown} />
         ) : (
