@@ -20,6 +20,15 @@ The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at
 - **Tests:** every step of every lesson is opened and each of the four controls is checked (106 steps, at laptop size); the list against the path; a whole tried round changes nothing that is saved; notes kept, copied and not sent.
 - **Limit:** the demonstration Oreo gives before the first question of See how many is not shown in a tried step (as before). Say if "Try every game" should offer it too.
 
+### Progress from the old game into a child's profile (pull request 80, 12 December): the app's side is done; the old game's side WAITS for Philipp
+
+Philipp asked how his daughter's profile gets into the new app without her starting at nothing. The decision to import her progress dates from 15 November; the transfer was never built.
+
+- **Built (app only):** the app accepts the old game's saved progress in its address, `https://pawstep.app/#from-game=<what the old game saved>`. It puts it aside on the device, takes it out of the address, and once a child is chosen shows a grown-up what it holds and asks "Give it to <name>", "It is for another child" or "Later". On a device with no child, the child is added first. Code: `app/src/data/oldGame.ts`, `app/src/parents/Carry.tsx`.
+- **What is kept:** a step counts as passed when she had finished that old game or was on a higher level of it; a lesson keeps its leading run of passed steps; a lesson whose every step was passed is marked as known (like the starting check does: done on the path, back in review, no treasure for it); her bones and her best Quick Paws time come along. Nothing she has done here is taken away, and giving it twice changes nothing.
+- **NOT built, needs Philipp's OK:** the old game has to send her there. That is a small addition to `index.html` at the repository root (a link for grown-ups, "Move to Pawstep", that opens the address above with what is saved). The old game and the app are different addresses, so the app cannot read the old game's storage by itself. I may not change the root without asking.
+- No database change. No new spoken sentences (the page is for a grown-up).
+
 ### Roll-out after Philipp's "go" (28 November), one pull request per item
 
 Defaults he was told and did not change: the halving picture asks until she has answered; Oreo's sentence after an estimate and the first-time demonstration stay; taking away keeps Oreo's bowl.
