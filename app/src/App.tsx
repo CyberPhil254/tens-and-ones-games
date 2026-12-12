@@ -21,6 +21,8 @@ import { Race } from './play/Race';
 import { Reward, Things } from './play/Reward';
 import { AddChild, WhoIsPlaying, Welcome } from './play/Setup';
 import { ChoiceCard, StartCheck } from './play/Cards';
+import { carryOver, dropOldProgress, heldOldProgress, holdOldProgress } from './data/oldGame';
+import { Carry } from './parents/Carry';
 import { parseTry } from './tryout/steps';
 import { TryAll, TryBar, TryReview } from './tryout/Try';
 import './play/app.css';
@@ -81,6 +83,9 @@ export function App() {
   const [screen, setScreen] = useState<Screen>({ at: 'home' });
   const [hash, setHash] = useState(() => window.location.hash);
   const [tries, setTries] = useState(0);
+  /** Progress brought from the old game and not yet given to a child; and whether she has put the question off for now. */
+  const [old, setOld] = useState(heldOldProgress);
+  const [later, setLater] = useState(false);
   // The address carried "#review" at some point: "Try every game" keeps offering the notes.
   const [review, setReview] = useState(() => window.location.hash.endsWith('#review'));
   if (!review && hash.endsWith('#review')) setReview(true);
@@ -95,7 +100,7 @@ export function App() {
     window.scrollTo(0, 0); // every screen starts at its top
   }, [screen]);
   // The child's screens wear the colours of the garden; the grown-ups' pages are plain.
-  const grown = screen.at === 'gate' || screen.at === 'parents' || screen.at === 'approach' || screen.at === 'account' || screen.at === 'privacy' || hash === '#privacy' || hash === '#pieces' || hash === '#try' || hash === '#try#review';
+  const grown = screen.at === 'gate' || screen.at === 'parents' || screen.at === 'approach' || screen.at === 'account' || screen.at === 'privacy' || hash === '#privacy' || hash === '#pieces' || hash === '#try' || hash === '#try#review' || (!!old && !later && !!data.current && screen.at !== 'play');
   useEffect(() => {
     document.body.classList.toggle('kid', !grown);
   }, [grown]);
@@ -121,6 +126,14 @@ export function App() {
     if (!half && account?.status === 'out') setScreen({ at: 'home' });
   }
 
+  // A link from the old game brings its saved progress in the address. It is put aside on this device and taken out
+  // of the address; once a child is chosen, a grown-up is asked whether it is hers.
+  if (hash.startsWith('#from-game=')) {
+    try { holdOldProgress(decodeURIComponent(hash.slice('#from-game='.length))); } catch { /* an address that cannot be read brings nothing */ }
+    window.history.replaceState(null, '', window.location.pathname);
+    setHash('');
+    setOld(heldOldProgress());
+  }
   if (hash === '#pieces') return <Pieces />;
   if (!data.ready) return <main aria-busy="true" />;
   if (hash === '#privacy') return <main><Privacy onBack={() => { window.location.hash = ''; }} /></main>;
@@ -200,6 +213,17 @@ export function App() {
   }
 
   const day = today();
+  if (old && !later && screen.at !== 'play') {
+    return (
+      <main>
+        <Carry
+          old={old} name={child.profile.nickname}
+          onGive={() => { data.save(carryOver(child, old, day)); dropOldProgress(); setOld(null); home(); }}
+          onOther={() => data.choose(null)} onLater={() => setLater(true)}
+        />
+      </main>
+    );
+  }
   if (screen.at === 'gate') return <main><Gate onOpen={() => setScreen({ at: 'parents' })} onHome={home} /></main>;
   if (screen.at === 'approach') return <main><Approach onBack={() => setScreen({ at: 'parents' })} /></main>;
   if (screen.at === 'parents') {
