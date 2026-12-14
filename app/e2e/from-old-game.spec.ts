@@ -38,6 +38,9 @@ test('a link from the old game brings its progress: a grown-up sees what it hold
 
 test('on a device with no child yet the child is added first, then the old progress is offered for her', async ({ page }) => {
   await page.goto(link);
+  // A build with accounts welcomes a grown-up first: she starts without one.
+  const start = page.getByTestId('way-start');
+  if (await start.isVisible().catch(() => false)) await start.click();
   await page.getByLabel(/nickname/i).fill('Mia');
   await page.locator('.friend, [data-friend]').first().click();
   await page.getByRole('button', { name: /^(Start|Add|Let’s go|Done)/ }).first().click();

@@ -3,7 +3,7 @@ import { useAccountMaybe } from './account/account';
 import { AccountPanel } from './account/AccountPanel';
 import { Privacy } from './account/Privacy';
 import { today, useData } from './app/useData';
-import { newProfile, type ProfileData } from './data/profile';
+import { importCode, newProfile, type ProfileData } from './data/profile';
 import { checkLessons, doneToday, finishToday, skipCheck } from './engine/apply';
 import { CONFIG } from './engine/config';
 import { UNITS, type Lesson } from './engine/curriculum';
@@ -86,6 +86,19 @@ export function App() {
   /** Progress brought from the old game and not yet given to a child; and whether she has put the question off for now. */
   const [old, setOld] = useState(heldOldProgress);
   const [later, setLater] = useState(false);
+  /** A profile code that came in a link, until it has been put on the device. */
+  const [linked, setLinked] = useState<string | null>(null);
+  const placed = useRef<string | null>(null);
+  useEffect(() => {
+    const code = linked;
+    if (!code || !data.ready || placed.current === code) return;
+    placed.current = code;
+    const d = importCode(code, today());
+    if (!d) return;
+    // A child who is on this device already keeps what she has here: the link only chooses her.
+    if (data.profiles.some((p) => p.id === d.profile.id)) data.choose(d.profile.id);
+    else data.adopt(d);
+  }, [linked, data]);
   // The address carried "#review" at some point: "Try every game" keeps offering the notes.
   const [review, setReview] = useState(() => window.location.hash.endsWith('#review'));
   if (!review && hash.endsWith('#review')) setReview(true);
@@ -128,6 +141,13 @@ export function App() {
 
   // A link from the old game brings its saved progress in the address. It is put aside on this device and taken out
   // of the address; once a child is chosen, a grown-up is asked whether it is hers.
+  // A link that carries a whole profile (a profile code, as "Move to another device" makes it): it is put on this
+  // device and chosen, once the saved data has been read. It is taken out of the address at once.
+  if (hash.startsWith('#profile=')) {
+    try { setLinked(decodeURIComponent(hash.slice('#profile='.length))); } catch { /* an address that cannot be read brings nothing */ }
+    window.history.replaceState(null, '', window.location.pathname);
+    setHash('');
+  }
   if (hash.startsWith('#from-game=')) {
     try { holdOldProgress(decodeURIComponent(hash.slice('#from-game='.length))); } catch { /* an address that cannot be read brings nothing */ }
     window.history.replaceState(null, '', window.location.pathname);
