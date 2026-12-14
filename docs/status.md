@@ -20,6 +20,14 @@ The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at
 - **Tests:** every step of every lesson is opened and each of the four controls is checked (106 steps, at laptop size); the list against the path; a whole tried round changes nothing that is saved; notes kept, copied and not sent.
 - **Limit:** the demonstration Oreo gives before the first question of See how many is not shown in a tried step (as before). Say if "Try every game" should offer it too.
 
+### Ameliah's profile, and a link that puts a profile on a device (pull request 81, 14 December)
+
+Philipp could not say where Ameliah was in the old game and asked for "reasonable progress, also in rewards". So her profile was made by hand (not stored in the repository; Philipp has the link): Stage 1 mastered by playing, "Pack in tens" mastered, "Tens and ones" at step 3 of 5, 160 bones, and the rewards that progress earns by the app's own rules (10 treasures, 2 tricks, six unit badges, the Stage 1 rosette).
+
+New: `https://pawstep.app/#profile=<profile code>` puts that profile on the device and chooses it; the code is the one "Move to another device" makes. A child already on the device keeps what she has there: the link then only chooses her. Nothing is sent anywhere (the part after # never leaves the browser).
+
+The accounts database (Supabase) was paused for lack of use on 12 December; only sign-in and syncing need it, playing does not.
+
 ### Progress from the old game into a child's profile (pull request 80, 12 December): the app's side is done; the old game's side WAITS for Philipp
 
 Philipp asked how his daughter's profile gets into the new app without her starting at nothing. The decision to import her progress dates from 15 November; the transfer was never built.
