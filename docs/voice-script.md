@@ -4,7 +4,7 @@ Everything the app can say, written from `app/voice/script.json`. Do not edit th
 
 ## Pack: games
 
-127 clips.
+147 clips.
 
 Whole sentences:
 
@@ -69,6 +69,10 @@ Whole sentences:
 - Put the two fives together first. Then the ones.
 - Both sides are the same. Put them together.
 - Tap the red ten.
+- Give the blue ones first.
+- The ones are empty. How many does Oreo still want?
+- Now open the ten. Tap the red ten.
+- Oreo has all she wants. How many are left?
 - Look at Oreo's bowl. See how many places are still empty.
 - Look at what is left of the ten. How many are there?
 - The dark blue ones are 5. How many more are there?
@@ -102,6 +106,8 @@ Sentences with a number, one clip for each number:
 - 1 and 9 are friends of ten. (9 clips)
 - 1 and 9 make a new ten. (9 clips)
 - 20 is 2 tens. Only the tens change. (3 clips)
+- Oreo wants 2. (8 clips)
+- Give Oreo 1 more. (8 clips)
 - 5 and 1 make 6. (4 clips)
 - A jump of ten goes straight down. Go one row down the blue line. (6 clips)
 

@@ -20,6 +20,18 @@ The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at
 - **Tests:** every step of every lesson is opened and each of the four controls is checked (106 steps, at laptop size); the list against the path; a whole tried round changes nothing that is saved; notes kept, copied and not sent.
 - **Limit:** the demonstration Oreo gives before the first question of See how many is not shown in a tried step (as before). Say if "Try every game" should offer it too.
 
+### Feedback of 25 December: the first example is built and WAITS for Philipp (branch `claude/oreo-wants`, not merged)
+
+**Plan, agreed by Philipp ("Build the example"):** taking away through ten becomes a game of its own that fades its help over five steps; looking at a picture stops costing the bone, in every game; Oreo speaks less after right answers; the new look comes game by game. Order: this example, then after his OK the other steps and the lesson on the path, then the new look elsewhere.
+
+- **Built, example only: "Oreo wants 9"** at `/#try=sums.13@5` (16 − 9; without `@5` any such sum). She gives the blue ones, one on each tap; says how many Oreo still wants (9 is 6 and ?); opens the red ten; gives the rest; says how many are left. Nothing moves until she moves it. It is on no lesson yet (`EXAMPLES` in `app/src/engine/curriculum.ts`), so no child meets it.
+- **Built, for every game: the voice after a right answer.** The chime, Oreo's wag and the words on screen always come. Oreo speaks after a mistake or help, at the first right answer of a step that is new to the child, at the end of a round, and else about one time in five (`app/src/play/aloud.ts`). A picture that plays after a right answer stays silent too when she does not speak.
+- **Built, in this one game: the new look.** Bigger blocks, Oreo in the scene beside her bowl, blocks that slide and land, a soft garden ground, the round as stepping stones.
+- **Not built:** steps 2 to 5; free help pictures; the lesson on the path; the new look in other games.
+- **Found:** Ameliah's hand-made profile has "Sums to 20" as mastered, so her daily games ask 16 − 9 only in her head. The new lesson has to be open for her.
+- **New sentences, all recorded (20):** "Oreo wants 2." to "Oreo wants 9.", "Give Oreo 1 more." to "Give Oreo 8 more.", and "Give the blue ones first." / "The ones are empty. How many does Oreo still want?" / "Now open the ten. Tap the red ten." / "Oreo has all she wants. How many are left?"
+- No database change.
+
 ### Ameliah's profile, and a link that puts a profile on a device (pull request 81, 14 December)
 
 Philipp could not say where Ameliah was in the old game and asked for "reasonable progress, also in rewards". So her profile was made by hand (not stored in the repository; Philipp has the link): Stage 1 mastered by playing, "Pack in tens" mastered, "Tens and ones" at step 3 of 5, 160 bones, and the rewards that progress earns by the app's own rules (10 treasures, 2 tricks, six unit badges, the Stage 1 rosette).

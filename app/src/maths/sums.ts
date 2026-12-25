@@ -1,6 +1,6 @@
 /**
  * Sums to 20: adding, taking away and doubles on ten frames, then in her head.
- * Twelve levels, used as the steps of four lessons (see engine/curriculum.ts):
+ * Thirteen levels, used as the steps of four lessons (see engine/curriculum.ts):
  *   Adding        1 see, 2 count on, 3 in her head
  *   Taking away   4 see, 5 the difference, 6 in her head
  *   Doubles       7 see, 8 in her head
@@ -10,7 +10,7 @@
 import { SP, type Piece } from '../speech/script';
 import type { Dice } from './random';
 
-export const SUMS_LEVELS = 12;
+export const SUMS_LEVELS = 13;
 
 export interface SumsQ {
   /** add: a + b. sub: a − b, taking away. diff: how many more is a than b. double: a + a. */
@@ -130,6 +130,8 @@ export function makeSums(level: number, d: Dice): SumsQ {
       const [x, y] = throughAdd(d), [a, b] = d.chance(0.5) ? [x, y] : [y, x], q = add(d, a, b, false), rest = q.via!.rest;
       return { ...q, restOpts: choices(d, rest, [Math.min(a, b), q.via!.first, rest + 1, rest - 1, 10 - rest].filter((c) => c >= 1 && c <= 9)) };
     }
+    // 13: the same sums as a game of their own, "Oreo wants 9" (games/OreoWants.tsx). An example: it is not on the path yet.
+    case 13:
     case 10: {
       // Step by step: the ones first, then the rest from the ten. Two small questions lead to the answer.
       const [a, b] = throughSub(d), q = sub(d, a, b, false), rest = q.via!.rest;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newProfile, readProfileData } from '../data/profile';
 import { ALL_GAMES as PATH, LEVELS_OF as LEVELS } from '../maths/questions';
 import { applyRound, CHECK_ASKS, checkLessons, doneToday, finishToday, lessonOfActivity, skipCheck, withStage, type Given } from './apply';
-import { LESSON, LESSONS, UNITS, unitOf } from './curriculum';
+import { EXAMPLES, LESSON, LESSONS, UNITS, unitOf } from './curriculum';
 import { CONFIG } from './config';
 import { builtOn, frontier, neededBy, passedOnce, pathFor, place, plotOf, reviewed, roundFinished, statusOf, stepBack } from './rules';
 import { owedNext, paws } from './rewards';
@@ -244,7 +244,11 @@ describe("today's games", () => {
 
 describe('game levels and lessons', () => {
   it('every level of every game belongs to a lesson and a step', () => {
-    for (const game of PATH) for (let level = 1; level <= LEVELS[game]; level++) expect(lessonOfActivity({ game, level }), `${game} ${level}`).not.toBeNull();
+    for (const game of PATH) for (let level = 1; level <= LEVELS[game]; level++) {
+      // An example that waits for Philipp's OK has no lesson; every other level has one.
+      if (EXAMPLES.includes(`${game} ${level}`)) expect(lessonOfActivity({ game, level })).toBeNull();
+      else expect(lessonOfActivity({ game, level }), `${game} ${level}`).not.toBeNull();
+    }
     expect(lessonOfActivity({ game: 'friends', level: 2 })).toMatchObject({ lesson: { id: 's1-ten' }, step: 1 });
     expect(lessonOfActivity({ game: 'story', level: 1, variant: 2 })).toMatchObject({ lesson: { id: 's1-ten' }, step: 2 });
     expect(lessonOfActivity({ game: 'story', level: 3, variant: 0 })).toMatchObject({ lesson: { id: 'x-fill' } });

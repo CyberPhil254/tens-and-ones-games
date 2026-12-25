@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { GameId, QuestionOf } from '../maths/questions';
 import type { RoundApi } from '../play/round';
 import { BreakATen } from './BreakATen';
@@ -32,7 +32,12 @@ export interface GameProps<G extends GameId> {
   round: RoundApi;
   /** She has never answered a question of this lesson, and this is the first of the round: a game may show how it goes. */
   first?: boolean;
+  /** Oreo as she reacts just now, for a game that has a place for her in its scene (see `oreoInScene`). */
+  oreo?: ReactNode;
 }
+
+/** The games where Oreo stands in the scene and the round is a row of stepping stones. So far one, as an example of the new look. */
+export const oreoInScene = (game: GameId, level: number): boolean => game === 'sums' && level === 13;
 
 /** The games that exist in the new app so far. The rest are still only in the live game. */
 export const GAMES: { [G in GameId]?: ComponentType<GameProps<G>> } = {

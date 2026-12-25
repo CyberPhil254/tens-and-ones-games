@@ -56,6 +56,12 @@ const head = (...from: Activity[]): Step => ({ kind: 'head', from });
 const apply = (...from: Activity[]): Step => ({ kind: 'use', from });
 const lesson = (id: string, title: string, skill: string, needs: string[], steps: Step[] = []): Lesson => ({ id, title, skill, needs, steps });
 
+/**
+ * Game levels that are shown to Philipp as an example and belong to no lesson yet, so no child meets them on the path.
+ * A level leaves this list when it gets its lesson.
+ */
+export const EXAMPLES: readonly string[] = ['sums 13'];
+
 export const UNITS: Unit[] = [
   {
     id: 's1-u1', stage: 1, title: 'Counting', probe: 's1-count',

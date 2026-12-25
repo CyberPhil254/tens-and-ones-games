@@ -428,6 +428,34 @@
    "pack": "games"
   },
   {
+   "id": "give-the-blue-ones-first",
+   "text": "Give the blue ones first.",
+   "key": "Give the blue ones first.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "the-ones-are-empty-how-many",
+   "text": "The ones are empty. How many does Oreo still want?",
+   "key": "The ones are empty. How many does Oreo still want?",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "now-open-the-ten-tap-the",
+   "text": "Now open the ten. Tap the red ten.",
+   "key": "Now open the ten. Tap the red ten.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "oreo-has-all-she-wants-how",
+   "text": "Oreo has all she wants. How many are left?",
+   "key": "Oreo has all she wants. How many are left?",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
    "id": "look-at-oreos-bowl-see-how",
    "text": "Look at Oreo's bowl. See how many places are still empty.",
    "key": "Look at Oreo's bowl. See how many places are still empty.",
@@ -4386,6 +4414,118 @@
    "id": "tensOnly.4",
    "text": "40 is 4 tens. Only the tens change.",
    "key": "40 is 4 tens. Only the tens change.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "wants.2",
+   "text": "Oreo wants 2.",
+   "key": "Oreo wants 2.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "wants.3",
+   "text": "Oreo wants 3.",
+   "key": "Oreo wants 3.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "wants.4",
+   "text": "Oreo wants 4.",
+   "key": "Oreo wants 4.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "wants.5",
+   "text": "Oreo wants 5.",
+   "key": "Oreo wants 5.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "wants.6",
+   "text": "Oreo wants 6.",
+   "key": "Oreo wants 6.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "wants.7",
+   "text": "Oreo wants 7.",
+   "key": "Oreo wants 7.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "wants.8",
+   "text": "Oreo wants 8.",
+   "key": "Oreo wants 8.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "wants.9",
+   "text": "Oreo wants 9.",
+   "key": "Oreo wants 9.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "giveMore.1",
+   "text": "Give Oreo 1 more.",
+   "key": "Give Oreo 1 more.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "giveMore.2",
+   "text": "Give Oreo 2 more.",
+   "key": "Give Oreo 2 more.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "giveMore.3",
+   "text": "Give Oreo 3 more.",
+   "key": "Give Oreo 3 more.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "giveMore.4",
+   "text": "Give Oreo 4 more.",
+   "key": "Give Oreo 4 more.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "giveMore.5",
+   "text": "Give Oreo 5 more.",
+   "key": "Give Oreo 5 more.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "giveMore.6",
+   "text": "Give Oreo 6 more.",
+   "key": "Give Oreo 6 more.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "giveMore.7",
+   "text": "Give Oreo 7 more.",
+   "key": "Give Oreo 7 more.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "giveMore.8",
+   "text": "Give Oreo 8 more.",
+   "key": "Give Oreo 8 more.",
    "fragment": false,
    "pack": "games"
   },

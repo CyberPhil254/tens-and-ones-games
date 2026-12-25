@@ -22,6 +22,15 @@ What the design rests on. Each entry: the finding, what we do with it, and how s
 | Teaching that follows a known order of development (learning trajectories) produced stronger early maths learning than other approaches across several large studies (Clements & Sarama 2011; 2024 review: the orders are mostly confirmed, not for every topic) | Lessons unlock by prerequisite; a starting check places the child | Strong |
 | In a trial with children in the lower half of the class, 30 minutes a day, 4 days a week for 12 weeks on a structured maths app gave about three months of extra progress (onebillion, EEF-funded trial). A pilot with 15 to 20 minutes a day for 6 weeks also showed gains | One short session a day. We aim lower (10 to 15 minutes) because this is home use on top of school, which the trials did not test | Strong for the app type; our dose is a judgement |
 
+Taking away through ten (added 25 December 2026):
+
+| Finding | What it means here | Strength |
+|---|---|---|
+| Eight months of splitting numbers at ten in four Swedish first-grade classes: larger gains than the comparison classes, still ahead a year later, and far less counting one by one (Kullberg et al. 2024, https://link.springer.com/article/10.1007/s10649-024-10339-z) | Splitting the number that is taken away (9 is 6 and 3) is the point of the game | Moderate: small, not randomised |
+| The English teaching guide subtracts through ten with a story and counters, then takes the picture away first and the ready-made split second (NCETM Spine 1.11) | The order in which the help fades | Practice guidance |
+| Explanations in short parts are remembered better, small to medium effect (Rey et al. 2019, 56 studies) | One move at a time, and she makes it | Strong, mostly older learners |
+| A penalty can make learners avoid help ("Help Avoidance: When Students Should Seek Help, and the Consequences of Failing to Do So", https://www.researchgate.net/publication/314247611) | Looking at a picture should not cost the bone | Mostly older learners |
+
 ## Adaptive practice and motivation
 
 | Finding | What we do | Strength |
