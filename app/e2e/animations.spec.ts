@@ -12,6 +12,8 @@ const oreoNow = (page: Page) => page.evaluate(() => ({
   animated: [...document.querySelectorAll('.card.game [data-anim]')].map((e) => `${e.getAttribute('data-anim')}:${e.getAttribute('data-anim-state')}`),
 }));
 const questionOpen = (page: Page) => page.evaluate(() => !document.querySelector('[data-testid=end]') && ![...document.querySelectorAll('button')].some((b) => /^(Next|Finish)$/.test(b.textContent ?? '') && b.offsetParent));
+/** Oreo stands beside what she says; in "Oreo wants 9" she sits in the scene. */
+const OREO = '.cheer .pup, .owdog .pup';
 /** Very fast wrong taps count as guessing and pause the answers; these tests tap slower than that. */
 const SLOWLY = 900;
 /** Looks several times over a moment: an animation that started late would be seen. */
@@ -44,12 +46,12 @@ test('no animation of Oreo runs while a question is open: every game, every leve
         await page.locator('.choice:not([disabled])').first().click();
         if (await questionOpen(page)) {
           // A wrong answer shows "not yet"; in a few games a tap is a step and not yet an answer. Either way she is still.
-          if ((await page.locator('.cheer .pup').getAttribute('data-pose')) === 'not-yet') wrongs++;
+          if ((await page.locator(OREO).getAttribute('data-pose', { timeout: 5000 })) === 'not-yet') wrongs++;
           await stillWhileOpen(page, `${where}, after a tap that did not close the question`);
           await page.waitForTimeout(SLOWLY); // tapped like someone who is looking, not guessing
         } else {
           rights++;
-          const pup = page.locator('.cheer .oreoanim');
+          const pup = page.locator('.cheer .oreoanim, .owdog .oreoanim');
           await expect(pup, where).toHaveAttribute('data-anim', 'wag-happy');
           break;
         }
