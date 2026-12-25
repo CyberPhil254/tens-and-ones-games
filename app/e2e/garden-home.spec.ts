@@ -4,7 +4,7 @@ import { backHome, day, mastered, openPath, openThings, question, seed, watch } 
 
 /** The three screens the design is checked on: a small phone, a tall phone, a laptop. */
 const SIZES = [{ width: 375, height: 667 }, { width: 375, height: 812 }, { width: 1280, height: 800 }];
-const LEVELS: Record<string, number> = { sums: 12, plus: 3, bonds: 4, teens: 3, regroup: 2, hear: 3, dots: 2, more: 8, skip: 9, groups: 5, share: 3, parts: 7, money: 5, count: 7, five: 3, pack: 3, look: 3, names: 3, walk: 3, friends: 3, jump: 4, fill: 4, take: 4, mystery: 3, story: 3 };
+const LEVELS: Record<string, number> = { sums: 17, plus: 3, bonds: 4, teens: 3, regroup: 2, hear: 3, dots: 2, more: 8, skip: 9, groups: 5, share: 3, parts: 7, money: 5, count: 7, five: 3, pack: 3, look: 3, names: 3, walk: 3, friends: 3, jump: 4, fill: 4, take: 4, mystery: 3, story: 3 };
 
 /** What the child can tap on the screen, by its name. */
 const controls = (page: Page) => page.locator('button').evaluateAll((all) => all.filter((b) => (b as HTMLElement).offsetParent).map((b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').trim()));
@@ -127,6 +127,9 @@ test('Oreo’s things show what she has and the next of each as a shape with wha
   }
 });
 
+/** Oreo stands beside what she says; in "Oreo wants 9" she sits in the scene. */
+const OREO = '.cheer .pup, .owdog .pup';
+
 test('in every game, after a wrong answer Oreo and what she says are above the answers and fully on a 375 x 667 screen', async ({ page }) => {
   test.setTimeout(240_000);
   await page.setViewportSize(SIZES[0]!);
@@ -150,7 +153,7 @@ test('in every game, after a wrong answer Oreo and what she says are above the a
         for (let t = 0; t < 2 && (await page.locator('.choice:not([disabled])').count()) > 0; t++) {
           await page.locator('.choice:not([disabled])').first().click();
           await page.waitForTimeout(250);
-          if ((await page.locator('.cheer .pup').getAttribute('data-pose').catch(() => null)) === 'not-yet') { wrong = true; break; }
+          if ((await page.locator(OREO).getAttribute('data-pose', { timeout: 2000 }).catch(() => null)) === 'not-yet') { wrong = true; break; }
           if (await page.getByRole('button', { name: /^(Next|Finish)$/ }).count()) break;
           await page.waitForTimeout(800);
         }
@@ -160,7 +163,7 @@ test('in every game, after a wrong answer Oreo and what she says are above the a
       await page.waitForTimeout(1200); // the explanation has been built up
       const m = await page.evaluate(() => {
         const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
-        const fb = box('[data-testid=feedback]')!, pup = box('.cheer .pup')!, ans = box('.card.game > .answers');
+        const fb = box('[data-testid=feedback]')!, pup = box('.cheer .pup, .owdog .pup')!, ans = box('.card.game > .answers');
         return { fbTop: fb.top, fbBottom: fb.bottom, pupTop: pup.top, pupBottom: pup.bottom, ansTop: ans && ans.height ? ans.top : null, scrolled: window.scrollY, over: document.documentElement.scrollWidth - window.innerWidth };
       });
       const at = `${game}.${level}`;

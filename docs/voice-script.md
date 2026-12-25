@@ -4,7 +4,7 @@ Everything the app can say, written from `app/voice/script.json`. Do not edit th
 
 ## Pack: games
 
-147 clips.
+151 clips.
 
 Whole sentences:
 
@@ -70,6 +70,10 @@ Whole sentences:
 - Both sides are the same. Put them together.
 - Tap the red ten.
 - Give the blue ones first.
+- First she gets the blue ones. How many more does she need?
+- The blue ones fill these places. How many are still empty?
+- Now check it with the blocks.
+- Find out with the blocks.
 - The ones are empty. How many does Oreo still want?
 - Now open the ten. Tap the red ten.
 - Oreo has all she wants. How many are left?
@@ -113,7 +117,7 @@ Sentences with a number, one clip for each number:
 
 ## Pack: core
 
-43 clips.
+44 clips.
 
 Whole sentences:
 
@@ -125,6 +129,7 @@ Whole sentences:
 - Time to stop. See you tomorrow!
 - Ready for the next one?
 - Sound on!
+- Well played! One more round like that, and this step is done.
 - That step is done. The next one is a little harder.
 - Every one right first time! You jump ahead a step.
 - That was hard. Next time the picture will help you.

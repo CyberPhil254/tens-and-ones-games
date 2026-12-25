@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { ALL_GAMES as PATH, LEVELS_OF as LEVELS, variantsOf } from '../maths/questions';
-import { EXAMPLES, LESSON, LESSONS, UNITS, playable } from './curriculum';
+import { LESSON, LESSONS, UNITS, playable } from './curriculum';
 
 const doc = (name: string) => readFileSync(fileURLToPath(new URL(`../../../docs/${name}`, import.meta.url)), 'utf8');
 /** The rows of the skill tables in docs/skill-map.md: id, skill in our words, what it needs first. */
@@ -13,7 +13,7 @@ const skillRows = [...doc('skill-map.md').matchAll(/^\| (s[12]-[a-z0-9]+) \| [^|
 
 describe('the curriculum data', () => {
   it('has one lesson for every skill in the skill map, with the same wording and prerequisites', () => {
-    expect(skillRows).toHaveLength(38);
+    expect(skillRows).toHaveLength(39);
     for (const row of skillRows) {
       const l = LESSON.get(row.id);
       expect(l, row.id).toBeDefined();
@@ -60,7 +60,7 @@ describe('the curriculum data', () => {
     const all = PATH.flatMap((g) =>
       Array.from({ length: LEVELS[g] }, (_, i) => (variantsOf(g) > 1 ? Array.from({ length: variantsOf(g) }, (_, v) => `${g} ${i + 1} kind ${v}`) : [`${g} ${i + 1}`])).flat(),
     );
-    expect([...used, ...EXAMPLES].sort()).toEqual([...all].sort());
+    expect([...used].sort()).toEqual([...all].sort());
   });
 
   it('knows which lessons have nothing to play yet', () => {

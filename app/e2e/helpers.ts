@@ -218,6 +218,24 @@ export async function answerRight(page: Page): Promise<void> {
     await card.getByRole('button', { name: /beside the ten$/ }).click();
     await expect(card.getByTestId('addthru')).toHaveAttribute('data-stage', '2');
   }
+  // "Oreo wants 9": say the split or the answer first where it is asked, then the blocks, then what is left.
+  const ow = card.getByTestId('oreowants');
+  if (await ow.count() && (await ow.getAttribute('data-bare')) === null) {
+    const via = q.via as { first: number; rest: number }, move = await ow.getAttribute('data-move');
+    if (move === 'split') await one(via.rest).click();
+    if (move === 'guess') await one(ans).click();
+    for (let i = 0; i < via.first && (await ow.getAttribute('data-move')) === 'ones'; i++) await card.getByTestId('ow-ones').click();
+    if ((await ow.getAttribute('data-move')) === 'ask') await one(via.rest).click();
+    await expect(ow).toHaveAttribute('data-move', 'open');
+    await card.getByTestId('ow-ten').click();
+    await expect(ow).toHaveAttribute('data-move', 'give');
+    for (let i = 0; i < via.rest && (await ow.getAttribute('data-move')) === 'give'; i++) await card.getByTestId('ow-ten').click();
+    await expect(ow).toHaveAttribute('data-move', 'left');
+    if (move === 'guess') {
+      await expect(feedback(page)).toContainText('Woof!');
+      return page.getByRole('button', { name: /^(Next|Finish)$/ }).click();
+    }
+  }
   // Half of a number with a ten and ones: part the ten, share the ones, the two small halves, then the whole.
   if (await card.getByTestId('halfsteps').count()) {
     const o = Number(q.n) % 10;

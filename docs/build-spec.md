@@ -33,7 +33,7 @@ Unit names are ours. Do not use the framework's wording, its logo or the word "e
 | 1. Counting | s1-count, s1-see, s1-zero, s1-estimate |
 | 2. Numbers to 20 | s1-names, s1-teens, s1-compare, s1-ordinal |
 | 3. Patterns and steps | s1-pattern, s1-skip, s1-oddeven |
-| 4. Adding and taking away to 20 | s1-add, s1-sub, s1-ten, s1-doubles, s1-calc20 |
+| 4. Adding and taking away to 20 | s1-add, s1-sub, s1-ten, s1-doubles, s1-through, s1-calc20 |
 | 5. Halves | s1-half |
 | 6. Money | s1-money |
 

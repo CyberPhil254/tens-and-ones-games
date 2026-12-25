@@ -72,19 +72,20 @@ test('Jump in Tens level 4: in her head, the square only if she asks', async ({ 
   await expect(feedback(page)).toHaveText(`Woof! ${a.s} ${a.sign} ${a.jump} = ${a.end}. Only the tens change.`);
   await expect(paws(page)).toHaveCount(1);
 
-  // Asking for the square is allowed, and then the answer earns a paw, not a bone.
+  // Asking for the square is allowed, and costs nothing: the answer still earns a bone.
   await next(page);
   const b = await sum(page);
   await page.getByRole('button', { name: 'Show the hundred square' }).click();
   await expect(page.locator('.hsq .here')).toHaveText(String(b.s));
   await expect(page.locator('.hsq button').first()).toBeDisabled(); // a picture, not an answer sheet
   await choice(page, b.end).click();
-  await expect(paws(page)).toHaveCount(2);
+  await expect(paws(page)).toHaveCount(1);
+  await expect(bones(page)).toHaveCount(1);
 
   await next(page);
   const c = await sum(page);
   await choice(page, c.end).click();
-  await expect(bones(page)).toHaveCount(1);
+  await expect(bones(page)).toHaveCount(2);
   await fitsTheScreen(page);
   expect(errors).toEqual([]);
 });

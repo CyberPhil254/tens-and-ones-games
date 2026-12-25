@@ -70,6 +70,10 @@ export const FIXED = {
   'both-sides-are-the-same-put': "Both sides are the same. Put them together.",
   'tap-the-red-ten': "Tap the red ten.",
   'give-the-blue-ones-first': "Give the blue ones first.",
+  'first-she-gets-the-blue-ones': "First she gets the blue ones. How many more does she need?",
+  'the-blue-ones-fill-these-places': "The blue ones fill these places. How many are still empty?",
+  'now-check-it-with-the-blocks': "Now check it with the blocks.",
+  'find-out-with-the-blocks': "Find out with the blocks.",
   'the-ones-are-empty-how-many': "The ones are empty. How many does Oreo still want?",
   'now-open-the-ten-tap-the': "Now open the ten. Tap the red ten.",
   'oreo-has-all-she-wants-how': "Oreo has all she wants. How many are left?",
@@ -108,6 +112,7 @@ export const FIXED = {
   'ready-for-the-next-one': "Ready for the next one?",
   'sound-on': "Sound on!",
   // The end of a round, when the engine moves a step or a lesson.
+  'one-more-round-like-that-and': "Well played! One more round like that, and this step is done.",
   'that-step-is-done-the-next': "That step is done. The next one is a little harder.",
   'every-one-right-first-time-you': "Every one right first time! You jump ahead a step.",
   'that-was-hard-next-time-the': "That was hard. Next time the picture will help you.",

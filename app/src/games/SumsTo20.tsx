@@ -24,7 +24,7 @@ const HEAD = [3, 6, 8, 11, 12];
  * A wrong answer is told what to look at, the picture comes back, and the move through ten is replayed.
  */
 export function SumsTo20(props: GameProps<'sums'>) {
-  if (props.level === 13) return <OreoWants {...props} />;
+  if (props.level >= 13) return <OreoWants {...props} />;
   return props.level === 10 ? <StepByStep {...props} /> : props.level === 9 ? <AddSteps {...props} /> : <Sums {...props} />;
 }
 

@@ -78,7 +78,7 @@ const LOOK: Record<Remark, 'ok' | 'hint'> = { right: 'ok', wrong: 'hint', 'note-
 
 /** What Oreo says about the step or the lesson at the end of a round, as a sentence id. */
 const OUTCOME: Record<RoundOutcome['kind'], string> = {
-  up: 'that-step-is-done-the-next', passed: 'you-did-the-last-step-do', mastered: 'you-know-this-now-oreo-is', down: 'that-was-hard-next-time-the', stay: '',
+  up: 'that-step-is-done-the-next', again: 'one-more-round-like-that-and', passed: 'you-did-the-last-step-do', mastered: 'you-know-this-now-oreo-is', down: 'that-was-hard-next-time-the', stay: '',
 };
 const outcomeSentence = (o: RoundOutcome | undefined) => (!o ? '' : o.kind === 'up' && o.skipped ? 'every-one-right-first-time-you' : OUTCOME[o.kind]);
 
@@ -186,7 +186,6 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       await quiet();
     },
     helped() {
-      now.current.clean = false;
       now.current.hint = true;
     },
     get look() {
@@ -222,7 +221,8 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       now.current.over = true;
       setOver(true);
       const newStep = round.kind === 'new' && isNewStep(asked.lesson, asked.step, [...data.attempts, ...given.current]);
-      aloud.current = speaksUp({ clean, newStep, roll: Math.random() });
+      const byHerself = clean && !hint;
+      aloud.current = speaksUp({ clean: byHerself, newStep, roll: Math.random() });
       if (timed && clean) looked(asked.lesson, true);
       setResults((r) => [...r, clean]);
       given.current.push({ lesson: asked.lesson, step: asked.step, clean, misses, hint, ms: Math.round(performance.now() - t0), at: new Date().toISOString() });
@@ -231,7 +231,7 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       // Quick Paws moves straight on. Elsewhere the words are on the screen, and only sometimes also said aloud.
       if (round.kind === 'quick') return;
       if (!aloud.current) voice.stop(); // the question she has just answered is not read on
-      else say([d.pick(clean ? PRAISES : PRAISES_AFTER_HELP), ...(spoken ?? [])], 0.3);
+      else say([d.pick(byHerself ? PRAISES : PRAISES_AFTER_HELP), ...(spoken ?? [])], 0.3);
     },
   }), [asked, round.kind, say, setFb, soundOff, sightOf, looked, timed, quiet, data.attempts]);
 
@@ -312,9 +312,10 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
   // while the voice reads it, then thinks, and stays as she is until the child answers.
   const pose: Pose = fb ? POSE[fb.kind] : speaking ? 'listening' : 'thinking';
   const scene = oreoInScene(asked.act.game, asked.act.level);
+  /** The round as stepping stones, where the whole round is one of these games. */
+  const stones = scene && !('slots' in round);
   const title =
     round.kind === 'quick' ? 'Quick Paws'
-    : scene ? 'Taking away: Oreo wants'
     : round.kind === 'warm' ? 'Warm-up: a mix of what you know'
     : round.kind === 'check' ? 'Let’s see what you know'
     : LESSON.get(asked.lesson)!.title;
@@ -334,11 +335,11 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
         <button className="back" type="button" onClick={() => { voice.stop(); onHome(); }}>← Home</button>
       </div>
       <p className="gtitle" data-testid="title">{title}</p>
-      <div className={scene ? 'dots stepstones' : 'dots'} role="img" aria-label={`${bones} bones, ${results.length - bones} paws, ${round.n} questions`} data-testid="dots">
+      <div className={stones ? 'dots stepstones' : 'dots'} role="img" aria-label={`${bones} bones, ${results.length - bones} paws, ${round.n} questions`} data-testid="dots">
         {Array.from({ length: round.n }, (_, i) =>
           i < results.length
             ? results[i] ? <span key={i} className="star"><Bone /></span> : <span key={i} className="done"><Paw /></span>
-            : <span key={i} className={i === results.length ? 'now' : undefined}>{scene && i === results.length ? <Oreo pose="standing" /> : '○'}</span>,
+            : <span key={i} className={i === results.length ? 'now' : undefined}>{stones && i === results.length ? <Oreo pose="standing" /> : '○'}</span>,
         )}
       </div>
 

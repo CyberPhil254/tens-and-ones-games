@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newProfile, readProfileData } from '../data/profile';
 import { ALL_GAMES as PATH, LEVELS_OF as LEVELS } from '../maths/questions';
 import { applyRound, CHECK_ASKS, checkLessons, doneToday, finishToday, lessonOfActivity, skipCheck, withStage, type Given } from './apply';
-import { EXAMPLES, LESSON, LESSONS, UNITS, unitOf } from './curriculum';
+import { LESSON, LESSONS, UNITS, unitOf } from './curriculum';
 import { CONFIG } from './config';
 import { builtOn, frontier, neededBy, passedOnce, pathFor, place, plotOf, reviewed, roundFinished, statusOf, stepBack } from './rules';
 import { owedNext, paws } from './rewards';
@@ -28,6 +28,16 @@ describe('a finished round', () => {
     expect(r.data.attempts[5]).toMatchObject({ lesson: 's1-see', step: 0, part: 'new', clean: false, misses: 1 });
     expect(lessonState(r.data.child, 's1-see')).toMatchObject({ step: 1, answers: 6 });
   });
+  it('with the help picture every bone is hers, and the step comes again', () => {
+    const d = newProfile('child-help', 'Amani', 'owl', 1, D);
+    const given = Array.from({ length: 6 }, (_, i) => ({ lesson: 's1-count', step: 0, clean: true, misses: 0, hint: true, ms: 3000, at: `${D}T10:00:0${i}.000Z` }));
+    const r = applyRound(d, 'new', true, given, D);
+    expect(r.data.bones).toBe(6);
+    expect(r.outcome).toEqual({ kind: 'stay' });
+    expect(lessonState(r.data.child, 's1-count').step).toBe(0);
+    expect(applyRound(d, 'new', true, given.map((g) => ({ ...g, hint: false })), D).outcome).toMatchObject({ kind: 'up' });
+  });
+
   it('in free play moves the rating and nothing else', () => {
     const r = applyRound(fresh(), 'free', false, answers('s1-see', 0, Array(6).fill(true)), D);
     expect(r.outcome).toBeUndefined();
@@ -244,11 +254,7 @@ describe("today's games", () => {
 
 describe('game levels and lessons', () => {
   it('every level of every game belongs to a lesson and a step', () => {
-    for (const game of PATH) for (let level = 1; level <= LEVELS[game]; level++) {
-      // An example that waits for Philipp's OK has no lesson; every other level has one.
-      if (EXAMPLES.includes(`${game} ${level}`)) expect(lessonOfActivity({ game, level })).toBeNull();
-      else expect(lessonOfActivity({ game, level }), `${game} ${level}`).not.toBeNull();
-    }
+    for (const game of PATH) for (let level = 1; level <= LEVELS[game]; level++) expect(lessonOfActivity({ game, level }), `${game} ${level}`).not.toBeNull();
     expect(lessonOfActivity({ game: 'friends', level: 2 })).toMatchObject({ lesson: { id: 's1-ten' }, step: 1 });
     expect(lessonOfActivity({ game: 'story', level: 1, variant: 2 })).toMatchObject({ lesson: { id: 's1-ten' }, step: 2 });
     expect(lessonOfActivity({ game: 'story', level: 3, variant: 0 })).toMatchObject({ lesson: { id: 'x-fill' } });

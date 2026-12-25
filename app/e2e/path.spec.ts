@@ -13,10 +13,10 @@ test('day one is a path, not a field: two stones are open, the next one is unmis
   await page.goto('/');
   await openPath(page);
   const all = await statuses(page);
-  expect(Object.keys(all)).toHaveLength(41);
+  expect(Object.keys(all)).toHaveLength(42);
   expect(Object.entries(all).filter(([, s]) => s === 'open').map(([id]) => id)).toEqual(['s1-count', 's1-see']);
-  expect(count(all, 'locked')).toBe(39);
-  await expect(garden(page).locator('.stone.locked .ic.lock')).toHaveCount(39); // every locked stone shows a padlock
+  expect(count(all, 'locked')).toBe(40);
+  await expect(garden(page).locator('.stone.locked .ic.lock')).toHaveCount(40); // every locked stone shows a padlock
 
   // The next stone: the only one marked so, with Oreo standing on it, larger than any other.
   await expect(garden(page).locator('.stone[data-next]')).toHaveCount(1);
@@ -157,8 +157,8 @@ test('a Stage 2 child starts in Stage 2: she sees the Stage 2 path, and Stage 1 
   await expect(year1.locator('details.plot > summary').first()).toHaveText('Counting: 4 stones');
   await expect(stone(page, 's1-count')).toBeHidden();
   await year1.locator('details.plot').evaluateAll((all) => all.forEach((d) => { (d as HTMLDetailsElement).open = true; }));
-  await expect(year1.locator('.stone')).toHaveCount(18);
-  await expect(year1.locator('.stone[data-status=known]')).toHaveCount(18);
+  await expect(year1.locator('.stone')).toHaveCount(19);
+  await expect(year1.locator('.stone[data-status=known]')).toHaveCount(19);
   await expect(stone(page, 's1-add')).toBeVisible();
   await expect(stone(page, 's1-add')).toContainText('Known, to be checked in a warm-up.');
   await expect(stone(page, 's1-add').locator('.mark .ic.tick')).toHaveCount(1);
@@ -186,8 +186,8 @@ test('a gap is a quick step back: that one lesson stands on her path directly be
   const inPlot = await garden(page).locator('[data-unit=s2-u4] .stone').evaluateAll((all) => all.map((e) => e.getAttribute('data-lesson')));
   expect(inPlot).toEqual(['s2-bonds', 's2-inverse', 's1-calc20', 's2-calc']);
   await expect(garden(page).locator('.stone[data-back]')).toHaveCount(1); // exactly that lesson, no other
-  // It is not in the folded banner: the other seventeen Stage 1 lessons are.
-  await expect(page.getByTestId('year1').locator('.stone')).toHaveCount(17);
+  // It is not in the folded banner: the other eighteen Stage 1 lessons are.
+  await expect(page.getByTestId('year1').locator('.stone')).toHaveCount(18);
   await expect(page.getByTestId('year1').locator('[data-lesson=s1-calc20]')).toHaveCount(0);
   await fitsTheScreen(page);
 });

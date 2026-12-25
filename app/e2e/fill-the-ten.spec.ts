@@ -112,8 +112,8 @@ test('Fill the Ten level 4: in her head, a picture only if she asks', async ({ p
     );
     await next(page);
   }
-  await expect(paws(page)).toHaveCount(2); // the miss and the picture each cost the bone
-  await expect(bones(page)).toHaveCount(2);
+  await expect(paws(page)).toHaveCount(1); // the miss costs the bone, the picture does not
+  await expect(bones(page)).toHaveCount(3);
   await fitsTheScreen(page);
   expect(errors).toEqual([]);
 });

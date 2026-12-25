@@ -7,7 +7,7 @@
  */
 import { CONFIG } from './config';
 import { LESSON, LESSONS, playable, type Lesson } from './curriculum';
-import { chance, dueLessons, fittingStep, masteredLessons, openLessons } from './rules';
+import { chance, dueLessons, fittingStep, masteredLessons, onHold, openLessons } from './rules';
 import { lessonState, type ChildState, type Day } from './state';
 
 /** A place to draw questions from: a lesson at one of its steps. */
@@ -29,8 +29,8 @@ const reviewStep = (s: ChildState, l: Lesson) => fittingStep(lessonState(s, l.id
 
 /** The mixed warm-up, or nothing while no lesson is mastered yet. Lessons due for review come first. */
 export function warmUp(s: ChildState, today: Day): Part | null {
-  const due = dueLessons(s, today);
-  const rest = masteredLessons(s).filter((l) => !due.includes(l));
+  const due = dueLessons(s, today).filter((l) => !onHold(s, l));
+  const rest = masteredLessons(s).filter((l) => !due.includes(l) && !onHold(s, l));
   const lessons = [...due, ...rest].slice(0, CONFIG.warmUp);
   if (!lessons.length) return null;
   return { kind: 'warm', n: CONFIG.warmUp, slots: lessons.map((l) => ({ lesson: l.id, step: reviewStep(s, l) })) };
@@ -52,7 +52,7 @@ export function stronger(s: ChildState, today: Day, not: string | null): Part | 
     const weakest = started.reduce((a, b) => (lessonState(s, a.id).rating <= lessonState(s, b.id).rating ? a : b));
     return { kind: 'stronger', n: CONFIG.round, slot: roundOf(s, weakest), counts: true };
   }
-  const known = masteredLessons(s).filter((l) => l.id !== not);
+  const known = masteredLessons(s).filter((l) => l.id !== not && !onHold(s, l));
   if (!known.length) return null;
   const need = (l: Lesson) => {
     const st = lessonState(s, l.id);

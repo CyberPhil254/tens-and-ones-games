@@ -435,6 +435,34 @@
    "pack": "games"
   },
   {
+   "id": "first-she-gets-the-blue-ones",
+   "text": "First she gets the blue ones. How many more does she need?",
+   "key": "First she gets the blue ones. How many more does she need?",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "the-blue-ones-fill-these-places",
+   "text": "The blue ones fill these places. How many are still empty?",
+   "key": "The blue ones fill these places. How many are still empty?",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "now-check-it-with-the-blocks",
+   "text": "Now check it with the blocks.",
+   "key": "Now check it with the blocks.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
+   "id": "find-out-with-the-blocks",
+   "text": "Find out with the blocks.",
+   "key": "Find out with the blocks.",
+   "fragment": false,
+   "pack": "games"
+  },
+  {
    "id": "the-ones-are-empty-how-many",
    "text": "The ones are empty. How many does Oreo still want?",
    "key": "The ones are empty. How many does Oreo still want?",
@@ -690,6 +718,13 @@
    "id": "sound-on",
    "text": "Sound on!",
    "key": "Sound on!",
+   "fragment": false,
+   "pack": "core"
+  },
+  {
+   "id": "one-more-round-like-that-and",
+   "text": "Well played! One more round like that, and this step is done.",
+   "key": "Well played! One more round like that, and this step is done.",
    "fragment": false,
    "pack": "core"
   },

@@ -55,7 +55,8 @@ describe('the schedule', () => {
     expect(TRICK_AT).toEqual([7, 13, 20, 27, 34, 40]);
     expect(TRICK_AT).toHaveLength(TRICKS.length); // one for each trick Oreo has a picture of
     // There is a paw for every step of every lesson and one for mastering it.
-    expect(ALL_PAWS).toBe(LESSONS.reduce((n, l) => n + l.steps.length + 1, 0));
+    // (A lesson whose steps take two good rounds gives one for each of them, except at the last step.)
+    expect(ALL_PAWS).toBe(LESSONS.reduce((n, l) => n + l.steps.length + 1 + ((l.rounds ?? 1) - 1) * (l.steps.length - 1), 0));
   });
 });
 

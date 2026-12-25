@@ -115,12 +115,13 @@ test('Break a Ten level 4: in her head, the blocks only if she asks', async ({ p
   await expect(blocks(page)).toHaveAttribute('aria-label', shows(r.a));
   await takeAway(page, r);
   await choice(page, r.r).click();
-  await expect(paws(page)).toHaveCount(2); // the blocks cost the bone
+  await expect(paws(page)).toHaveCount(1); // looking at the blocks costs nothing: this one is a bone
+  await expect(bones(page)).toHaveCount(1);
 
   await next(page);
   const s = await sum(page);
   await choice(page, s.r).click();
-  await expect(bones(page)).toHaveCount(1);
+  await expect(bones(page)).toHaveCount(2);
   await fitsTheScreen(page);
   expect(errors).toEqual([]);
 });

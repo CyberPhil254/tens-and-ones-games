@@ -6,7 +6,7 @@ import { CONFIG } from '../engine/config';
 import { LESSON } from '../engine/curriculum';
 import { upToDate } from '../engine/rewards';
 import { startInStage } from '../engine/rules';
-import { newChild, type ChildState, type Day, type LessonState } from '../engine/state';
+import { newChild, newLesson, type ChildState, type Day, type LessonState } from '../engine/state';
 
 /** The animal pictures a profile can have, from art/friends/. */
 export const FRIENDS = ['bunny', 'elephant', 'giraffe', 'hippo', 'kitten', 'lion', 'monkey', 'owl', 'zebra'] as const;
@@ -27,7 +27,7 @@ export interface Attempt {
   step: number;
   /** Where it was asked. */
   part: 'new' | 'stronger' | 'warm' | 'check' | 'free';
-  /** Right first time, with no hint and no help picture. */
+  /** Right first time. Until 25 December 2026 an answer with the help picture was never clean. */
   clean: boolean;
   /** Wrong taps before the right answer. */
   misses: number;
@@ -129,6 +129,7 @@ function readLesson(id: string, raw: unknown): LessonState | null {
   if (typeof r.look === 'number' && Number.isFinite(r.look)) out.look = Math.max(CONFIG.look.min, Math.min(CONFIG.look.max, Math.round(r.look)));
   if (r.back === true) out.back = true;
   if (count(r.from, 10) > 0) out.from = Math.min(count(r.from, 10), Math.max(0, lesson.steps.length - 1));
+  if (count(r.good, 9) > 0) out.good = count(r.good, 9);
   if (isDay(r.due)) out.due = r.due;
   if (isDay(r.reviewedOn)) out.reviewedOn = r.reviewedOn;
   return out;
@@ -159,6 +160,17 @@ function withNewSteps(lessons: Record<string, LessonState>): void {
   }
 }
 
+/**
+ * "Taking away through ten" became a lesson of its own. A Stage 2 child who has learnt "Sums to 20" here has never
+ * done it: it opens for her as a quick step back, the next stone on her path. All she has stays as it is.
+ * (In Stage 1 it simply stands on the path; a child for whom Stage 1 is only known from the check knows it too.)
+ */
+function withTakingAway(lessons: Record<string, LessonState>): void {
+  const sums = lessons['s1-calc20'];
+  if (lessons['s1-through'] || !sums || sums.placed || sums.known || !(sums.mastered || sums.passedOn.length)) return;
+  lessons['s1-through'] = { ...newLesson(), back: true };
+}
+
 /** Builds a profile from stored or pasted data, keeping only what is well formed. Null when it is not a profile at all. */
 export function readProfileData(raw: unknown, today: Day): ProfileData | null {
   const r = obj(raw), p = obj(r.profile);
@@ -179,6 +191,7 @@ export function readProfileData(raw: unknown, today: Day): ProfileData | null {
   // A child who started in Stage 2 before the path began there: Stage 1 is known, except what she is in the
   // middle of, which becomes a quick step back. What she has played is not touched. Doing it again changes nothing.
   const stage = p.stage === 1 ? 1 : 2;
+  if (r.checked === true && stage === 2) withTakingAway(lessons);
   const placedNow = r.checked === true && stage === 2 ? startInStage({ lessons }, 2, [], today).lessons : lessons;
   return upToDate({
     profile: {

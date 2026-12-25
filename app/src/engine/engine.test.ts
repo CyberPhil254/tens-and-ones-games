@@ -4,7 +4,7 @@ import { CONFIG } from './config';
 import { LESSON, LESSONS, PATH, PATH_ORDER, playable, unitOf, UNITS } from './curriculum';
 import { answered, chance, dueLessons, fittingStep, frontier, looksLikeGuessing, passedOnce, place, reviewed, roundFinished, statusOf, waitsFor, type RoundOutcome } from './rules';
 import { addDays, dayOf, lessonState, newChild, newLesson, withLesson, type ChildState, type Day } from './state';
-import { nextPart, nextLessons, planToday, somethingLeft, type Part } from './today';
+import { nextPart, nextLessons, planToday, somethingLeft, warmUp, type Part } from './today';
 
 const D0: Day = '2026-11-16';
 const quick = { clean: true, ms: 3000 };
@@ -342,8 +342,52 @@ function simulate(pRight: number, days: number, seed: number): Run {
   return run;
 }
 
+describe('a lesson to dwell on: "Taking away through ten"', () => {
+  const T = 's1-through';
+  const round = (s: ChildState, own: number, right = own) => roundFinished(s, T, own, D0, right);
+  it('a step takes two good rounds, and a perfect round never jumps one', () => {
+    let r = round(newChild(), 6);
+    expect(r.outcome).toEqual({ kind: 'again' });
+    expect(lessonState(r.state, T)).toMatchObject({ step: 0, good: 1 });
+    r = round(r.state, 3); // an ordinary round in between takes nothing away
+    expect(lessonState(r.state, T)).toMatchObject({ step: 0, good: 1 });
+    r = round(r.state, 6);
+    expect(r.outcome).toEqual({ kind: 'up', to: 1, skipped: false });
+    expect(lessonState(r.state, T).good).toBeUndefined();
+  });
+  it('after a hard round she goes one step back, and one good round brings her up again', () => {
+    let s = newChild();
+    for (let i = 0; i < 4; i++) s = round(s, 5).state;
+    expect(lessonState(s, T).step).toBe(2);
+    const r = round(s, 1);
+    expect(r.outcome).toEqual({ kind: 'down', to: 1 });
+    expect(round(r.state, 5).outcome).toMatchObject({ kind: 'up', to: 2 });
+  });
+  it('is mastered like every lesson: the last step on two days', () => {
+    let s = newChild();
+    for (let i = 0; i < 8; i++) s = round(s, 6).state;
+    expect(lessonState(s, T).step).toBe(4);
+    const day1 = round(s, 6);
+    expect(day1.outcome).toEqual({ kind: 'passed' });
+    expect(roundFinished(day1.state, T, 6, addDays(D0, 1)).outcome).toEqual({ kind: 'mastered' });
+  });
+  it('with the help picture the step waits, but six right answers never drop her', () => {
+    let s = newChild();
+    for (let i = 0; i < 2; i++) s = round(s, 6).state;
+    expect(round(s, 0, 6).outcome).toEqual({ kind: 'stay' });
+    expect(round(s, 0, 2).outcome).toMatchObject({ kind: 'down' });
+  });
+  it('"Sums to 20" is not reviewed while she is still learning it, and comes back when she has passed it', () => {
+    let s = place(place(newChild(), 's1-calc20', D0), 's1-count', D0);
+    const lessons = (c: ChildState) => { const w = warmUp(c, addDays(D0, 3)); return w?.kind === 'warm' ? w.slots.map((x) => x.lesson) : []; };
+    expect(lessons(s)).toEqual(['s1-count']);
+    s = place(s, T, D0);
+    expect(lessons(s)).toContain('s1-calc20');
+  });
+});
+
 describe('simulated children', () => {
-  // 41 lessons, each needing two days at its last step: a child who is always right needs about four months.
+  // 42 lessons, each needing two days at its last step: a child who is always right needs about four months.
   const DAYS = 150;
   const perfect = simulate(1, DAYS, 1);
   const good = simulate(0.75, DAYS, 2);

@@ -36,6 +36,11 @@ export interface Lesson {
   /** Lessons that have to be passed before this one opens. */
   needs: string[];
   steps: Step[];
+  /**
+   * A lesson to dwell on: no step is ever jumped, and a step takes this many good rounds, not one.
+   * (The last step has to be passed on two days, as everywhere.)
+   */
+  rounds?: number;
 }
 
 export interface Unit {
@@ -55,12 +60,6 @@ const sketch = (...from: Activity[]): Step => ({ kind: 'sketch', from });
 const head = (...from: Activity[]): Step => ({ kind: 'head', from });
 const apply = (...from: Activity[]): Step => ({ kind: 'use', from });
 const lesson = (id: string, title: string, skill: string, needs: string[], steps: Step[] = []): Lesson => ({ id, title, skill, needs, steps });
-
-/**
- * Game levels that are shown to Philipp as an example and belong to no lesson yet, so no child meets them on the path.
- * A level leaves this list when it gets its lesson.
- */
-export const EXAMPLES: readonly string[] = ['sums 13'];
 
 export const UNITS: Unit[] = [
   {
@@ -96,7 +95,10 @@ export const UNITS: Unit[] = [
       lesson('s1-sub', 'Taking away', 'Subtracting as taking away, counting back and finding the difference', ['s1-add'], [see(a('sums', 4)), sketch(a('sums', 5)), head(a('sums', 6))]),
       lesson('s1-ten', 'Friends of ten', 'Pairs that make 10', ['s1-see'], [see(a('friends', 1)), head(a('friends', 2)), apply(a('story', 1, 2))]),
       lesson('s1-doubles', 'Doubles', 'Doubles up to double 10', ['s1-add'], [see(a('sums', 7)), head(a('sums', 8))]),
-      lesson('s1-calc20', 'Sums to 20', 'Add and subtract with answers to 20', ['s1-add', 's1-sub', 's1-ten'], [see(a('sums', 9)), see(a('sums', 10)), head(a('sums', 11)), apply(a('sums', 12))]),
+      // Oreo wants 9: she does it with the blocks, says the split first, works it out and checks, then numbers with the split given, then only 16 − 9.
+      { ...lesson('s1-through', 'Taking away through ten', 'Take away through ten: the ones first, then the rest from the ten', ['s1-sub', 's1-ten'],
+        [see(a('sums', 13)), see(a('sums', 14)), see(a('sums', 15)), sketch(a('sums', 16)), head(a('sums', 17))]), rounds: 2 },
+      lesson('s1-calc20', 'Sums to 20', 'Add and subtract with answers to 20', ['s1-add', 's1-sub', 's1-ten', 's1-through'], [see(a('sums', 9)), see(a('sums', 10)), head(a('sums', 11)), apply(a('sums', 12))]),
     ],
   },
   { id: 's1-u5', stage: 1, title: 'Halves', lessons: [lesson('s1-half', 'Halves', 'Halves: equal and unequal parts, half of a shape, half of a set, two halves make a whole', ['s1-doubles'], [see(a('parts', 1)), see(a('parts', 2)), head(a('parts', 3))])] },
@@ -170,7 +172,7 @@ export const PATH_ORDER: { stage1: string[]; stage2: string[]; stretch: string[]
     's1-count', 's1-see', 's1-zero', 's1-estimate', // Counting
     's1-names', 's1-teens', 's1-compare', 's1-ordinal', // Numbers to 20
     's1-pattern', 's1-skip', 's1-oddeven', // Patterns and steps
-    's1-add', 's1-sub', 's1-ten', 's1-doubles', 's1-calc20', // Adding and taking away to 20
+    's1-add', 's1-sub', 's1-ten', 's1-doubles', 's1-through', 's1-calc20', // Adding and taking away to 20
     's1-half', // Halves
     's1-money', // Money
   ],

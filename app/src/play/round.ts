@@ -24,7 +24,7 @@ export interface RoundApi {
   clear(): void;
   /** The question starts only now (something was shown first): the time she takes is counted from here. */
   started(): void;
-  /** She asked for the help picture: the question no longer earns a bone. */
+  /** She asked for the help picture. It costs nothing: the bone is hers if she then answers right. The engine takes note and gives her more practice. */
   helped(): void;
   /** How long a picture that is seen for a moment stays before it is covered, in milliseconds, in this lesson now. */
   readonly look: number;

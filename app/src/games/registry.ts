@@ -36,8 +36,8 @@ export interface GameProps<G extends GameId> {
   oreo?: ReactNode;
 }
 
-/** The games where Oreo stands in the scene and the round is a row of stepping stones. So far one, as an example of the new look. */
-export const oreoInScene = (game: GameId, level: number): boolean => game === 'sums' && level === 13;
+/** The games where Oreo stands in the scene and the round is a row of stepping stones: so far "Oreo wants 9", the first in the new look. */
+export const oreoInScene = (game: GameId, level: number): boolean => game === 'sums' && level >= 13;
 
 /** The games that exist in the new app so far. The rest are still only in the live game. */
 export const GAMES: { [G in GameId]?: ComponentType<GameProps<G>> } = {
