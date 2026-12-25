@@ -92,7 +92,7 @@ Adding a one-digit number to a two-digit number by filling up to the next ten fi
 | 1 | The second number fills the ten exactly (47 + 3) | First number 11 to 89, never a round ten; sum 20 to 90 | Four choices | 72 |
 | 2 | The sum goes past the ten (47 + 5), in two guided steps: how many fill the ten, then the ten and the rest | First number 15 to 89 with 5 to 9 ones; second number 2 to 9; sum 21 to 98 | Pad, then four choices | 240 |
 | 3 | The same sums in one step | Same | Four choices | 240 |
-| 4 | In her head: a mix of level 1 sums (about 4 in 10) and level 3 sums. A picture is there if she asks, and costs the bone | Sum 20 to 98 | Four choices | 312 |
+| 4 | In her head: a mix of level 1 sums (about 4 in 10) and level 3 sums. A picture is there if she asks, and costs nothing | Sum 20 to 98 | Four choices | 312 |
 
 ### 9. Break a Ten
 
@@ -103,7 +103,7 @@ Taking away from a two-digit number, tens first, breaking a ten into ones when t
 | 1 | Takes away whole tens (57 − 20) from the blocks, then says what is left | From 20 to 99; take away 10 to 80; left 10 to 89 | Four choices | 360 |
 | 2 | Takes away tens and ones with enough ones to do it (57 − 23) | From 22 to 99; take away 11 to 89; left 10 to 88 | Four choices | 1584 |
 | 3 | Not enough ones (52 − 27): she must break a ten into ten ones first | From 30 to 98; take away 11 to 79; left 11 to 79 | Four choices | 1260 |
-| 4 | In her head: half level 2 sums, half level 3 sums. The blocks are there if she asks, and cost the bone | As levels 2 and 3 | Four choices | 2844 |
+| 4 | In her head: half level 2 sums, half level 3 sums. The blocks are there if she asks, and cost nothing | As levels 2 and 3 | Four choices | 2844 |
 
 The answer is never less than 10.
 

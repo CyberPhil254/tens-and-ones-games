@@ -95,7 +95,7 @@ test('Oreo’s things shows what she has, and the next of each kind as a grey sh
 });
 
 test('a unit finished: its badge; a stage finished: its award, on the next day; both are then in colour among Oreo’s things', async ({ page }) => {
-  const s1 = ['s1-count', 's1-see', 's1-zero', 's1-estimate', 's1-names', 's1-teens', 's1-compare', 's1-ordinal', 's1-pattern', 's1-skip', 's1-oddeven', 's1-add', 's1-sub', 's1-ten', 's1-doubles', 's1-calc20', 's1-half', 's1-money'];
+  const s1 = ['s1-count', 's1-see', 's1-zero', 's1-estimate', 's1-names', 's1-teens', 's1-compare', 's1-ordinal', 's1-pattern', 's1-skip', 's1-oddeven', 's1-add', 's1-sub', 's1-ten', 's1-doubles', 's1-through', 's1-calc20', 's1-half', 's1-money'];
   // All of Stage 1 mastered and today's games finished; everything she earned on the way is hers, except the badge
   // of the last part and the award of the stage (the app was closed).
   await seed(page, { soundOff: true, doneOn: day(), lessons: Object.fromEntries(s1.map((id) => [id, mastered()])) });
@@ -247,7 +247,7 @@ test('a lesson the starting check marked as known, confirmed in a warm-up, bring
   test.setTimeout(90_000);
   // A Stage 2 child: all of Stage 1 known from the check and due for review today. She has finished a day before.
   const known = { step: 9, passedOn: [], mastered: day(-3), placed: true, back: true, reviews: 0, due: day(), reviewMisses: 0, rating: 3, answers: 0, recent: [], slow: false };
-  const s1 = ['s1-count', 's1-see', 's1-zero', 's1-estimate', 's1-names', 's1-teens', 's1-compare', 's1-ordinal', 's1-pattern', 's1-skip', 's1-oddeven', 's1-add', 's1-sub', 's1-ten', 's1-doubles', 's1-calc20', 's1-half', 's1-money'];
+  const s1 = ['s1-count', 's1-see', 's1-zero', 's1-estimate', 's1-names', 's1-teens', 's1-compare', 's1-ordinal', 's1-pattern', 's1-skip', 's1-oddeven', 's1-add', 's1-sub', 's1-ten', 's1-doubles', 's1-through', 's1-calc20', 's1-half', 's1-money'];
   await seed(page, { stage: 2, soundOff: true, doneOn: day(-1), lessons: Object.fromEntries(s1.map((id) => [id, known])) });
   await page.goto('/');
   await page.getByRole('button', { name: 'Play today’s games' }).click();

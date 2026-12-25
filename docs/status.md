@@ -20,6 +20,27 @@ The new app: https://tens-and-ones-app.philipp-79a.workers.dev. The live game at
 - **Tests:** every step of every lesson is opened and each of the four controls is checked (106 steps, at laptop size); the list against the path; a whole tried round changes nothing that is saved; notes kept, copied and not sent.
 - **Limit:** the demonstration Oreo gives before the first question of See how many is not shown in a tried step (as before). Say if "Try every game" should offer it too.
 
+### Feedback of 25 December: "Taking away through ten" is a lesson of its own (branch `claude/oreo-wants`)
+
+Philipp's feedback: she still struggles with 16 − 9, the pictures play too quickly, losing the bone for looking is discouraging, and the voice should not always play. He asked for a plan, then "Build the example", then "Build the other steps".
+
+- **A new lesson, `s1-through`, before "Sums to 20"** ("Oreo wants 9", `app/src/games/OreoWants.tsx`, Sums levels 13 to 17). Links: `/#try=s1-through.1@5` to `/#try=s1-through.5@5` (16 − 9 each).
+  1. She gives the blue ones one by one, says how many are still missing, opens the ten, gives the rest, says what is left.
+  2. She says the split first (9 is 6 and ?), then gives them all at once.
+  3. She says the answer first and finds out with the blocks whether it is right.
+  4. Numbers only, with the split given: 16 − 6 − 3.
+  5. Only 16 − 9.
+  In 4 and 5 "Show the blocks" costs nothing; after a wrong answer the blocks come by themselves.
+- **It is practised longer than other lessons:** two good rounds for each step, no step jumped, the last step on two days (`Lesson.rounds`). Each good round earns a paw. After a hard round one good round brings her back up.
+- **Looking at a picture no longer costs the bone, in any game.** The app notes it and repeats the step until she can do it without; looking never drops her a step. In the engine an answer with help still counts as "not yet by herself", as before.
+- **Ameliah:** a Stage 2 child who learnt "Sums to 20" here gets the new lesson as her next stone when the app next opens (`withTakingAway` in `app/src/data/profile.ts`). Nothing she has is changed. Until she has passed it, "Sums to 20" is left out of her warm-ups.
+- **Voice after a right answer, every game:** the chime, Oreo's wag and the words always come. Oreo speaks after a mistake or help, at the first right answer of a new step, at the end of a round, and else about one time in five (`app/src/play/aloud.ts`).
+- **New look, in this lesson only:** bigger blocks, Oreo in the scene, blocks that slide and land, stepping stones. The other games come next.
+- **New sentences, all recorded (25).** No database change.
+- **Changed test, to know about:** the check "never more than 10 days without a reward" looked at one simulated child. Over 24 such children the longest wait was already 11.5 days on average (8 to 18) and is 12 with the new lesson, so the test now looks at the average of 12 children.
+- **The simulated children with 42 lessons** (200 days): always right, all 42 by day 64 (before: 60); right 3 times in 4, 41 of 42 at the end, the others open again after a review. Longer practice makes the path a little longer.
+- **Not built:** the new look in the other games; in "Sums to 20" the help picture for 16 − 9 still plays by itself.
+
 ### Ameliah's profile, and a link that puts a profile on a device (pull request 81, 14 December)
 
 Philipp could not say where Ameliah was in the old game and asked for "reasonable progress, also in rewards". So her profile was made by hand (not stored in the repository; Philipp has the link): Stage 1 mastered by playing, "Pack in tens" mastered, "Tens and ones" at step 3 of 5, 160 bones, and the rewards that progress earns by the app's own rules (10 treasures, 2 tricks, six unit badges, the Stage 1 rosette).

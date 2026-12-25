@@ -24,7 +24,7 @@ export function fittingStep(rating: number, upTo: number): number {
 }
 
 export interface Answer {
-  /** Right first time: no wrong tap, no hint, no help picture. */
+  /** Right first time and by herself: no wrong tap, no help picture. (With the picture she keeps her bone, but the engine gives her more practice.) */
   clean: boolean;
   /** Time from the question appearing to the right answer. Never shown to the child. */
   ms: number;
@@ -50,6 +50,8 @@ export type RoundOutcome =
   /** Passed the last step; the lesson needs one more good day. */
   | { kind: 'passed' }
   | { kind: 'mastered' }
+  /** A good round at a step that takes more than one: the step needs another. */
+  | { kind: 'again' }
   /** Too hard: one step down, with the fuller picture. */
   | { kind: 'down'; to: number }
   | { kind: 'stay' };
@@ -57,15 +59,19 @@ export type RoundOutcome =
 /**
  * The end of a round at the step she is on. 5 or 6 right first time passes the step and a perfect
  * round skips one, but never past the last step: that one has to be passed itself, on two days.
+ * `bones` counts what she got right first time by herself; `right` counts those with the help picture too. Looking
+ * holds a step back until she can do without, but it never drops her a step.
  */
-export function roundFinished(s: ChildState, lessonId: string, bones: number, today: Day): { state: ChildState; outcome: RoundOutcome } {
+export function roundFinished(s: ChildState, lessonId: string, bones: number, today: Day, right = bones): { state: ChildState; outcome: RoundOutcome } {
   const lesson = LESSON.get(lessonId)!;
   const l = lessonState(s, lessonId);
   const last = lesson.steps.length - 1;
-  const fresh = { ...l, recent: [] as boolean[] };
+  const { good = 0, ...rest } = l;
+  const fresh = { ...rest, recent: [] as boolean[] };
   if (bones >= CONFIG.passAt) {
     if (l.step < last) {
-      const to = Math.min(last, l.step + (bones === CONFIG.round ? 2 : 1));
+      if (good + 1 < (lesson.rounds ?? 1)) return { state: withLesson(s, lessonId, { ...l, good: good + 1 }), outcome: { kind: 'again' } };
+      const to = Math.min(last, l.step + (bones === CONFIG.round && !lesson.rounds ? 2 : 1));
       return { state: withLesson(s, lessonId, { ...fresh, step: to }), outcome: { kind: 'up', to, skipped: to > l.step + 1 } };
     }
     const passedOn = l.passedOn.includes(today) ? l.passedOn : [...l.passedOn, today];
@@ -75,8 +81,10 @@ export function roundFinished(s: ChildState, lessonId: string, bones: number, to
     }
     return { state: withLesson(s, lessonId, { ...l, passedOn }), outcome: l.mastered ? { kind: 'stay' } : { kind: 'passed' } };
   }
-  if (bones <= CONFIG.dropAt && l.step > 0) {
-    return { state: withLesson(s, lessonId, { ...fresh, step: l.step - 1 }), outcome: { kind: 'down', to: l.step - 1 } };
+  if (right <= CONFIG.dropAt && l.step > 0) {
+    // Where a step takes two good rounds, the easier step she goes back to needs only one more: she has passed it before.
+    const kept = (lesson.rounds ?? 1) - 1;
+    return { state: withLesson(s, lessonId, { ...fresh, step: l.step - 1, ...(kept ? { good: kept } : {}) }), outcome: { kind: 'down', to: l.step - 1 } };
   }
   return { state: s, outcome: { kind: 'stay' } };
 }
@@ -225,6 +233,11 @@ export const opens = (s: ChildState): Lesson | null => frontier(s)[0] ?? null;
  * and the one or two that are open for new learning.
  */
 export const openLessons = (s: ChildState, today: Day): Lesson[] => pathFor(s).filter((l) => ['open', 'passed'].includes(statusOf(s, l, today)));
+/**
+ * "Sums to 20" asks 16 − 9 in her head. While she is still learning how that goes, in its own lesson, it is not
+ * reviewed: it comes back once she has passed that lesson.
+ */
+export const onHold = (s: ChildState, l: Lesson): boolean => l.id === 's1-calc20' && !passedOnce(lessonState(s, 's1-through'));
 export const masteredLessons = (s: ChildState): Lesson[] => LESSONS.filter((l) => lessonState(s, l.id).mastered);
 /** Mastered lessons whose review is due, the longest overdue first. */
 export const dueLessons = (s: ChildState, today: Day): Lesson[] =>
@@ -267,6 +280,7 @@ export function startInStage(s: ChildState, stage: 1 | 2, gaps: readonly string[
     for (const l of u.lessons.filter(playable)) {
       const st = lessonState(s, l.id);
       const midway = !passedOnce(st) && (st.answers > 0 || st.step > 0); // she is in the middle of it: it stays exactly as it is
+      if (st.back && !passedOnce(st) && !gaps.includes(l.id)) continue; // already on her path as a step back, not played yet
       if (gaps.includes(l.id) && !midway) s = gap(s, l.id);
       else if (!midway) s = place(s, l.id, today);
       s = withLesson(s, l.id, { ...lessonState(s, l.id), back: true });

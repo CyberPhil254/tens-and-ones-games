@@ -24,7 +24,8 @@ How to read it:
 | s1-add | 1Ni.02 | Adding as putting together and as counting on | Thin part (Mystery Box, as missing numbers only) | s1-count |
 | s1-sub | 1Ni.03 | Subtracting as taking away, counting back and finding the difference | Thin part (Mystery Box, as missing numbers only) | s1-add |
 | s1-ten | 1Ni.04 | Pairs that make 10 | Friends of Ten | s1-see |
-| s1-calc20 | 1Ni.05 | Add and subtract with answers to 20 | Mystery Box level 2 (small part) | s1-add, s1-sub, s1-ten |
+| s1-through | 1Ni.05 | Take away through ten: the ones first, then the rest from the ten | None | s1-sub, s1-ten |
+| s1-calc20 | 1Ni.05 | Add and subtract with answers to 20 | Mystery Box level 2 (small part) | s1-add, s1-sub, s1-ten, s1-through |
 | s1-doubles | 1Ni.06 | Doubles up to double 10 | None | s1-add |
 | s1-money | 1Nm.01 | Recognise the coins and notes of the local currency | None | s1-names |
 | s1-zero | 1Np.01 | Zero means none | None | s1-count |

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { place, roundFinished } from '../engine/rules';
+import { frontier, place, roundFinished } from '../engine/rules';
 import { lessonState, withLesson } from '../engine/state';
 import { addAttempt, cleanNickname, exportCode, FRIENDS, importCode, KEEP_ATTEMPTS, newProfile, readProfileData, sameData, type Attempt } from './profile';
 import { deviceStore } from './store';
@@ -194,5 +194,34 @@ describe('a profile from before the step-by-step steps', () => {
     const later = { ...once, child: { lessons: { 's1-calc20': { ...once.child.lessons['s1-calc20']!, step: 3, passedOn: ['2026-11-14'] } } } };
     const again = read(JSON.parse(JSON.stringify(later)));
     expect(again.child.lessons['s1-calc20']).toMatchObject({ step: 3, passedOn: ['2026-11-14'] });
+  });
+});
+
+describe('"Taking away through ten", a lesson of its own since 25 December 2026', () => {
+  const learnt = { step: 3, passedOn: ['2026-12-03', '2026-12-04'], mastered: '2026-12-04', due: '2026-12-22', reviews: 1, reviewMisses: 0, rating: 2, answers: 54, recent: [], slow: false };
+  const child = (stage: 1 | 2, sums: Record<string, unknown> | null) => ({
+    ...newProfile('child-through', 'Amani', 'owl', stage, '2026-11-01'), checked: true, bones: 160,
+    child: { lessons: { 's1-count': learnt, 's2-count': learnt, 's2-place': { ...learnt, mastered: undefined, passedOn: [], step: 2 }, ...(sums ? { 's1-calc20': sums } : {}) } },
+  });
+  const load = (raw: unknown) => readProfileData(JSON.parse(JSON.stringify(raw)), '2026-12-25')!;
+
+  it('a Stage 2 child who learnt "Sums to 20" here gets it as her next stone, and keeps everything', () => {
+    const d = load(child(2, learnt));
+    expect(frontier(d.child)[0]!.id).toBe('s1-through');
+    expect(d.child.lessons['s1-through']).toMatchObject({ step: 0, back: true, answers: 0 });
+    expect(d.child.lessons['s1-calc20']).toMatchObject({ step: 3, mastered: '2026-12-04' });
+    expect(d.child.lessons['s2-place']).toMatchObject({ step: 2 });
+    expect(d.bones).toBe(160);
+    // It stays open however often the app starts, and what she has played of it is kept.
+    expect(load(load(d))).toEqual(d);
+    const good = load({ ...d, child: { lessons: { ...d.child.lessons, 's1-through': { ...d.child.lessons['s1-through']!, answers: 6, good: 1 } } } });
+    expect(good.child.lessons['s1-through']).toMatchObject({ good: 1, answers: 6 });
+  });
+  it('for a child whose Stage 1 is only known from the starting check, it is known too', () => {
+    const d = load(child(2, { ...learnt, passedOn: [], reviews: 0, placed: true }));
+    expect(d.child.lessons['s1-through']).toMatchObject({ placed: true });
+  });
+  it('in Stage 1 it simply stands on the path', () => {
+    expect(load(child(1, null)).child.lessons['s1-through']).toBeUndefined();
   });
 });

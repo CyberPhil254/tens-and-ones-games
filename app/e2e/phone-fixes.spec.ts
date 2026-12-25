@@ -205,7 +205,7 @@ test('“why this works” is for grown-ups: the child’s screens have no such 
   await none();
   await backHome(page);
   await openPath(page);
-  await expect(page.getByTestId('garden').locator('.stone')).toHaveCount(41);
+  await expect(page.getByTestId('garden').locator('.stone')).toHaveCount(42);
   await none();
   // The notes are where a parent looks for them: one for each lesson, in the grown-ups' area.
   await page.goto('/');
@@ -215,7 +215,7 @@ test('“why this works” is for grown-ups: the child’s screens have no such 
   await page.getByLabel('Your answer').fill(String(Number(m[1]) * Number(m[2])));
   await page.getByRole('button', { name: 'Open' }).click();
   const notes = page.getByTestId('parents').locator('.plesson .pnote');
-  await expect(notes).toHaveCount(41);
+  await expect(notes).toHaveCount(42);
   for (const t of await notes.allTextContents()) expect(t.length).toBeGreaterThan(40);
   expect(errors).toEqual([]);
 });

@@ -123,6 +123,6 @@ describe('Sums to 20: every question the maker can make', () => {
   });
 
   it('refuses a level it does not have', () => {
-    expect(() => makeQuestion('sums', 13, seededRng(1))).toThrow(RangeError);
+    expect(() => makeQuestion('sums', 18, seededRng(1))).toThrow(RangeError);
   });
 });

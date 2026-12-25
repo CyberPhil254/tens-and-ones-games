@@ -9,7 +9,7 @@ import type { Slot } from '../engine/today';
 import { lessonState } from '../engine/state';
 import stone from '../art/garden/stepping-stone.webp';
 import { nextEarned, nextGoal, paws, type Goal } from '../engine/rewards';
-import { GAMES, type GameProps } from '../games/registry';
+import { GAMES, oreoInScene, type GameProps } from '../games/registry';
 import { goalLine, PawRow } from './Reward';
 import { makeQuestion, type GameId } from '../maths/questions';
 import { dice, seededRng } from '../maths/random';
@@ -19,6 +19,7 @@ import type { Piece } from '../speech/script';
 import { PRAISE, PRAISE_AFTER_HELP } from '../speech/sentences';
 import { Bone, Oreo, OreoAnim, Paw, preloadPoses, type Pose } from '../ui/Oreo';
 import { quickFinished } from './quick';
+import { isNewStep, speaksUp } from './aloud';
 import type { RoundApi } from './round';
 import { useVoiceSilent, useVoiceSpeaking, voice, warmFor } from './voice';
 
@@ -77,7 +78,7 @@ const LOOK: Record<Remark, 'ok' | 'hint'> = { right: 'ok', wrong: 'hint', 'note-
 
 /** What Oreo says about the step or the lesson at the end of a round, as a sentence id. */
 const OUTCOME: Record<RoundOutcome['kind'], string> = {
-  up: 'that-step-is-done-the-next', passed: 'you-did-the-last-step-do', mastered: 'you-know-this-now-oreo-is', down: 'that-was-hard-next-time-the', stay: '',
+  up: 'that-step-is-done-the-next', again: 'one-more-round-like-that-and', passed: 'you-did-the-last-step-do', mastered: 'you-know-this-now-oreo-is', down: 'that-was-hard-next-time-the', stay: '',
 };
 const outcomeSentence = (o: RoundOutcome | undefined) => (!o ? '' : o.kind === 'up' && o.skipped ? 'every-one-right-first-time-you' : OUTCOME[o.kind]);
 
@@ -122,6 +123,8 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
   /** She is tapping without looking: the answers pause, and this question will not count. */
   const [paused, setPaused] = useState(false);
   const given = useRef<Given[]>([]);
+  /** Oreo speaks after this right answer. */
+  const aloud = useRef(false);
   useEffect(() => {
     now.current.t0 = performance.now();
   }, [asked.no]);
@@ -174,7 +177,8 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       await quiet();
       const words = pieces.map(wording).join(' ');
       const read = () => new Promise<void>((done) => setTimeout(done, 700 + 55 * words.length));
-      if (silent || soundOff || voice.silent) return read();
+      // A right answer that is not said aloud: the picture that explains it plays with its words on the screen only.
+      if (silent || soundOff || voice.silent || (now.current.over && !aloud.current)) return read();
       const said = await voice.say(pieces).catch(() => [] as string[]);
       saying.current = Promise.resolve();
       // Nothing could be said (the voice is not there, or something else spoke over it): the time to read it instead.
@@ -182,7 +186,6 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       await quiet();
     },
     helped() {
-      now.current.clean = false;
       now.current.hint = true;
     },
     get look() {
@@ -217,15 +220,20 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       const { clean, misses, hint, t0 } = now.current;
       now.current.over = true;
       setOver(true);
+      const newStep = round.kind === 'new' && isNewStep(asked.lesson, asked.step, [...data.attempts, ...given.current]);
+      const byHerself = clean && !hint;
+      aloud.current = speaksUp({ clean: byHerself, newStep, roll: Math.random() });
       if (timed && clean) looked(asked.lesson, true);
       setResults((r) => [...r, clean]);
       given.current.push({ lesson: asked.lesson, step: asked.step, clean, misses, hint, ms: Math.round(performance.now() - t0), at: new Date().toISOString() });
       setFb({ msg: <>Woof! {msg}</>, kind: 'right' });
       if (!soundOff) chime();
-      // Quick Paws moves straight on; everywhere else the answer is praised and explained aloud.
-      if (round.kind !== 'quick') say([d.pick(clean ? PRAISES : PRAISES_AFTER_HELP), ...(spoken ?? [])], 0.3);
+      // Quick Paws moves straight on. Elsewhere the words are on the screen, and only sometimes also said aloud.
+      if (round.kind === 'quick') return;
+      if (!aloud.current) voice.stop(); // the question she has just answered is not read on
+      else say([d.pick(byHerself ? PRAISES : PRAISES_AFTER_HELP), ...(spoken ?? [])], 0.3);
     },
-  }), [asked, round.kind, say, setFb, soundOff, sightOf, looked, timed, quiet]);
+  }), [asked, round.kind, say, setFb, soundOff, sightOf, looked, timed, quiet, data.attempts]);
 
   const last = results.length >= round.n;
   const bones = results.filter(Boolean).length;
@@ -303,6 +311,9 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
   // Oreo reacts to what just happened. With a question open and nothing said yet she listens
   // while the voice reads it, then thinks, and stays as she is until the child answers.
   const pose: Pose = fb ? POSE[fb.kind] : speaking ? 'listening' : 'thinking';
+  const scene = oreoInScene(asked.act.game, asked.act.level);
+  /** The round as stepping stones, where the whole round is one of these games. */
+  const stones = scene && !('slots' in round);
   const title =
     round.kind === 'quick' ? 'Quick Paws'
     : round.kind === 'warm' ? 'Warm-up: a mix of what you know'
@@ -314,6 +325,8 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
   const first = asked.act.game === 'five'
     ? !sightOf(asked.lesson).shown && round.kind !== 'check' && round.kind !== 'quick' && round.kind !== 'try'
     : asked.no === 0 && round.kind !== 'check' && round.kind !== 'warm' && round.kind !== 'quick' && lessonState(data.child, asked.lesson).answers === 0;
+  // A right answer closes the question: only then does she wag, once. While it is open she is a still picture.
+  const oreo = fb?.kind === 'right' ? <OreoAnim key={`right-${fb.no}`} name="wag-happy" /> : <Oreo key={pose} pose={pose} />;
   const Game = GAMES[asked.act.game] as React.ComponentType<GameProps<GameId>> | undefined;
 
   return (
@@ -322,11 +335,11 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
         <button className="back" type="button" onClick={() => { voice.stop(); onHome(); }}>← Home</button>
       </div>
       <p className="gtitle" data-testid="title">{title}</p>
-      <div className="dots" role="img" aria-label={`${bones} bones, ${results.length - bones} paws, ${round.n} questions`} data-testid="dots">
+      <div className={stones ? 'dots stepstones' : 'dots'} role="img" aria-label={`${bones} bones, ${results.length - bones} paws, ${round.n} questions`} data-testid="dots">
         {Array.from({ length: round.n }, (_, i) =>
           i < results.length
             ? results[i] ? <span key={i} className="star"><Bone /></span> : <span key={i} className="done"><Paw /></span>
-            : <span key={i} className={i === results.length ? 'now' : undefined}>○</span>,
+            : <span key={i} className={i === results.length ? 'now' : undefined}>{stones && i === results.length ? <Oreo pose="standing" /> : '○'}</span>,
         )}
       </div>
 
@@ -335,10 +348,9 @@ export function Play({ round, data, soundOff, onFinish, onHome, onNext, onAgain 
       ) : (
         <div className="card game" data-lesson={asked.lesson} data-step={asked.step} data-paused={paused || undefined} data-over={over || undefined} data-fb={fb?.kind} inert={paused}>
           <button className="say" type="button" aria-label="Read it to me" hidden={silent} onClick={() => say(now.current.say, 0, true)}>🔊</button>
-          {Game ? <Game key={asked.no} q={asked.q as never} level={asked.act.level} round={api} first={first} /> : null}
+          {Game ? <Game key={asked.no} q={asked.q as never} level={asked.act.level} round={api} first={first} oreo={scene ? oreo : undefined} /> : null}
           <div className="cheer">
-            {/* A right answer closes the question: only then does she wag, once. While it is open she is a still picture. */}
-            {fb?.kind === 'right' ? <OreoAnim key={`right-${fb.no}`} name="wag-happy" /> : <Oreo key={pose} pose={pose} />}
+            {!scene && oreo}
             <p className={fb ? `fb ${LOOK[fb.kind]}` : 'fb'} aria-live="polite" data-testid="feedback">{fb?.msg}</p>
           </div>
           {silent && <VoiceRetry />}

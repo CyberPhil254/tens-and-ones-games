@@ -219,7 +219,7 @@ export function Parents({ data, profiles, settings, today, onSettings, onSave, o
           <li><b>Play today’s games</b> is the main button: a short warm-up from what she already knows, two rounds of the next lesson, and one round on what she finds hardest. About ten minutes. Then stop. Short and daily works better than long and weekly.</li>
           <li>Sit with her when you can and ask <b>“How did you know?”</b>. Saying it in tens and ones is where it sticks.</li>
           <li>The app decides what comes next. A step is passed with five or six bones in a round; a lesson is mastered when its last step is passed on two different days, and it comes back for review after that.</li>
-          <li>A bone means right first time. A paw means right after a hint or with the help picture. A wrong answer is always explained; let her read or hear it before she taps again.</li>
+          <li>A bone means right first time; looking at the help picture costs nothing, and a step she needed it for simply comes again. A paw means right after a wrong try. A wrong answer is always explained; let her read or hear it before she taps again.</li>
           <li>Praise what she did (“you filled the ten first”), not what she is.</li>
           <li>Free play, Race to 100 and the number machine open when today’s games are done. Race to 100 is made for the two of you.</li>
         </ul>

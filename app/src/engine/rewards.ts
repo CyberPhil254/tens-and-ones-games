@@ -1,7 +1,7 @@
 /**
  * Rewards come from what she has learnt by playing, never from minutes played, and never more than one a day:
  *   - the first time she finishes today's games: a welcome treasure (her choice of two)
- *   - paws (one for every step passed, one for every lesson mastered): a treasure every eight paws at
+ *   - paws (one for every step passed, or for every good round of a step that takes two, one for every lesson mastered): a treasure every eight paws at
  *     first, then every nine (TREASURE_AT)
  *   - lessons mastered (the second good day): a trick about every seventh lesson (TRICK_AT)
  *   - a unit finished: its badge; a stage finished: the rosette or the trophy; the stretch lessons: the crown
@@ -12,7 +12,7 @@
  * saved data, so a reward that was not collected (the app was closed) is still there next time.
  */
 import type { ProfileData } from '../data/profile';
-import { LESSONS, UNITS, playable, type Unit } from './curriculum';
+import { LESSONS, UNITS, playable, type Lesson, type Unit } from './curriculum';
 import { lessonState, type Day, type LessonState } from './state';
 
 export const TREASURES = ['ball', 'bandana', 'bed', 'bowl', 'rope-toy', 'kennel'] as const;
@@ -28,9 +28,11 @@ export type Award = (typeof AWARDS)[StageKey];
  * Paws: one for every step she passes (each step of a lesson once, the last one included) and one for
  * every lesson she masters. This is the finest thing she achieves, so it is what treasures are counted in.
  */
-const TREASURE_PLAN = [6, 12, 18, 24, 30, 36, 44, 52, 60, 68, 76, 84, 92, 100, 108, 116, 124, 132, 140];
+const TREASURE_PLAN = [6, 12, 18, 24, 30, 36, 44, 52, 60, 68, 76, 84, 92, 100, 108, 116, 124, 132, 140, 148, 156];
 const TRICK_PLAN = [7, 13, 20, 27, 34, 40] as const;
-export const ALL_PAWS = LESSONS.reduce((n, l) => n + (l.steps.length ? l.steps.length + 1 : 0), 0);
+/** The good rounds up to a step: one for each step below it, or two in a lesson whose steps take two. The last step counts once. */
+const roundsUpTo = (l: Lesson, step: number): number => Math.min(step, l.steps.length - 1) * (l.rounds ?? 1) + (step >= l.steps.length ? 1 : 0);
+export const ALL_PAWS = LESSONS.reduce((n, l) => n + (l.steps.length ? roundsUpTo(l, l.steps.length) + 1 : 0), 0);
 /**
  * The paws at which a treasure comes. Tuned with the simulated child who is right three times in four
  * (engine/path.test.ts): after the welcome treasure on her first day, a treasure about every 4 to 6 days of
@@ -81,7 +83,7 @@ export const stepsPassed = (d: ProfileData): number =>
   LESSONS.reduce((n, l) => {
     const st = lessonState(d.child, l.id);
     // A quick step back, or a known lesson a review reopened, starts part of the way up: the steps below its start were never played.
-    return n + (hers(st) ? Math.max(0, (passed(d, l.id) ? l.steps.length : Math.min(st.step, l.steps.length)) - (st.from ?? 0)) : 0);
+    return n + (hers(st) ? Math.max(0, (passed(d, l.id) ? roundsUpTo(l, l.steps.length) : roundsUpTo(l, Math.min(st.step, l.steps.length)) + (st.good ?? 0)) - roundsUpTo(l, st.from ?? 0)) : 0);
   }, 0);
 /** The paws she has: steps passed and lessons mastered, by playing. */
 export const paws = (d: ProfileData): number => stepsPassed(d) + lessonsMastered(d);

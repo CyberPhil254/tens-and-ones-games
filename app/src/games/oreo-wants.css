@@ -1,0 +1,69 @@
+/* "Oreo wants 9": the maths fills the card, Oreo stands in the scene beside her bowl, and only what she moves moves. */
+.owants { --u: clamp(20px, 5.4vw, 28px); width: 100%; display: grid; justify-items: center; gap: 6px; }
+.owscene { position: relative; width: 100%; display: flex; justify-content: space-evenly; align-items: flex-end; gap: 8px; padding: 14px 6px 26px; box-sizing: border-box; border-radius: 22px; overflow: hidden; background: linear-gradient(#f3f8df 0 66%, #d9e9b4 66%); }
+.owshelf { position: relative; display: flex; align-items: flex-end; min-width: 152px; justify-content: center; }
+.owshelf::after { content: ''; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; border-radius: 5px; background: var(--wood-deep, #c9a777); box-shadow: 0 4px 0 rgba(91, 61, 34, 0.18); }
+.owcol { position: relative; min-width: 76px; min-height: 76px; padding: 6px 0 4px; border: 0; border-radius: 16px; background: none; display: flex; justify-content: center; align-items: flex-end; cursor: default; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.owcol.live { cursor: pointer; background: rgba(255, 197, 61, 0.3); box-shadow: inset 0 0 0 3px var(--sun); }
+.owcol:disabled { opacity: 1; }
+.owcol .tower { display: flex; flex-direction: column-reverse; gap: 3px; }
+.owcol .tower i, .owbowl i, .owbowl .place { display: block; width: var(--u); height: var(--u); border-radius: 5px; box-sizing: border-box; }
+.owcol .tower i:nth-child(6) { margin-bottom: 8px; }
+.owants i.red { background: var(--ten); }
+.owants i.dark { background: var(--one); }
+.owants i.light { background: var(--one-lite); }
+.owcol i.went { border: 2px dashed #9aa7bd; }
+.owcol.ten .tower { padding: 2px; border-radius: 7px; background: var(--ten-deep); gap: 2px; }
+.owcol.crack .tower { animation: ow-crack 0.5s linear; }
+@keyframes ow-crack { 20%, 60% { transform: rotate(-3deg); } 40%, 80% { transform: rotate(3deg); } }
+.owleft { position: absolute; left: calc(50% + var(--u) * 0.8); bottom: calc(var(--u) * 2); font-family: var(--display); font-size: 34px; }
+.owdog { display: grid; justify-items: center; gap: 2px; }
+.owdog .pup { width: clamp(96px, 26vw, 150px); height: clamp(96px, 26vw, 150px); --box: clamp(96px, 26vw, 150px); }
+.owbowl { position: relative; display: grid; grid-template-columns: repeat(5, var(--u)); gap: 4px; padding: 9px 12px 14px; border: 3px solid var(--ink); border-radius: 8px 8px 30px 30px; background: #fff; min-height: calc(var(--u) * 2 + 4px); align-content: start; }
+.owbowl .place { border: 2px dashed #9aa7bd; }
+.owbowl .place { position: relative; }
+/* A miss at the split: these are the places the blue ones will fill. */
+.owbowl .place.ghost { border: 2px solid var(--one); background: rgba(43, 108, 238, 0.16); }
+.owbowl .place > i { position: absolute; inset: -2px; z-index: 3; }
+.owscene:has(.owbowl) .owdog { z-index: 1; }
+.owsays { font-size: 16px; color: var(--ink); }
+.owcalc { min-height: 70px; display: grid; align-content: center; justify-items: center; font-family: var(--display); }
+.owcalc p { margin: 0; font-size: 28px; }
+.owcalc .onecalc { margin: 0; font-size: 25px; min-height: 0; }
+.owcalc .q { display: inline-block; min-width: 1.2em; padding: 0 4px; border: 2px dashed var(--ink); border-radius: 6px; background: var(--sun); text-align: center; }
+.owhold { min-height: 78px; }
+.kid .card.game:has(.owants) > .prompt:first-of-type { font-size: clamp(30px, 8vw, 44px); }
+.kid .card.game:has(.owants) > .sub { font-size: 19px; color: var(--ink); min-height: 2.5em; display: grid; align-content: center; padding: 0 4px; }
+.kid .card.game:has(.owants) > .cheer { min-height: 52px; margin-top: 2px; }
+.kid .card.game:has(.owants) > .cheer .fb { text-align: center; }
+/* Numbers only: Oreo alone in the scene, and it is low, so that the number pad fits under it. */
+.owants[data-bare] .owscene { padding: 8px 6px 8px; }
+.owants[data-bare] .owdog .pup { width: 92px; height: 92px; --box: 92px; }
+/* The round as stepping stones: Oreo stands on the stone of this question. */
+.kid .dots.stepstones { gap: 2px; align-items: flex-end; min-height: 46px; }
+.kid .dots.stepstones > span { position: relative; width: clamp(28px, 8vw, 44px); height: 40px; display: grid; place-items: center; color: transparent; font-size: 17px; background: url('../art/garden/stepping-stone.webp') center bottom / contain no-repeat; opacity: 0.55; }
+.kid .dots.stepstones > span.star, .kid .dots.stepstones > span.done, .kid .dots.stepstones > span.now { opacity: 1; }
+.kid .dots.stepstones > span.star { color: #e0a100; padding-top: 12px; }
+.kid .dots.stepstones > span.done { color: var(--soft); padding-top: 12px; }
+.kid .dots.stepstones .pup { position: absolute; bottom: 9px; width: 34px; height: 34px; --box: 34px; }
+@media (min-width: 700px) { .owants { --u: 24px; } .kid .card.game:has(.owants) > .sub { min-height: 1.6em; } }
+@media (min-width: 700px) and (min-height: 860px) { .owants { --u: 30px; } .owcalc { min-height: 82px; } }
+@media (max-height: 720px) {
+  .owants { --u: 17px; gap: 2px; } .owscene { padding: 6px 6px 20px; } .owcol .tower { gap: 2px; } .owcalc { min-height: 56px; } .owcalc p { font-size: 23px; } .owcalc .onecalc { font-size: 20px; }
+  .owdog .pup { width: 78px; height: 78px; --box: 78px; } .owhold { min-height: 74px; }
+  .kid .card.game:has(.owants) .choices { gap: 8px; }
+  .kid .card.game:has(.owants) > .prompt:first-of-type { min-height: 60px; } .kid .card.game:has(.owants) > .sub { font-size: 16px; } .kid .card.game:has(.owants) > .cheer { min-height: 46px; } .kid .card.game:has(.owants) > .cheer .fb { font-size: 15px; padding: 5px 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .owcol.crack .tower { animation: none; } }
+@media (max-height: 720px) { .owants[data-bare] .owdog .pup { width: 58px; height: 58px; --box: 58px; } .owants[data-bare] .owscene { padding: 4px 6px; } }
+/* The number pad needs the room: Oreo smaller, and the button in the calculation's place without air around it. */
+.owants[data-bare] .owcalc { min-height: 0; padding: 4px 0; }
+.kid .card.game:has(.owants[data-bare]) > .cheer { min-height: 0; }
+.kid .card.game:has(.owants[data-bare]) > .cheer .fb:empty { display: none; }
+@media (min-width: 700px) and (max-height: 859px) { .owants { gap: 2px; } .owcalc { min-height: 62px; } .owants[data-bare] .owdog .pup { width: 76px; height: 76px; --box: 76px; } }
+@media (max-height: 720px) {
+  .kid .card.game:has(.owants[data-bare]) > .sub { min-height: 1.4em; }
+  .owants[data-bare] .owdog { grid-template-columns: auto auto; align-items: center; column-gap: 10px; }
+}
+/* The split in step 4 and the button under it do not touch. */
+.owants[data-bare] .owcalc { gap: 10px; }

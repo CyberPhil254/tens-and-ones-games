@@ -26,6 +26,9 @@ export const SP = {
   eats: (k: number) => `She eats ${k} of them.`,
   gives: (k: number) => `She gives ${k} bones to a friend.`,
   tensOnly: (k: number) => `${k * 10} is ${k} tens. Only the tens change.`,
+  /** Taking away as a game: how many Oreo wants in her bowl, and how many are still to be given. */
+  wants: (k: number) => `Oreo wants ${k}.`,
+  giveMore: (k: number) => `Give Oreo ${k} more.`,
   five: (k: number) => `5 and ${k} make ${5 + k}.`,
   tens: (k: number) => `${tensW(k)}.`,
   /** After a guess: the heap packed in tens, and why that makes `ans` the nearest. "12. That is 1 ten and 2 more, so 10 is nearest." */

@@ -51,7 +51,7 @@ test('progress by unit, strong, weak and slow, time this week, and a note with i
 
   const progress = page.getByTestId('p-progress');
   await expect(progress.locator('[data-unit=s1-u1] h3')).toContainText('1 of 4 mastered');
-  await expect(progress.locator('.plesson')).toHaveCount(41);
+  await expect(progress.locator('.plesson')).toHaveCount(42);
   const ten = progress.locator('[data-lesson=s1-ten]');
   await expect(ten.locator('summary')).toContainText('Step 2 of 3');
   await ten.locator('summary').click();
@@ -61,13 +61,13 @@ test('progress by unit, strong, weak and slow, time this week, and a note with i
   await see.locator('summary').click();
   await expect(see.locator('.pnote')).toContainText('Mixed: studies disagree.'); // said as the research says it
   // Every lesson has a note with a source and a strength.
-  expect(await progress.locator('.pnote .psource b').count()).toBe(41);
+  expect(await progress.locator('.pnote .psource b').count()).toBe(42);
 
   await fitsTheScreen(page);
   // The approach page: plain words, the sources, and no claim it may not make.
   await page.getByRole('button', { name: 'How this app teaches, and the sources' }).click();
   const approach = page.getByTestId('approach');
-  await expect(approach.locator('.sources li')).toHaveCount(24);
+  await expect(approach.locator('.sources li')).toHaveCount(25);
   const text = await approach.innerText();
   expect(text).not.toMatch(/endorse/i);
   expect(text.match(/Cambridge/g)).toHaveLength(1);

@@ -101,7 +101,7 @@ test('the path is a garden: a stone per lesson, a part of the garden per unit, a
   await openPath(page);
   const garden = page.getByTestId('garden');
   await expect(garden.locator('.plot')).toHaveCount(14);
-  await expect(garden.locator('.stone')).toHaveCount(41);
+  await expect(garden.locator('.stone')).toHaveCount(42);
   await expect(garden.locator('.plot').first().locator('.post')).toHaveText('Counting: 4 stones');
 
   const see = garden.locator('[data-lesson=s1-see]');

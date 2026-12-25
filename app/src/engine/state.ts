@@ -60,6 +60,8 @@ export interface LessonState {
   answers: number;
   /** The last few answers at the step she is on, right first time or not, newest last. */
   recent: boolean[];
+  /** Good rounds at the step she is on, in a lesson whose steps take more than one (`Lesson.rounds`). Missing means none. */
+  good?: number;
   /** Accurate at her step, but her right answers take long. */
   slow: boolean;
 }

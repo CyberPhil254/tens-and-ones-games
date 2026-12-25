@@ -60,6 +60,8 @@ function build(): Clip[] {
   [2, 3, 4].forEach((k) => {
     add(`tensOnly.${k}`, SP.tensOnly(k));
   });
+  range(2, 9).forEach((k) => add(`wants.${k}`, SP.wants(k)));
+  range(1, 8).forEach((k) => add(`giveMore.${k}`, SP.giveMore(k)));
   range(1, 4).forEach((k) => add(`five.${k}`, SP.five(k)));
   for (const plus of [true, false]) for (const k of [1, 2, 3]) add(`rows.${plus ? 'down' : 'up'}.${k}`, SP.rows(plus, k));
 
@@ -101,7 +103,7 @@ const TEMPLATE_PACK: Record<string, string> = {
   num: 'numbers', frag: 'numbers', isTO: 'place', which: 'place', has: 'place', tens: 'place',
   puppyHas: 'stories', finds: 'stories', digs: 'stories', eats: 'stories', gives: 'stories',
   nearest: 'counting', hops: 'steps', tapMoney: 'money', shillings: 'money', tapNth: 'order', nthPlace: 'order',
-  friendsQ: 'games', friends: 'games', newTen: 'games', five: 'games', rows: 'games', tensOnly: 'games',
+  wants: 'games', giveMore: 'games', friendsQ: 'games', friends: 'games', newTen: 'games', five: 'games', rows: 'games', tensOnly: 'games',
 };
 function packOf(id: string): string {
   if (id in FIXED_PACK) return FIXED_PACK[id]!;

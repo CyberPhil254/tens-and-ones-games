@@ -13,7 +13,7 @@ const skillRows = [...doc('skill-map.md').matchAll(/^\| (s[12]-[a-z0-9]+) \| [^|
 
 describe('the curriculum data', () => {
   it('has one lesson for every skill in the skill map, with the same wording and prerequisites', () => {
-    expect(skillRows).toHaveLength(38);
+    expect(skillRows).toHaveLength(39);
     for (const row of skillRows) {
       const l = LESSON.get(row.id);
       expect(l, row.id).toBeDefined();

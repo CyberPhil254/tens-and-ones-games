@@ -13,8 +13,10 @@ import type { Part } from './today';
 export interface Given {
   lesson: string;
   step: number;
+  /** Right first time: it earns a bone, also with the help picture. */
   clean: boolean;
   misses: number;
+  /** She looked at the help picture. It costs nothing; the engine gives her more practice before she moves on. */
   hint: boolean;
   ms: number;
   /** When it was answered, as an ISO time. */
@@ -31,18 +33,22 @@ export interface Applied {
   bones: number;
 }
 
+/** Right first time, and without the help picture. */
+export const byHerself = (g: Pick<Given, 'clean' | 'hint'>): boolean => g.clean && !g.hint;
+
 export function applyRound(data: ProfileData, kind: RoundKind, counts: boolean, given: readonly Given[], today: Day): Applied {
   let child = data.child;
   let out = data;
   const bones = given.filter((g) => g.clean).length;
   for (const g of given) {
-    if (kind !== 'check') child = answered(child, g.lesson, g.step, g);
-    if (kind === 'warm') child = reviewed(child, g.lesson, g, today);
+    const a = { clean: byHerself(g), ms: g.ms };
+    if (kind !== 'check') child = answered(child, g.lesson, g.step, a);
+    if (kind === 'warm') child = reviewed(child, g.lesson, a, today);
     out = addAttempt(out, { lesson: g.lesson, step: g.step, part: kind, clean: g.clean, misses: g.misses, hint: g.hint, ms: g.ms, at: g.at });
   }
   let outcome: RoundOutcome | undefined;
   if ((kind === 'new' || (kind === 'stronger' && counts)) && given.length) {
-    ({ state: child, outcome } = roundFinished(child, given[0]!.lesson, bones, today));
+    ({ state: child, outcome } = roundFinished(child, given[0]!.lesson, given.filter(byHerself).length, today, bones));
   }
   if (kind === 'check') {
     if (data.profile.stage === 2) {
@@ -50,13 +56,13 @@ export function applyRound(data: ProfileData, kind: RoundKind, counts: boolean, 
       const asked = new Map<string, { n: number; missed: number }>();
       for (const g of given) {
         const a = asked.get(g.lesson) ?? { n: 0, missed: 0 };
-        asked.set(g.lesson, { n: a.n + 1, missed: a.missed + (g.clean ? 0 : 1) });
+        asked.set(g.lesson, { n: a.n + 1, missed: a.missed + (byHerself(g) ? 0 : 1) });
       }
       const gaps = [...asked].filter(([, a]) => a.n >= 2 && a.missed > a.n / 2).map(([id]) => id);
       child = startInStage(child, 2, gaps, today);
     } else {
       // What she got right first time she already knows, and so does she what it is built on.
-      for (const g of given) if (g.clean) child = placeWithNeeds(child, g.lesson, today);
+      for (const g of given) if (byHerself(g)) child = placeWithNeeds(child, g.lesson, today);
     }
   }
   const done: ProfileData = { ...out, child, bones: data.bones + (kind === 'check' ? 0 : bones), ...(kind === 'check' ? { checked: true } : {}) };

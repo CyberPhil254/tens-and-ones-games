@@ -83,6 +83,9 @@ Rows marked "proposed" are recommendations from the planning chat that Philipp h
 | 2026-11-28 | The two steps of adding through ten are written as one calculation made simpler, not as two sums: "8 + 2 + 4" with the 8 + 2 joined by a bracket, and "10 + 4 = ?" under it | Philipp, on the example: the two steps might seem to the child like two different calculations |
 | 2026-11-28 | The examples for jobs B to E go live as they are; the roll-out to the other games follows | Philipp: "this is really good already", and the game should be ready for his daughter |
 | 2026-11-28 | Roll-out of jobs B to E: go. Taking away through ten is drawn like adding (tall rod, no number line, one calculation; Oreo's bowl stays); the halving picture asks until she has answered; Oreo's sentence after an estimate and the first-time demonstration stay | Philipp said "go" to these defaults |
+| 2026-12-25 | After a right answer the voice does not always play | Philipp, from his daughter's play |
+| 2026-12-25 | Taking away through ten (16 − 9) becomes a game of its own in which she makes every move, practised over several sessions; looking at the picture is not a punishment. Built as one example first | Philipp: she still struggles with it, the pictures play too quickly, and losing the bone for looking is discouraging |
+| 2026-12-25 | The other four steps of "Oreo wants 9" are built and the lesson goes on the path; looking at a picture costs no bone in any game | Philipp: "Build the other steps", after the plan |
 
 ## Open questions (need Philipp)
 
@@ -421,3 +424,10 @@ Claude Code adds a line here for every detail it had to decide itself: the date,
 | 2026-12-12 | What old progress is worth here: passed levels become passed steps; a lesson fully passed is "known" as after the starting check (review, no treasure); bones come along. To confirm | She does not start at nothing, and treasures stay for what is learned here |
 | 2026-12-14 | Ameliah's profile was made with chosen progress (Stage 1 mastered, the start of Stage 2) and the rewards that earns, instead of reading the old game | Philipp: "Just give her some reasonable progress, also in terms of rewards" |
 | 2026-12-14 | A link with a profile code puts that profile on a device without a grown-up's step; it never overwrites a child who is already there | The simplest way to hand a family one profile. To confirm |
+| 2026-12-25 | "Not always" is: after a mistake or help, at the first right answer of a new step, and else about one time in five. To confirm | No study gives a number; praise for easy answers can suggest low ability (Henderlong & Lepper 2002) |
+| 2026-12-25 | The game keeps to "the ones first, then the rest from the ten"; the other method (10 − 9 = 1, then 1 + 6) is left for later. To confirm | One method until it is secure |
+| 2026-12-25 | "Taking away through ten" (`s1-through`) stands before "Sums to 20", takes two good rounds a step and never jumps one. Each good round earns a paw. To confirm | The plan said at least two rounds a step; without a paw for each, rewards would slow down just where it is hard |
+| 2026-12-25 | It opens as the next stone for a Stage 2 child who learnt "Sums to 20" here; where Stage 1 is only known from the starting check, it is known too. "Sums to 20" is not reviewed until it is passed. To confirm | Otherwise the app would have marked it as known and she would never have met it |
+| 2026-12-25 | An answer with the help picture earns the bone, but does not count towards passing a step, and never drops one. To confirm | Looking must not be a punishment, and a step is passed when she can do it by herself |
+| 2026-12-25 | From the second step one tap gives all the blue ones together | The aim is to think in parts (6 and 3), not to count by ones |
+| 2026-12-25 | The test for the longest wait for a reward looks at the average of 12 simulated children, not at one | One child's longest wait is mostly luck: 8 to 21 days |

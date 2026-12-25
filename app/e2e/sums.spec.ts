@@ -96,13 +96,13 @@ test.describe('Adding', () => {
     await expect(feedback(page)).toHaveText(`Woof! ${s.a} + ${s.b} = ${s.ans}.`);
     await expect(page.getByTestId('numpad').getByRole('button', { name: '1', exact: true })).toBeDisabled();
     await next(page);
-    // Asking for the picture is allowed, and costs the bone.
+    // Asking for the picture is allowed, and costs nothing.
     const s2 = await sum(page);
     await page.getByRole('button', { name: 'Show a picture' }).click();
     await expect(page.locator('.stage .blocks')).toBeVisible();
     await type(page, s2.ans);
-    await expect(paws(page)).toHaveCount(2);
-    await expect(bones(page)).toHaveCount(0);
+    await expect(paws(page)).toHaveCount(1); // the miss
+    await expect(bones(page)).toHaveCount(1);
     await fitsTheScreen(page);
     expect(errors).toEqual([]);
   });

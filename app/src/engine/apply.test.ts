@@ -28,6 +28,16 @@ describe('a finished round', () => {
     expect(r.data.attempts[5]).toMatchObject({ lesson: 's1-see', step: 0, part: 'new', clean: false, misses: 1 });
     expect(lessonState(r.data.child, 's1-see')).toMatchObject({ step: 1, answers: 6 });
   });
+  it('with the help picture every bone is hers, and the step comes again', () => {
+    const d = newProfile('child-help', 'Amani', 'owl', 1, D);
+    const given = Array.from({ length: 6 }, (_, i) => ({ lesson: 's1-count', step: 0, clean: true, misses: 0, hint: true, ms: 3000, at: `${D}T10:00:0${i}.000Z` }));
+    const r = applyRound(d, 'new', true, given, D);
+    expect(r.data.bones).toBe(6);
+    expect(r.outcome).toEqual({ kind: 'stay' });
+    expect(lessonState(r.data.child, 's1-count').step).toBe(0);
+    expect(applyRound(d, 'new', true, given.map((g) => ({ ...g, hint: false })), D).outcome).toMatchObject({ kind: 'up' });
+  });
+
   it('in free play moves the rating and nothing else', () => {
     const r = applyRound(fresh(), 'free', false, answers('s1-see', 0, Array(6).fill(true)), D);
     expect(r.outcome).toBeUndefined();

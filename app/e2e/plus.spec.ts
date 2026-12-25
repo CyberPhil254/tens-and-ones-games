@@ -64,7 +64,8 @@ test('in her head: typed on the number pad; the blocks if she asks or misses', a
   await page.getByRole('button', { name: 'Show the blocks' }).click();
   await expect(page.getByTestId('twonums')).toBeVisible();
   await type(page, s2.ans);
-  await expect(paws(page)).toHaveCount(2); // asking for the blocks costs the bone
+  await expect(paws(page)).toHaveCount(1); // the miss; asking for the blocks costs nothing
+  await expect(bones(page)).toHaveCount(1);
   await fitsTheScreen(page);
   expect(errors).toEqual([]);
 });
